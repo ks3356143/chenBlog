@@ -1,7 +1,7 @@
 {
   "name": "chenblog",
   "type": "module",
-  "version": "0.1.117",
+  "version": "0.1.118",
   "scripts": {
     "dev": "astro dev",
     "build": "node scripts/build-katex-assets.mjs && astro build && node scripts/inject-preload.mjs && node scripts/inject-modulepreload.mjs && pagefind --site dist",
@@ -61,7 +61,7 @@
     "remark-directive": "^4.0.0",
     "remark-math": "^6.0.0",
     "remark-sectionize": "^2.1.0",
-    "sharp": "^0.35.5",
+    "sharp": "^0.35.6",
     "stylus": "^0.64.0",
     "typescript": "^6.0.3"
   },

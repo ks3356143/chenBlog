@@ -27,7 +27,9 @@ const wechatQr = "/assets/wechat-qr.webp"
 	<div class="px-2">
 		<div class="mb-1 text-center text-xl font-bold transition dark:text-neutral-50">犟哟</div>
 		<div class="mx-auto mb-2 h-1 w-8 bg-(--primary) transition"></div>
-		<div class="mb-2.5 text-center text-neutral-400 transition">Hello, I'm Juyial.</div>
+		{/* 2026-11-29：原 text-neutral-400 对白底只有 2.58:1（AA 小字要 4.5）；
+	    亮色换 neutral-500 = 4.74:1；暗色保留 400（对深底 6.52:1，换成 500 反而掉到 3.55）。 */}
+	<div class="mb-2.5 text-center text-neutral-500 transition dark:text-neutral-400">Hello, I'm Juyial.</div>
 		<div class="mb-1 flex flex-wrap justify-center gap-2">
 			<span class="relative inline-flex">
 				<button type="button" class="btn-regular me-qq-btn relative h-10 w-10" data-qq={qq} aria-label="复制 QQ 号">

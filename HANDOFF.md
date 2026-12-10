@@ -3,7 +3,7 @@
 > **分工**：`AGENTS.md` 存长期不变的规则与事实；本文件存**会变的状态**与**下一步该做什么**。
 > 本文件不重复 AGENTS.md 的内容，只引用。每次会话结束前必须更新本文件。
 >
-> 最后更新：**2026-12-10（第六十九批：跳转页延迟 2s→0s + sitemap 清单去重 → V0.1.123）**。
+> 最后更新：**2026-12-10（第七十批：归档页写作热力图（零依赖零 JS）+ B4 修订史核数据后判「本批不做」 → V0.1.124）**。
 >
 > **📌 炫酷化候选清单（2026-11-13 搜 3 轮后定案，用户「记住这个列表」→ 常驻这里，别弄丢）**
 > 来源：现代博客动效 / Astro 生态 / 性能与无障碍三方向，已对照本站「已实现 / 已否决」去重。
@@ -20,7 +20,7 @@
 > |---|---|---|---|
 > | **1** | **站内链接悬停预览卡** | ✅ **本批已做** | 构建期 `linkPreview.json` + `LinkPreview.astro`；零依赖 |
 > | **2** | **键盘快捷键层**（`/` `j/k` `g` `?` + 帮助浮层） | ✅ **本批已做** | `KeyboardShortcuts.astro`；`/` 派发 `blog:focus-search` 由 `Search.svelte` 收口 |
-> | 3 | 写作热力图（GitHub 式贡献日历，放 `/archive/`） | ⬜ 未做 | 纯构建期 HTML+CSS 零 JS；⚠️ 本站仅 **34 篇**且高度集中 → 全年 52 周图几乎全空，建议改「近 12 周」当小组件 |
+> | 3 | 写作热力图（GitHub 式贡献日历，放 `/archive/`） | ✅ **第七十批已做** | `WritingHeatmap.astro` 零依赖零 JS（248 格 / 35 周 / 29 个写作日）；🔴 **原「改近 12 周小组件」的建议已被实测证伪**（近 12 周占用率 25% vs 全 35 周 38%）→ **别再改回小组件** |
 > | 4 | `content-visibility: auto` 长文渲染优化 | ⛔ **实测证伪（第五十八批）** | 三种粒度 A/B（正文子块 / figure·code·table / 列表卡片）在长文手册、CSS100 大页、首页**均无收益**，「列表卡片」反使 CSS100 大页 Task 3455→3693ms、RecalcStyle 1752→2002ms。详见第二节第五十八批 ③，**别再当待办重提** |
 > | 5 | 极光 / mesh 渐变背景 | ⬜ 未做（原第二梯队） | 纯 CSS；与现有噪点+壁纸 Ken Burns+聚光层叠加容易糊，三类偏好设置下要整层关 |
 > | 6 | 逐字解码文字（scramble） | ⬜ 未做（原第二梯队） | ⚠️ 会改 DOM 文本 → Pagefind/SEO 取到乱码，必须 SSR 出真文字、JS 只做视觉覆盖 |
@@ -48,16 +48,16 @@
 > | **B1** | **阅读排版偏好层**（正文 3 档字号 / 行宽 / 衬线切换） | ✅ **第五十四批已做** | `DisplaySettings.astro` 外观 tab 加三项（各带重置）；`displaySettings.ts` 加 3 个键。🔴 **三档默认值刻意等于「没有这个功能」**：未设置访客 `<html>` 不多挂任何属性、重置即回到改前排版。🔴 **行宽必须用 `width` 不能用 `max-width`**（见状态快照「既有小坑」新增第 ⑩ 条） |
 > | **B2** | **`prefers-reduced-transparency` 兜底** | ✅ **第五十四批已做** | `global.css` 新增第四套媒体查询块（与 `prefers-contrast` / `forced-colors` / `prefers-reduced-motion` 并列）：变量实色化 + 17 处 `backdrop-filter: none !important` + 导航栏去渐变图 + 毛玻璃浮层改纯色底。⚠️ **刻意不写 `-webkit-backdrop-filter`** |
 > | **B3** | 相关文章补「**为什么推荐**」小字 | ✅ **第五十四批已做** | `RecommendedPost.astro` 构建期按 `series` > `tags` > `category` > 近期更新 出 chip；`[...slug].astro` 传 `currentPostMeta`。标签行改 `flex-wrap`（加第三个 chip 后 768px 摘要从 0px 变 27px） |
-> | B4 | 修订历史 / 更新日志（`revisions: [{date,note}]`） | ⬜ 待拍板 | 34 篇 frontmatter **全部有 `updated`**，`[...slug].astro:127` 已把日期传给 `PostMeta`，但没「改了什么」。⚠️ 要改 `content.config.ts` schema（数据建模，得你拍）+ 补 34 篇数据才有内容 → 建议只先给 6 篇技术手册类做 |
-> | B5 | Tufte 式边注 sidenotes | ⬜ 前提不成立 | remark-gfm `[^1]` → rehype 插件搬到页边 + checkbox trick 零 JS。⚠️ **本地 ripgrep 34 篇正文 `\[\^` / `footnote` = 0 命中** → 现在做是空功能；且要给正文留 300px 右边距，会挤右栏 TOC / 站点卡。等真有脚注内容再说 |
+> | B4 | 修订历史 / 更新日志（`revisions: [{date,note}]`） | ⛔ **第七十批核数据后判「本批不做」** | 🔴 **原前提「要改 `content.config.ts` schema + 补 31 篇数据才有内容」被实测证伪 —— 数据本来就在 git 里**。实测：触及 `src/content/posts` 的提交 **50** 次，其中 **26** 次只碰 1 个 post 文件；现存 31 篇里只有 **6** 篇有这种单篇提交（v192 修订 1 / chen-knowledge-base 1 / testplantai 2 / dsh-interface-design 2 / css100天-第8天 1），**其余 25 篇只有站点级批量提交**（如 `39c9ae1` 一次给 26 篇补 `series`/`seriesOrder`）；v192 那条还要 `git log --follow` 穿过 4 次改名才连得上 → 真要做是「**git 派生 + 构建期注入**」而不是「手写 frontmatter」，且做出来也只有 6 篇有内容。**等真有需求再说** |
+> | B5 | Tufte 式边注 sidenotes | ⬜ 前提不成立 | remark-gfm `[^1]` → rehype 插件搬到页边 + checkbox trick 零 JS。⚠️ **本地 ripgrep 31 篇正文 `\[\^` / `footnote` = 0 命中** → 现在做是空功能；且要给正文留 300px 右边距，会挤右栏 TOC / 站点卡。等真有脚注内容再说 |
 > | B6 | `interpolate-size: allow-keywords` 让 `height:auto` 折叠能过渡 | ⬜ 待做 | 可用在 `/series/` 手风琴、ec 代码块折叠、标签筛选面板；零依赖渐进增强，不支持就退化成现有瞬切。⚠️ **只作用于内容高度变化**，别动浮层（五-41 已用 opacity/visibility 状态机，刚做完 19/19 动效取证） |
 > | B7 | `::target-text` 文本片段高亮 | ⬜ 与第一批 #10 绑定 | 纯 CSS 零 JS，配合「复制本节链接」把 `#:~:text=` 一起复制才有用。⚠️ 中文片段跨浏览器支持要实测、规范仍属 Working Draft；**第一批 #10 不做的话这条也没意义** |
-> | — | 站内反向链接 / backlinks 图谱 | ⛔ 前提不成立 | **本地 ripgrep 34 篇正文 `](/posts/` `](./` `](../` = 0 命中** → 图是空的；`/series/` 手风琴 + `getRelatedPosts()` 已承担「文章之间怎么连」。别当新发现 |
+> | — | 站内反向链接 / backlinks 图谱 | ⛔ 前提不成立 | **本地 ripgrep 31 篇正文 `](/posts/` `](./` `](../` = 0 命中** → 图是空的；`/series/` 手风琴 + `getRelatedPosts()` 已承担「文章之间怎么连」。别当新发现 |
 > | — | Service Worker / 离线阅读 / 安装 PWA | ⛔ 前提不成立 | 本站**纯 HTTP + 裸 IP**（site_url 就是 IP），SW 只在安全上下文注册 → 线上访客根本拿不到；`site.webmanifest` Content-Type 也已在 AGENTS 九节列为看过不做。除非先上 HTTPS + 域名 |
 > | — | Anchor Positioning / Popover API 重写现有浮层 | ⛔ 暂缓 | Chrome 125+ 稳定，但 **Firefox 132 仍 flag、Safari TP 实验**（2026-11 现状）；本站刚做完 hovercard 的 JS 定位 + 视口 clamp + reinitOnce 去重，重写只省几十行 JS，却要重跑全部动效/样式取证。等三引擎稳定且有真实痛点 |
 > | — | CSS `if()` / `grid-lanes` masonry / `field-sizing` / scroll-driven 装饰动画 | ⛔ 别重提 | 前两个 2026 才进稳定/草案、相册改版已在第一批否决；本站无表单（评论是 Twikoo），`field-sizing` 无用武之地；**scroll-driven CSS 装饰动画已在第一批否决**（`scroll-state()` 状态查询属另一类，真要做单独论证，别混进来） |
 >
-> **一句话**：第二批 B1 + B2 + B3 已于第五十四批做完上线；**B6（= C6）/ B7（= C3 的 `::target-text`）已于第五十七 / 五十六批做完**；剩下 B4 要先拍数据建模，B5 卡在前提，其余带证据否决。
+> **一句话**：第二批 B1 + B2 + B3 已于第五十四批做完上线；**B6（= C6）/ B7（= C3 的 `::target-text`）已于第五十七 / 五十六批做完**；**B4 已于第七十批核数据后判「本批不做」**（数据在 git 里、但只有 6 篇有单篇提交），B5 卡在前提，其余带证据否决。
 >
 > **📌 炫酷化候选清单·第四批（2026-11-24 全网搜索后定案，用户选「四组全做」→ 当日全部上线 V0.1.114）**
 > 与前三批逐项去重；每条都做过本地前提核查。**本批状态：全部已完成。**
@@ -2050,20 +2050,20 @@
 | 项 | 值 |
 |---|---|
 | 本地 HEAD | **`HEAD == origin/main`，工作区干净**（确切 SHA 用 `git log -1 --oneline` 现查 —— 本表本身也会再产生一次提交，写死 SHA 必然自相矛盾） |
-| 线上 | **V0.1.123**（第六十九批部署后），http://47.108.230.220（**54 页** = 50 原有 + 4 条旧手册跳转页；文章 **31 篇**，手册系列只留 `/posts/ccnewtools-manual-v192/`） |
-| 刚做完 | 第六十九批：**跳转页 meta refresh 延迟 2s→0s**（`Astro.redirect(target, 301)`）+ **sitemap 排除清单去重**（`astro.config.mjs` 直接 import `isLegacyManualSlug()`）。**上一批（第六十八批）**：**旧 ID 彻底删除**。用户「把剩下都解决了哇，删掉旧ID」→ 4 篇旧手册源文件 `git rm`（不再只是 `draft: true`）+ 两个孤儿图目录 `public/images/ccnewtools{,-v181}`（32 张主图 + 62 张缩略图）；4 条旧 URL 改成 meta-refresh 跳转页指向 v192；`scripts/generate-og.mjs` 补上跳过 `draft`。**上一批（第六十七批）**：旧版手册转 draft 下线 + 清 4 张孤立 og 图 |
-| 门禁基线 | `build` 0（**54 index.html / 503 文件** = 删 94 个图 + 4 条跳转页）/ `check` **0 error 0 warning 8 hint**（110 文件）/ `tsc` 0 |
-| 回滚资产 | 服务器现有 **5 份**：`dist.old` + `dist_backup_20261208_150446` + `dist_backup_20261208_155930` + `dist_backup_20261210_105612` + `dist_backup_20261210_200627`（第六十九批新建）。盘 33%。**删它们要用户当次点头** |
+| 线上 | **V0.1.124**（第七十批部署后），http://47.108.230.220（**54 页** = 50 原有 + 4 条旧手册跳转页；文章 **31 篇**，手册系列只留 `/posts/ccnewtools-manual-v192/`） |
+| 刚做完 | 第七十批：**归档页写作热力图**（`WritingHeatmap.astro`，零依赖零 JS，248 格 / 35 周 / 29 个写作日）+ **B4 修订史核数据后判「本批不做」**（原「要改 schema + 补 31 篇数据」的前提被证伪：数据本就在 git 里，但只有 6 篇有单篇提交）。**上一批（第六十九批）**：跳转页 meta refresh 延迟 2s→0s + sitemap 排除清单去重。**再上一批（第六十八批）**：旧 ID 彻底删除 |
+| 门禁基线 | `build` 0（**54 index.html / 503 文件** = 删 94 个图 + 4 条跳转页，**热力图不增删页面**）/ `check` **0 error 0 warning 8 hint**（**111 文件**，比上批 110 多 1 = 新组件）/ `tsc` 0 / `docs:check` 0 error 1 warning（注入链 **62631 B / 65536 B，只剩 857 B 余量**） |
+| 回滚资产 | 服务器现有 **6 份**：`dist.old` + `dist_backup_20261208_150446` + `dist_backup_20261208_155930` + `dist_backup_20261210_105612` + `dist_backup_20261210_200627` + `dist_backup_20261210_215609`（第七十批新建）。盘 34%。**删它们要用户当次点头** |
 
 **下一批可以做的（按优先级，都有据可查）**：
 
-1. **B4 修订史**（`revisions: [{date,note}]`）—— 唯一的「待拍板」功能项，**要先改 `content.config.ts` schema**（数据建模，得他点头），建议只先给 6 篇技术手册类做。
-2. 候选清单第一批 **3 / 5 / 6 / 7 / 8** 待他挑（写作热力图 / 极光渐变 / 逐字解码 / 渐变呼吸 / 命令面板），各自前提与坑见本文件顶部那张表。
+1. 候选清单第一批 **5 / 6 / 7 / 8** 待他挑（极光渐变 / 逐字解码 / 渐变呼吸 / 命令面板），各自前提与坑见本文件顶部那张表。**#3 写作热力图已于第七十批做完**。
+2. ⛔ **B4 修订史 —— 第七十批核数据后判「本批不做」，别再当「唯一待拍板功能项」**：数据本来就在 git 里（不必改 schema 也不必补 frontmatter），但**只有 6 / 31 篇**有单篇提交 → 做出来也只有 6 篇有内容。真要做是「git 派生 + 构建期注入」，等他真有需求再说。
 3. ⛔ **Nginx 开 brotli —— 已实测不可行，别再重提**：nginx 1.26.3 无 brotli 模块、无 `--with-compat`、modules 目录为空、无源码。估算收益也小（最大文章 496KB → gzip-5 80KB vs br6 64KB；全站文本 gzip-5 4162KB → gzip-9 4115KB 仅 −1.1%）。
-4. 等他回话的：相册逐张文案 · `/friends/`（要名单）· `/sponsor/`（要收款码）· `/booknav/`（要书签）· Twikoo 裸 `envId` 同域反代（服务器改动，要点他点头）。
-5. ⚠️ `AGENTS.local.md` 里「原件备份在 `C:\Users\31429\.dsh\qoder-memories-backup\`」这句**指向的目录不存在**（真实记忆在 `C:\Users\31429\.qoder-cn\memory\`）→ 等他点头再改。
+4. 等他回话的：相册逐张文案 · `/friends/`（要名单）· `/sponsor/`（要收款码）· `/booknav/`（要书签）· 番组/B站/VNDB/MAL（要外部账号）· Twikoo 裸 `envId` 同域反代（服务器改动，要点他点头）。
+5. ✅ `AGENTS.local.md` 里那条指向不存在目录的 `qoder-memories-backup` 句子**第七十批已按实测改写**（真实来源 `C:\Users\31429\.qoder-cn\memory\`，30 个文件；`Test-Path` 那个旧目录 = False；「22 个文件 / SHA256 已逐一校验」也无从核对）→ **别再当待办**。
 
-⛔ **别再当待办重提**：`content-visibility`（第五十八批三种粒度实测证伪）、C0~C6（全做完）、第一批 #10、B6、第二批 B7（= 第三批 C3 的 `::target-text`，已做）、**第四批 A1~C1 与 B7**（已完成，B7 经核实站内早已有）、**共享内联脚本抽取**（第六十二批实测：内联随整页压缩，抽出成独立 chunk 后每页反而**多 0.88KB gzip**），以及本文件各处标「⛔ 已否决 / 已证伪」的条目。**另（第六十四批实测）**：代码块行号偏淡（3.09:1 / 3.30:1，expressive-code 默认配色）· 首页「滚动查看更多」压在壁纸上（1.99:1，但自带 `text-shadow: 0 1px 6px rgb(0 0 0 / 0.45)` 兜底）—— 两者均为设计预期。
+⛔ **别再当待办重提**：`content-visibility`（第五十八批三种粒度实测证伪）、C0~C6（全做完）、第一批 #10、**第一批 #3 写作热力图（第七十批已做）**、B6、第二批 B7（= 第三批 C3 的 `::target-text`，已做）、**第二批 B4（第七十批判本批不做）**、**第四批 A1~C1 与 B7**（已完成，B7 经核实站内早已有）、**共享内联脚本抽取**（第六十二批实测：内联随整页压缩，抽出成独立 chunk 后每页反而**多 0.88KB gzip**），以及本文件各处标「⛔ 已否决 / 已证伪」的条目。**另（第六十四批实测）**：代码块行号偏淡（3.09:1 / 3.30:1，expressive-code 默认配色）· 首页「滚动查看更多」压在壁纸上（1.99:1，但自带 `text-shadow: 0 1px 6px rgb(0 0 0 / 0.45)` 兜底）—— 两者均为设计预期。
 
 ⛔ **探测端假缺陷**（2026-11-28 第六十三批复核，这些组件都是好的、别再报“失效”）：`isSecureContext`/剪贴板（localhost 是安全上下文、测不出裸 IP 的病）· `#reading-progress` + `#reading-progress-fill` · `#back-to-top-btn` · `#themeToggle`（驼峰）· `#sidebar-toc` · `#shortcut-help`（派发 `keydown` 带 `shiftKey` 会被代码主动 return）· 链接预览卡（**只对 `/posts/` 站内链接生效**）。
 
@@ -2478,6 +2478,73 @@
 ---
 
 ## 二、历次会话做了什么
+
+### 第七十批（2026-12-10）：归档页写作热力图（零依赖零 JS）+ B4 核数据后判「本批不做」 → V0.1.124
+
+**用户原话**：「按你推荐处理吧」——对体检报告里挂着的条目一次性授权（**不含服务器配置改动、不含破坏性操作**）。
+
+**做了两件事**：
+
+- ✅ **候选清单第一批 #3 写作热力图**（放 `/archive/`）：新增 `src/components/features/WritingHeatmap.astro`（175 行，构建期纯 HTML+CSS），
+  `global.css` 追加 `wh-*` 区块（142 行）、`archive.astro` 挂载、`package.json` 0.1.123→0.1.124。
+  **零依赖、零 JS** —— 产物断言：`.wh-panel` 内 **0** 个 `<astro-island>` / **0** 个 `<script>` / **0** 个 `data-count-to`；归档页岛数仍是 **2**，热力图一个都没加。
+  🔴 **十-2**：只在归档页渲染 → **布局 CSS 必须进全局样式表**（Swup 不换 head）。**正向对照**：在 `/`（不渲染热力图）读 CSSOM，`Layout.9Qxp4BLD.css` 里 **22 个 `wh-` 选择器**照常存在。
+  🔴 **零动画零过渡**（实测 `cellTransition: "0s"` / `cellAnimation: "none"` / `panelAnimation: "none"`）→ 「动效可关」这条红线**天然满足**，不需要 `prefers-reduced-motion` 分支（本站也没有全站动效总开关）。
+  🔴 **强度档用 `color-mix(in oklch, var(--primary) N%, transparent)`** 派生（10% / 32% / 58% / 100%），**亮暗两套自动跟随 `--hue`**
+  （实测浅色 `oklch(0.487 0.0921 174.59 / 0.1|0.32|0.58)`、深色 `oklch(0.75 0.1398 175.12 / 0.1|0.32|0.58)`），**没有硬编码色值**（`color-mix` 是本仓库既有惯用法，88 处）。
+  🔴 **日期键必须用 UTC 取值**：31 篇 `published` 全是裸 `YYYY-MM-DD` → `new Date("2026-04-17")` 是 UTC 零点，用本地 getter 会整体偏一天。
+  仓库既有同款写法：`api/linkPreview.json.ts:42`、`llms.txt.ts:39`（`toISOString().slice(0,10)`）、`DynamicFeed.svelte` 的 `getUTCFullYear()`；
+  **反例**：`rss/index.astro:134` 用 `toLocaleDateString("zh-CN", …)` 且**没传 `timeZone`**。
+  **只按 `published` 统计**：29 个 `published` 日期 / 29 个 `updated` 日期 / 并集仍是 29 → **没有「只在 `updated` 里的日期」，这个取舍不影响结果**。
+
+- ⛔ **B4 修订史：核完数据判「本批不做」**。
+  🔴 **原前提「要改 `content.config.ts` schema + 补 31 篇数据才有内容」被实测证伪 —— 数据本来就在 git 里。**
+  实测：触及 `src/content/posts` 的提交共 **50** 次，其中 **26** 次只碰 1 个 post 文件；现存 31 篇里只有 **6** 篇有这种单篇提交
+  （`ccnewtools-manual-v192` 修订 1 / `chen-knowledge-base` 1 / `testplantai` 2 / `dsh-interface-design` 2 / `css100天-第8天` 1），
+  **其余 25 篇只有站点级批量提交**（如 `39c9ae1` 一次给 26 篇补 `series`/`seriesOrder`）。
+  而且 v192 那条要 `git log --follow` 穿过 `ccnewtools-manual.md → -v150 → -v181 → -v182 → -v192` **4 次改名**才连得上。
+  → 真要做是「**git 派生 + 构建期注入**」，**不是「手写 frontmatter」**；且做出来也只有 6 篇有内容。**等真有需求再说。**
+
+**实测数据（31 篇 / 29 个写作日）**：最早 `2026-04-17`、最晚 `2026-12-08`（含头尾 **236** 天）；**最长连续 5 天**、**最长间隔 128 天**（`2026-06-22` → `2026-10-29`）；
+按月 `2026-04`→4 / `05`→10 / `06`→12 / **`07~09`→0** / `10`→3 / `11`→1 / `12`→1；**单日最多 2 篇** → 图例只到「2 篇」，`wh-l3` 零个格子。
+
+🔴 **我自己上一轮的建议被实测证伪，别再提**：原表写着「本站仅 **34 篇**且高度集中 → 全年 52 周图几乎全空，**建议改「近 12 周」当小组件**」。
+实测**近 12 周占用率只有 25%，全 35 周反而 38%** —— 改小组件只会更空；52 周同样不行（跨度只有 236 天）。**现在就是全跨度 35 周。**
+（另：`34 篇` 是第六十八批之前的数，第六十八批删掉 4 篇旧手册后是 **31**；第二节各批次记录里的「34 篇」是**当时快照**，只改了顶部活表与第三节快照。）
+
+**格子数对账**：`wh-cell` **248** = 245 个网格格（**4** 个前导补位 + **236** 天 + **5** 个尾随补位）+ **3** 个图例色块；
+`wh-pad` **9** = 4 + 5；`--wh-weeks: 35` = `ceil((4 + 236) / 7)`；月份标签 **9** 个（4月…12月）。
+**图例只画实际出现的档**（`wh-l3` 零命中 → 图例不画那个档）。
+
+**验收**：
+
+- `npm run build` exit 0（55 page(s) = 54 index.html + 404.html；pagefind Indexed **33** pages / **11674** words / 1 language）
+- `npm run check` exit 0 → **0 error / 0 warning / 8 hint（111 文件**，比上批 110 多 1 = 新组件）
+- `npx tsc --noEmit` exit 0 · `npm run docs:check` exit 0（**0 error / 1 warning**：注入链 62631 B / 预算 65536 B，**只剩 857 B 余量**）
+- **产物基线完全不变**：54 index.html / 503 文件 / sitemap 50 `<loc>` / RSS 31 `<item>` / og **31 jpg + 1 manifest.json** / pagefind **33**
+  ⚠️ **pagefind 计数走 `.languages.'zh-hans-cn'.page_count`** —— `pagefind-entry.json` **顶层没有 `pages` 数组**，读 `.pages.Count` 恒 0，别当缺陷。
+  ⚠️ **og 是 31 jpg + 1 `manifest.json`（2803 B）= 32 个文件**；基线「31」只数 jpg，不是数错了。
+- **浏览器（agent-browser 0.45.0，preview :4331）**：
+  硬加载 1440px → 248 格 / 9 补位 / 3 图例 / 9 月份 / 7 星期 / 页面 `h1` 恰 **1** 个（热力图标题是 `h2`，`section` 用 `aria-labelledby` 指它）/ 无横向溢出 / 方格与面板圆角全 `0px`；
+  **375px** → 页面零横向溢出，横向滚动**只发生在 `.wh-scroll` 内**（`clientW 293` vs `scrollW 550`），三项统计自动换行，图例在视口内（`right 334 < 375`）；
+  **软导航** `/` → `/archive/`（点 `.category-pill`）→ 面板、格子、统计、图例、配色全部正常、URL 同步变化；
+  **暗色** → 面板底 `rgb(22, 31, 27)`、四档色全切到深色值。
+  ⚠️ **第一次读到 `panelBg: rgb(255,255,255)` 是假缺陷**：`.card-base` 带 `transition: all 0.3s`，属性刚改时读到的是过渡起点，等 2s 后就是深色。
+- **线上复验**（部署后 curl）：首页 `V0.1.124` · `/archive/` 200 / **290,757 B** / `wh-cell` **248** / `写作热力图` 命中 / `astro-island` 仍 **2** ·
+  `aria-label` = 「写作热力图：2026-04-17 至 2026-12-08 共 29 个写作日、31 篇文章，最长连续 5 天，最长间隔 128 天。」 ·
+  `Layout.9Qxp4BLD.css` 里 `wh-` 规则 **32** 处 · v192 / sitemap / rss / pagefind.js 全 **200**。
+
+🔴 **本批踩到的两个新坑（已进第三节「既有小坑」第 ㉕ / ㉖ 条）**：
+
+① **推送走不了 SSH**：本机 `fastgithub`（PID 6288）把 `github.com` 劫持成 `127.0.0.1:22`（`nslookup` 在 4 个 DNS 上全返回 127.0.0.1），
+   SSH 握手走到 KEX 之后被 `Connection closed by ::1 port 22`；**出站 22 直连真实 IP 也超时**（`ssh git@140.82.112.3` → timed out），
+   **HTTPS 经代理是通的**（`curl -x http://127.0.0.1:7897 https://github.com` → 200）。
+   修法：`git push https://github.com/ks3356143/chenBlog.git main`（**不改 `origin` 配置**，只这一条命令用 URL；`origin` 仍是 `git@github.com:...`）。
+② **部署脚本末尾多一个回车符 → 远端 exit 127**：脚本本体已转成纯 LF（`CRLF=0 / 裸LF=59`），但**最后一行的空行**经
+   `Get-Content -Raw | ssh "bash -s"` 传过去仍带一个回车 → `bash: line 60: command not found`、退出码 **127**。
+   **断言与原子替换全部已完成**（54/503 基线一致、6 份备份都在）→ **exit 127 ≠ 部署失败，要看断言输出**（与第六十九批那条 `df -h / | tail -1` 同类）。
+
+**回退**：`git revert 10dc3c5`；线上按 `AGENTS.local.md` 里的回滚命令（`rm -rf dist && mv dist.old dist`）执行。
 
 ### 第六十九批（2026-12-10）：跳转页延迟 2s→0s + sitemap 排除清单去重 → V0.1.123
 
@@ -3447,26 +3514,26 @@ about 死链、邮箱 mailto 与文本不一致、空 h1 兜底、`/about/` 重�
 
 ---
 
-## 三、当前状态快照（**2026-12-10 第六十九批：跳转页延迟归零 + sitemap 清单去重**；线上 = 本地 = 远端 = **V0.1.123**，已部署）
+## 三、当前状态快照（**2026-12-10 第七十批：归档页写作热力图 + B4 判本批不做**；线上 = 本地 = 远端 = **V0.1.124**，已部署）
 
 > ⚠️ 本节每次只保留**最新一批**那一张表；旧批的表已合并进第二节。查哪个数字都**现跑命令**，别信文档里的 SHA / 资产个数。
-> ⚠️ **炫酷化候选清单常驻在文件顶部**：第一批 1/2/10 已做、**4 已实测证伪**、3/5/6/7/8 待选；第二批 B1/B2/B3/B6/B7 已做，B4 待拍；第三批 C0~C6 全部已做；**第四批 A1~C1 全部已做（B7 核实为站内早已有）**。
+> ⚠️ **炫酷化候选清单常驻在文件顶部**：第一批 1/2/10 已做、**3 已做（第七十批）**、**4 已实测证伪**、5/6/7/8 待选；第二批 B1/B2/B3/B6/B7 已做，**B4 第七十批判「本批不做」**；第三批 C0~C6 全部已做；**第四批 A1~C1 全部已做（B7 核实为站内早已有）**。
 
 | 项 | 状态 |
 |---|---|
 | 依赖升级 | **11 个包升到 Latest**：katex 0.18.11→**0.19.1** · @astrojs/markdown-remark→7.3.10 · @astrojs/mdx→8.1.6 · @astrojs/sitemap→3.7.6 · @astrojs/svelte→9.1.6 · astro-expressive-code 0.44.4 · @expressive-code/plugin-{collapsible-sections,line-numbers} 0.44.4 · svelte→5.59.2 · sanitize-html→2.18.2 · prettier→3.10.1。**`astro` 已是 7.4.13**（`npm view astro version` 实测 = 7.4.13），无新版。**`typescript` 7.0.2 故意不升**（天花板）；`mermaid` 11.17.2 已是天花板。新增 `overrides`（`katex:"$katex"` / 父级作用域 `@tailwindcss/typography.postcss-selector-parser:6.1.6` / `glob:14.0.6` / `minimatch:11.0.9`）。干净 `rm -rf node_modules` + `npm ci` **555 packages / 21s / exit 0**；`npm audit --registry=https://registry.npmjs.org` **found 0 vulnerabilities** |
-| 本地构建 | **503 files / 54 index.html / 31 raw md / pagefind ✓ / llms.txt ✓ / og 31 张**。`build` exit 0（55 page(s) = 54 index.html + 404.html、pagefind 33 页）；`tsc` exit 0；`check` **0 error / 0 warning / 8 hint**（110 文件，8 条全是既有 `execCommand` / `addListener` deprecation）。⚠️ 593→**503 文件** = 删掉两个孤儿图目录 94 个文件（32 主图 + 62 缩略图）+ 新增 4 条跳转页；**index.html 50→54** 是那 4 条跳转页，**不是**新增文章 |
+| 本地构建 | **503 files / 54 index.html / 31 raw md / pagefind ✓ / llms.txt ✓ / og 31 张**。`build` exit 0（55 page(s) = 54 index.html + 404.html、pagefind 33 页）；`tsc` exit 0；`check` **0 error / 0 warning / 8 hint**（**111 文件**，8 条全是既有 `execCommand` / `addListener` deprecation）。⚠️ 593→**503 文件** = 删掉两个孤儿图目录 94 个文件（32 主图 + 62 缩略图）+ 新增 4 条跳转页；**index.html 50→54** 是那 4 条跳转页，**不是**新增文章；**第七十批的热力图不增删任何页面，基线一个数都没动** |
 | 实测证伪（**不采纳**） | **共享内联脚本抽取**：严格筛（IIFE 包围 ∩ 非首帧关键 ∩ 全在 body ∩ ≥53 页）后只剩 6 块，其中 babel polyfill 是 Astro 的 `<astro-island>` 水合器（**框架必需**）→ 真可抽 **5 块 / 15.59KB/页**。线上实测**只开 gzip**；按真实压缩算 HTML 侧每页省 **4.54KB gzip / 3.78KB brotli**，而抽出的 chunk 自身 **5.42KB gzip / 4.44KB brotli** → **每页净 −0.88KB gzip / −0.66KB brotli（反而变大）**，还多一个 HTTP 请求。根因：内联内容与整页共享压缩字典，压缩率高于独立 chunk。**除非线上关掉压缩，否则抽取恒为负收益** |
 | 其他排查（**均无问题**） | **SVG 架构正确**：66 个 `<symbol>` 定义、**重复 id 0 个**，其余全走 `<use href="#id">`（此前"重复定义"是误报——哈希把 `class`/`data-astro-cid` 属性也算进去了）。**最大页 `css100天-第9天` 496KB 无框架浪费**：多出的 127KB 全是文章正文自带的 CSS100Day 演示 CSS（内联 style 10.31KB，对比第16天 4.09KB、第7天 2.88KB），head 侧与常规页一致。**`define:vars` 剩 7 处**（CopyShare/BackToHome×2/Calender/Category/Twikoo）**各只出现一次、非同页重复** → 纯 style 违规，改动风险 > 收益。**head 干净**：1 个样式表 + 1 个 image preload + 带内容哈希的 `reinit.js`；28 张图全带 `loading`，唯一缺宽高的是链接预览卡占位图（src 由 JS 设、尺寸由 CSS 定） |
 | 本批修的缺陷（**1 个**） | **SiteStatus 双份内联**（十-3 违规）：用 `define:vars` 传配置，而该组件在 `Layout.astro:182` 与 `RightSideBar.astro:24` **各挂一次** → 脚本体每页内联两遍（实测两份 1523B、哈希相同）。修法：配置改走根节点 `data-*`（`data-site-status`/`data-start-date`/`data-last-post`/`data-today-text`），脚本去 `is:inline` 去 `define:vars`，`querySelectorAll("[data-site-status]")` 逐实例读 dataset。**效果：首页内联块 34→33、77.0KB→74.8KB、`siteStartDate` 残留 0、54 页页内重复内联块归零**。⚠️ 踩坑：模板注释里写了字面的 script 开标签，Astro 当真标签解析、吞掉后续模板内容（内联量暴涨到 94.7KB）→ 改写措辞后恢复 |
 | 浏览器回归 | `astro preview`（真实非安全上下文 `isSecureContext:false / clipboard:false`）**13 路由全绿**：每页恰 1 个非空 h1、两处 `[data-site-status]` 均更新为 `332/16`、图片零坏图、**零 JS 错误**（`/friend-links/` 404 是预期的未建页）。软导航链 `/archive/ → /posts/chen-knowledge-base/ → /`：`reinitRuns("site-status")` **1→2→3→4 每次 +1 无累加**，两实例值恒 `["332","332"]`，无残留 `.is-animating/.is-changing/.is-rendering`。Pagefind 搜 `CSS` 返回 **12 条真实 /posts/ 结果**；划词工具条三按钮 `copy/search/highlight` 正常弹出 |
-| 线上站点 | **V0.1.123**，http://47.108.230.220 。第六十九批已部署：4 条旧 URL 的 meta refresh 延迟已从 **2s 归零**；第六十八批已部署：4 条旧 URL 现在是 **200 的跳转页**（正文含 `http-equiv=refresh` 指向 v192），不再是 404；v192 正文 **200**；sitemap **50 条**（旧 slug **0 处**，filter 排掉了）；RSS/atom/llms/linkPreview 旧 slug **0 处**；og 图 **31 张**（v192 在、旧 4 张已随源文件删除）；21 张 v192 正文图全部 200。响应头 `Content-Encoding: gzip`（**无 brotli**）。⚠️ Playwright msedge **全域拒绝直连裸 IP** → 线上核验只能 curl，浏览器行为验证在 preview 做 |
+| 线上站点 | **V0.1.124**，http://47.108.230.220 。第七十批已部署：归档页新增**写作热力图**（零 JS，248 格 / 35 周 / 29 个写作日，线上实测 `/archive/` 200 / 290,757 B / `astro-island` 仍 2）；第六十九批已部署：4 条旧 URL 的 meta refresh 延迟已从 **2s 归零**；第六十八批：4 条旧 URL 现在是 **200 的跳转页**；v192 正文 **200**；sitemap **50 条**（旧 slug **0 处**）；og 图 **31 张**。响应头 `Content-Encoding: gzip`（**无 brotli**）。⚠️ Playwright msedge **全域拒绝直连裸 IP** → 线上核验只能 curl，浏览器行为验证在 preview 做 |
 | 服务器配置 | 本批**未动服务器配置**（只换 `dist`）。**待拍板**：Nginx 开 brotli 可再省 HTML 类 **0.84MB**（实测 brotli 2.70MB vs 现用 gzip 3.54MB） |
-| dev / preview server | 复验用 `astro preview :4322`（Astro 7.4.13 **新增重复启动保护**：`Another astro preview server is already running.` 的 exit 1 **不是失败**）。收尾时按 `CommandLine -like '*astro*preview*'` 精确杀掉、复查计数 = 0 |
-| 服务器回滚资产 | **现存 5 份**：`dist.old` + `dist_backup_20261208_150446` + `dist_backup_20261208_155930` + `dist_backup_20261210_105612` + `dist_backup_20261210_200627`（第六十九批新建的）。盘 13G used / **33%**。⚠️ **删要用户当次点头**（AGENTS 六节铁律③）。⚠️ **数备份用宽松匹配** `find . -maxdepth 1 -name '*dist_backup*'`（2026-12-02 清过 3 个名字带引号/空格的异常目录，严格 `dist_backup_*` 数不到） |
-| 临时文件 | 本地本批探测脚本（`.cls2/.insp/.gain/.real/.dup2/.size/.anom/.svg/.sym/.chk/.perf2/.two/.ctx/.css9/.reg/.int/.bump/.diag/.cmp/.cmp2/.live/.live2.cjs`）**收尾时全部删除**；`%TEMP%` 日志已清；**服务器 `/tmp` 残留 0**；**preview 进程 0** |
-| 待用户拍板 | **第二批清单剩 B4 修订史**（要改 `content.config.ts` schema + 补 31 篇数据，建议只先给 5 篇技术手册类做）。**候选清单第一批 3 / 5 / 6 / 7 / 8 仍待挑**（3 写作热力图 / 5 极光 / 6 逐字解码 / 7 渐变呼吸 / 8 命令面板；**4 `content-visibility` 已实测证伪，别再提**）。**沿上批未答**：相册逐张文案 · `/friends/`（要名单）· `/sponsor/`（要收款码）· `/booknav/`（要书签）· 番组/B站/VNDB/MAL（要外部账号）· Twikoo 裸 `envId` 同域反代 · `AGENTS.local.md` 里那条指向不存在目录的 `qoder-memories-backup` 句子。**Nginx 开 brotli 已实测不可行（无模块无源码），别再提**。⚠️ **C0~C6、第一批 #10、B6、第四批 A1~C1 与 B7 已全部做完，别再当待办重提** |
-| 既有小坑 | ① **`window.reinitRuns(key)` 对 `reinitOnce` 注册的 key 恒 -1**（onceDone 不在 entries 里）→ 验「只挂一次」要数 DOM 节点数或查行为；② **无 JS 的 context 下 module chunk 必然 `requestfailed`**（有 JS 控制组 0 条），读 computed style 要等 `load` + 800ms；③ **中文文件名别手工 `encodeURIComponent` 再拼静态资源路径**（磁盘是 Unicode 原名，编了就 404）；④ **本机代理会拦裸 IP**：Playwright 要 `args: ['--no-proxy-server']`；⑤ **1200px 下右栏 `display:none`** → 验版本号要数 `outerHTML`；⑥ **`URL.pathname` 已完成百分号编码，再套 `encodeURI` = 双重编码**；⑦ **产物里文章 href 是原始中文**；⑧ **终态 `translate` 计算值是 `0px` 不是 `none`**；⑨ **`grep -qF` 固定串大小写必须与产物逐字一致**。<br>🔴 **第 ⑩ 条（最贵）**：**未分层的 `!important` 输给 `@layer` 内的 `!important`** —— Tailwind v4 工具类都编在 `@layer utilities` 里，组件写「未分层 + `!important`」想压它们**会静默失效**。正确做法：换一个对手是 non-important 的属性。配套判据：验证宽高读 `getBoundingClientRect()`。<br>🔴 **第 ⑪ 条**：`Invoke-WebRequest.RawContentLength` 是**字符数**、`curl -w %{size_download}` 是**字节数** → **核线上与本地一致要用 SHA256**。<br>🔴 **第 ⑫ 条**：`path.join` 在 Windows 给**反斜杠** + **frontmatter 正则必须兼容 CRLF**；**报红前先跑控制组**。<br>🔴 **第 ⑬ 条**：**Astro `is:inline` 脚本原样输出在组件位置**，组件挂在正文之前时 `onReinit(immediate)` 那一拍 `querySelector('.custom-markdown')` 拿到 null → **首屏注入一律加 `DOMContentLoaded` 兜底**。<br>🔴 **第 ⑭ 条**：`navigator.clipboard.writeText()` 是 **Promise**，同步 `try/catch` 抓不到 `reject` → **两条复制分支都要失败可观测**。<br>🆕 **第 ⑮ 条**：给 `agent-browser eval` 传 JS 在 PowerShell 里会吃掉内层转义引号 → **统一用 here-string（`@' … '@`）**。<br>🆕 **第 ⑯ 条**：**无头模式剪贴板必被拒** → 别用「读剪贴板」当复制成功判据，看按钮状态类或打桩。<br>🆕 **第 ⑰ 条**：**`.custom-markdown` 的直接子元素是 `<section>` 不是 `<p>`** → `:scope > p` 恒 0。<br>🆕 **第 ⑱ 条（本批新增）**：**keyed `{#each}` 里「删掉当前项」的按钮，其 `onclick` 执行后该元素即脱离文档** → 任何在 `document` 上做 `closest()` 判断的「点击外部关闭」逻辑都会误判成点击外部。判据 = 冒泡阶段读 `e.target.isConnected`（**捕获阶段读仍是 true，两阶段结论相反就是它**）。<br>🆕 **第 ⑲ 条（本批新增）**：**`recent` 这类「只在 `onMount` 读一次」的状态，用 `page.evaluate` 写 `localStorage` 后必须 `reload()` 才生效**；且历史只在**空查询空态**渲染（`{:else if !query.trim()}`），带词查必然 0 条 —— 别当缺陷。<br>🆕 **第 ⑳ 条（本批新增）**：**`opacity:0` 靠 `:hover` 显形的按钮**，Playwright 无障碍检查会误判不可点 → 先 `mouse.move` 到父 `li` 上再点；`elementFromPoint` 报 `hitIsSelf:true` 可证按钮本身没问题。 |<br>🆕 **第 ㉑ 条（本批新增）**：**模板注释里绝不能出现裸的 script 开标签** —— Astro 会把它当真标签解析，把后续模板内容吞进伪 script 块（实测首页内联总量 76.6KB→94.7KB，凭空多出 12.2KB + 6.8KB 两块）。要提就在文字里写「script 开标签字样」。<br>🆕 **第 ㉒ 条（本批新增）**：**GNU tar 把 Windows 盘符 `C:` 当远程主机** → `tar -czf "C:\…\x.tar.gz"` 报 `Cannot connect to C: resolve failed`，产物 0 字节。修法：先 `cd` 到项目、用**相对路径** + `--force-local`。<br>🆕 **第 ㉓ 条（本批新增）**：**`Out-File -Encoding utf8` 写出的 `.sh` 带 CRLF** → `ssh … "bash -s"` 报 `set: -: invalid option` 与 `cd: $'/www/…\r': No such file or directory`，`set -e` 完全失效、断言一条都跑不到。修法：`-replace "`r`n","`n"` 后 `[System.IO.File]::WriteAllText(…, UTF8Encoding($false))`，写完先数字 `CRLF=0`。<br>🆕 **第 ㉔ 条（本批新增）**：**Playwright msedge 会全域拒绝直连裸 IP**（`ERR_BLOCKED_BY_CLIENT`，连 `/404.html` 都拦；`--no-proxy-server` 与 `--disable-features=BlockInsecurePrivateNetworkRequests` 均无效）→ **线上浏览器验证不可用**，线上核验只能靠 `curl` + SHA256；浏览器行为验证在 `astro preview` 做。
+| dev / preview server | 复验用 `npm run preview -- --port 4331 --host 127.0.0.1`（⚠️ **不能**用 `Start-Process node node_modules\astro\astro.js preview` —— `astro.js` 不是入口、进程会静默死掉、报连接被拒；入口是 `node_modules\.bin\astro`）。Astro 7.4.13 **新增重复启动保护**：`Another astro preview server is already running.` 的 exit 1 **不是失败**。收尾时按 `ExecutablePath` + `CommandLine -like '*astro*preview*4331*'` 精确杀、复查计数 = 0 |
+| 服务器回滚资产 | **现存 6 份**：`dist.old` + `dist_backup_20261208_150446` + `dist_backup_20261208_155930` + `dist_backup_20261210_105612` + `dist_backup_20261210_200627` + `dist_backup_20261210_215609`（第七十批新建）。盘 13G used / **34%**。⚠️ **删要用户当次点头**（AGENTS 六节铁律③）。⚠️ **数备份用宽松匹配** `find . -maxdepth 1 -name '*dist_backup*'`（2026-12-02 清过 3 个名字带引号/空格的异常目录，严格 `dist_backup_*` 数不到） |
+| 临时文件 | 第七十批本地探测脚本与截图（`%TEMP%` 下 `wh-*.js` / `wh-*.ps1` / `wh-*.txt` / `wh-build.log` / `wh-shots\*.png`、项目根 `dist.tar.gz`）**收尾时全部删除**；**服务器 `/tmp` 残留 0**；**preview 进程 0** |
+| 待用户拍板 | **候选清单第一批只剩 5 / 6 / 7 / 8**（5 极光 / 6 逐字解码 / 7 渐变呼吸 / 8 命令面板；**#3 写作热力图第七十批已做**、**#4 `content-visibility` 已实测证伪**）。**第二批 B4 修订史第七十批判「本批不做」**（数据在 git 里、但只有 6/31 篇有单篇提交；要做是「git 派生 + 构建期注入」而非补 frontmatter）。**沿上批未答**：相册逐张文案 · `/friends/`（要名单）· `/sponsor/`（要收款码）· `/booknav/`（要书签）· 番组/B站/VNDB/MAL（要外部账号）· Twikoo 裸 `envId` 同域反代（服务器改动）。**Nginx 开 brotli 已实测不可行（无模块无源码），别再提**。⚠️ **C0~C6、第一批 #1/#2/#3/#10、B6、第四批 A1~C1 与 B7 已全部做完，别再当待办重提** |
+| 既有小坑 | ① **`window.reinitRuns(key)` 对 `reinitOnce` 注册的 key 恒 -1**（onceDone 不在 entries 里）→ 验「只挂一次」要数 DOM 节点数或查行为；② **无 JS 的 context 下 module chunk 必然 `requestfailed`**（有 JS 控制组 0 条），读 computed style 要等 `load` + 800ms；③ **中文文件名别手工 `encodeURIComponent` 再拼静态资源路径**（磁盘是 Unicode 原名，编了就 404）；④ **本机代理会拦裸 IP**：Playwright 要 `args: ['--no-proxy-server']`；⑤ **1200px 下右栏 `display:none`** → 验版本号要数 `outerHTML`；⑥ **`URL.pathname` 已完成百分号编码，再套 `encodeURI` = 双重编码**；⑦ **产物里文章 href 是原始中文**；⑧ **终态 `translate` 计算值是 `0px` 不是 `none`**；⑨ **`grep -qF` 固定串大小写必须与产物逐字一致**。<br>🔴 **第 ⑩ 条（最贵）**：**未分层的 `!important` 输给 `@layer` 内的 `!important`** —— Tailwind v4 工具类都编在 `@layer utilities` 里，组件写「未分层 + `!important`」想压它们**会静默失效**。正确做法：换一个对手是 non-important 的属性。配套判据：验证宽高读 `getBoundingClientRect()`。<br>🔴 **第 ⑪ 条**：`Invoke-WebRequest.RawContentLength` 是**字符数**、`curl -w %{size_download}` 是**字节数** → **核线上与本地一致要用 SHA256**。<br>🔴 **第 ⑫ 条**：`path.join` 在 Windows 给**反斜杠** + **frontmatter 正则必须兼容 CRLF**；**报红前先跑控制组**。<br>🔴 **第 ⑬ 条**：**Astro `is:inline` 脚本原样输出在组件位置**，组件挂在正文之前时 `onReinit(immediate)` 那一拍 `querySelector('.custom-markdown')` 拿到 null → **首屏注入一律加 `DOMContentLoaded` 兜底**。<br>🔴 **第 ⑭ 条**：`navigator.clipboard.writeText()` 是 **Promise**，同步 `try/catch` 抓不到 `reject` → **两条复制分支都要失败可观测**。<br>🆕 **第 ⑮ 条**：给 `agent-browser eval` 传 JS 在 PowerShell 里会吃掉内层转义引号 → **统一用 here-string（`@' … '@`）**。<br>🆕 **第 ⑯ 条**：**无头模式剪贴板必被拒** → 别用「读剪贴板」当复制成功判据，看按钮状态类或打桩。<br>🆕 **第 ⑰ 条**：**`.custom-markdown` 的直接子元素是 `<section>` 不是 `<p>`** → `:scope > p` 恒 0。<br>🆕 **第 ⑱ 条（本批新增）**：**keyed `{#each}` 里「删掉当前项」的按钮，其 `onclick` 执行后该元素即脱离文档** → 任何在 `document` 上做 `closest()` 判断的「点击外部关闭」逻辑都会误判成点击外部。判据 = 冒泡阶段读 `e.target.isConnected`（**捕获阶段读仍是 true，两阶段结论相反就是它**）。<br>🆕 **第 ⑲ 条（本批新增）**：**`recent` 这类「只在 `onMount` 读一次」的状态，用 `page.evaluate` 写 `localStorage` 后必须 `reload()` 才生效**；且历史只在**空查询空态**渲染（`{:else if !query.trim()}`），带词查必然 0 条 —— 别当缺陷。<br>🆕 **第 ⑳ 条（本批新增）**：**`opacity:0` 靠 `:hover` 显形的按钮**，Playwright 无障碍检查会误判不可点 → 先 `mouse.move` 到父 `li` 上再点；`elementFromPoint` 报 `hitIsSelf:true` 可证按钮本身没问题。 |<br>🆕 **第 ㉑ 条（本批新增）**：**模板注释里绝不能出现裸的 script 开标签** —— Astro 会把它当真标签解析，把后续模板内容吞进伪 script 块（实测首页内联总量 76.6KB→94.7KB，凭空多出 12.2KB + 6.8KB 两块）。要提就在文字里写「script 开标签字样」。<br>🆕 **第 ㉒ 条（本批新增）**：**GNU tar 把 Windows 盘符 `C:` 当远程主机** → `tar -czf "C:\…\x.tar.gz"` 报 `Cannot connect to C: resolve failed`，产物 0 字节。修法：先 `cd` 到项目、用**相对路径** + `--force-local`。<br>🆕 **第 ㉓ 条（本批新增）**：**`Out-File -Encoding utf8` 写出的 `.sh` 带 CRLF** → `ssh … "bash -s"` 报 `set: -: invalid option` 与 `cd: $'/www/…\r': No such file or directory`，`set -e` 完全失效、断言一条都跑不到。修法：`-replace "`r`n","`n"` 后 `[System.IO.File]::WriteAllText(…, UTF8Encoding($false))`，写完先数字 `CRLF=0`。<br>🆕 **第 ㉔ 条（本批新增）**：**Playwright msedge 会全域拒绝直连裸 IP**（`ERR_BLOCKED_BY_CLIENT`，连 `/404.html` 都拦；`--no-proxy-server` 与 `--disable-features=BlockInsecurePrivateNetworkRequests` 均无效）→ **线上浏览器验证不可用**，线上核验只能靠 `curl` + SHA256；浏览器行为验证在 `astro preview` 做。  <br>🆕 **第 ㉕ 条（第七十批新增）**：**本机 `fastgithub` 会把 `github.com` 劫持成 `127.0.0.1:22`** → `git push` 报 `Connection closed by ::1 port 22`；四个 DNS 上 `nslookup github.com` 全返回 127.0.0.1，且**出站 22 直连真实 IP 超时**。**HTTPS 经代理是通的** → 用 `git push https://github.com/ks3356143/chenBlog.git main`（**不改 `origin` 配置**）。⚠️ 别为了这个去杀 `fastgithub` 或改 hosts（那是用户的工具链）。  <br>🆕 **第 ㉖ 条（第七十批新增）**：**`Get-Content -Raw` 管道接 `ssh "bash -s"` 传纯 LF 脚本，末尾空行仍可能带一个回车符** → 远端 bash 报 `command not found`、退出码 127。**与第六十九批那条「`df -h /` 后面接 `tail -1`」同类：exit 非 0 ≠ 部署失败，要看断言输出**。想彻底干净就在脚本最后一行不留空行。
 
 ---
 ## 四、维护本文件的规矩

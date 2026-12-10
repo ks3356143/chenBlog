@@ -41,7 +41,8 @@ harness 注入链 = `~/.dsh/AGENTS.md` → `AGENTS.md` → `AGENTS.local.md`，*
 个人博客，**纯静态站点**（Astro SSG），部署在阿里云 + 宝塔面板 + Nginx 上。
 
 - 线上地址：http://47.108.230.220/ （目前是 IP，**没有域名**）
-- 文章 30 篇（26 篇中文 URL 的 CSS100Day/CodePen + 3 篇 ASCII slug 的 `/posts/ccnewtools-manual*` + 1 篇 `/posts/chen-knowledge-base/`），
+- 文章 **31 篇**（26 篇中文 URL 的 CSS100Day/CodePen + 4 篇 ASCII slug 的技术文 + 1 篇 `/posts/chen-knowledge-base/`）；
+  手册系列**同一产品一版一篇、只留最新版**（现为 `/posts/ccnewtools-manual-v192/`，旧版已转 `draft: true` 下线），
   UI 和提交信息全部为中文
 
 ### 参考源（用户说"参考"时，默认指这两个）
@@ -130,7 +131,7 @@ npm run new:post -- --day 29 --title "标题"   # 文章脚手架（ASCII slug +
 顶部菜单                            src/config/navBarConfig.ts
 其他配置（壁纸/评论/动效/相册）      src/config/
 文章 frontmatter schema             src/content.config.ts
-文章本体 30 篇                      src/content/posts/
+文章本体 35 个源文件 / 31 篇在线    src/content/posts/
 单页（about 等）                    src/content/spec/
 动态（说说）一条一个 md              src/content/dynamic/
 路由                                src/pages/（含 api/dynamic.json.ts、rss.xml.js）
@@ -282,7 +283,8 @@ Nginx 根直接指向 `<NGINX_ROOT>` = `<REPO_DIR>/dist` → **build 完成即�
 > 🔴 改到任何文章 / 手册内容前先 Read `writing.md`：**八-9 的同步自检标准与「站内故意加」清单只能从那里读。**
 
 - 他说"发文章"时 **不要发前置问卷** —— 唯一必须问的是**归位（永久 URL）**。语法特性、摘要、分类、标签、日期一律自己定并事后说明。
-- **现状**：30 篇 = 28 `.md` + 2 `.mdx`，无草稿。`category` 三个值（设计灵感 26 / 工具 3 / 方法 1）→ **再新增分类值先确认**（新值会立刻进分类栏 / `/categories/` / 归档筛选）。
+- **现状**：35 个源文件，其中 **31 篇在线**（28 `.md` + 2 `.mdx` 在线 + 1 `.md` 在线；另有 **4 篇 `draft: true`** 是旧版 CCNewTools 手册）。`category` 三个值（**设计灵感 27 / 工具 3 / 方法 1**）→ **再新增分类值先确认**（新值会立刻进分类栏 `/categories/` / 归档筛选）。
+  ⚠️ `draft: true` 在 PROD 下由 `content-utils.ts` 过滤 → 不生成页面、不进列表/搜索/RSS/sitemap，**改回 `false` 即恢复**。
 - **分工**：他给 MD 正文 → 特殊语法（Mermaid / `$$` / `:::` / 图片网格 / `<github>` / 外链图）**我自己扫**，扫到就逐项验，**不许"配置装了就当它能用"**；`description` 没给就提草稿；tag「CSS100天」vs series「CSS100Day」两套写法别混。
 - ⚠️ **图片路径已在 2026-10-10 更正**（writing.md 原文还写着"本地路径我读不到"，**以这里为准**）：**会话附件发来的图，消息里那个绝对路径能直接读**（哪怕是微信/电脑管家临时目录）→ **别再让他"先放 `public/` 或改成 URL"**。只有他**口头写一个路径**时才受跨工具路径限制（`D:/xxx` vs `/d/xxx`，见 harness.md）。
 
@@ -307,7 +309,7 @@ Nginx 根直接指向 `<NGINX_ROOT>` = `<REPO_DIR>/dist` → **build 完成即�
 
 **图片唯一正确写法**：`![说明](/images/xxx.jpg)` + 文件放 `public/images/`。❌ 正文里 `<img src="./x.svg">` → 解析成 `/posts/<slug>/x.svg` → 404。✅ 写在 ``` 围栏里**无害**（不发请求 —— 曾害我误报"heart.svg 404"）。相对路径不行、**中文文件名也不行**（一组图放一个子目录，文件名 `NN-语义`）。`src/assets/covers/1,2,3.jpg` 是**站头轮播壁纸**不是文章封面。
 
-⚠️ **配置齐全但从未在生产用过**：**Mermaid / KaTeX / `:::` callout / 图片网格** —— 30 篇零使用、**零实战验证**，首篇用到必须 `dev` 逐项确认。**已在生产用的别混进去**：代码块折叠（`ec-collapse`）、`<github>` 卡片（`/about/` 实渲染 9 张，数据构建期读 `src/data/githubCards.json`）。
+⚠️ **配置齐全但从未在生产用过**：**Mermaid / KaTeX / `:::` callout / 图片网格** —— 31 篇零使用、**零实战验证**，首篇用到必须 `dev` 逐项确认。**已在生产用的别混进去**：代码块折叠（`ec-collapse`）、`<github>` 卡片（`/about/` 实渲染 9 张，数据构建期读 `src/data/githubCards.json`）。
 
 ## 九、长期结论与别再尝试的清单（**索引** — 全文 `docs/agents/todo.md`）
 

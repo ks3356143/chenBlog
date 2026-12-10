@@ -17,21 +17,49 @@ import CopyShare from "@/components/commons/CopyShare.astro"
 import { getPostUrlBySlug } from "@/utils/url-utils"
 import { url } from "@/utils/url-utils"
 import { hasMath } from "@/utils/math-utils"
+import { LEGACY_MANUAL_SLUGS, LEGACY_MANUAL_TARGET, isLegacyManualSlug } from "@/utils/legacy-redirects"
 import Comment from "@/components/comment/index.astro"
 
 // 文章详情页面
 
+/* 旧版 CCNewTools 手册下架后的 URL 兜底（第六十八批，用户「把剩下都解决了」）。
+   手册系列「一版一篇、只留最新版」→ 现在只留 /posts/ccnewtools-manual-v192/；
+   4 篇旧版源文件已 **物理删除**（旧 ID 彻底移除），但这些 URL 早前分享出去过。
+
+   为什么放在这里而不是新建路由：`/posts/<slug>/` 已被本文件的 catch-all 接管，
+   另建 `src/pages/posts/xxx/[slug].astro` 会撞路由。所以走同一个 getStaticPaths，
+   多产 4 条页面，在组件首行 `Astro.redirect()` 掉。
+
+   ⚠️ 别指望它是 HTTP 301：纯静态 SSG 下 `Astro.redirect()` 产出的是
+   `<meta http-equiv="refresh">` 跳转页（实测 `/archive/` 那条产物 315 B）。
+   真要 301 得改 Nginx，属服务器改动、要用户当次点头，这里刻意不碰。
+   ⚠️ 这些页 `noindex` + 不进 sitemap（astro.config.mjs 的 filter），也不进 pagefind。
+   🔴 清单为什么在 utils 里而不是本文件内：Astro 把 `getStaticPaths` 打进独立的
+   prerender chunk 执行，**看不到** frontmatter 里的 `const` → 报
+   `LEGACY_MANUAL_SLUGS is not defined` + exit 1（实测）。详见 utils/legacy-redirects.ts。 */
+
 // 生成页面函数
 export const getStaticPaths = (async () => {
     const blogEntries = await getSortedPosts()
-    return blogEntries.map((post) => {
+    const real = blogEntries.map((post) => {
         const slug = post.id
         return {
             params: { slug },
             props: { post },
         }
     })
+    // 旧 URL 只产跳转页，不带 post 对象
+    const legacy = LEGACY_MANUAL_SLUGS.filter((s) => !blogEntries.some((p) => p.id === s)).map((slug) => ({
+        params: { slug },
+        props: { post: null as never },
+    }))
+    return [...real, ...legacy]
 }) satisfies GetStaticPaths
+
+// 旧 URL 直接跳走，不再往下算 render / 相关文章（省构建时间，也避免空 post 崩）
+if (isLegacyManualSlug(Astro.params.slug)) {
+    return Astro.redirect(LEGACY_MANUAL_TARGET)
+}
 
 // 文章对象
 const { post } = Astro.props

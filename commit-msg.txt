@@ -1,0 +1,15 @@
+删掉 4 篇旧版手册的源文件与孤儿图目录，旧 URL 改为跳转页 → V0.1.122
+
+用户「把剩下都解决了哇，删掉旧ID」——上一批只是 draft: true 隐藏，源文件还在。
+
+- git rm 4 篇旧手册源文件（ccnewtools-manual / -v150 / -v181 / -v182），
+  src/content/posts 从 35 个源文件降到 31 个
+- git rm 两个孤儿图目录 public/images/ccnewtools{,-v181}（32 主图 + 62 缩略图）；
+  ccnewtools-v192 保留不动
+- [...slug].astro 的 getStaticPaths 多产 4 条路由，用 Astro.redirect 跳向 v192；
+  静态 SSG 下产物是 meta refresh 空壳页，不是 301（要 301 得改 Nginx，属服务器改动）
+- 新建 src/utils/legacy-redirects.ts：getStaticPaths 被打进独立 prerender chunk，
+  看不到 frontmatter 里的 const，清单必须从模块 import
+- astro.config.mjs 的 sitemap filter 排掉这 4 条跳转页
+- scripts/generate-og.mjs 补上跳过 draft，修掉「跑一次 og 就把删掉的图复活」
+- AGENTS / layout / HANDOFF 口径同步到 31 篇

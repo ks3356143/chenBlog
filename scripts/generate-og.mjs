@@ -55,7 +55,7 @@ function parseFrontmatter(raw) {
 				.filter(Boolean);
 		}
 	}
-	return { title: get("title"), category: get("category"), image: get("image"), tags, seriesOrder: get("seriesOrder") };
+	return { title: get("title"), category: get("category"), image: get("image"), tags, seriesOrder: get("seriesOrder"), draft: get("draft") };
 }
 
 /**
@@ -156,6 +156,7 @@ const files = fs
 
 let made = 0;
 let failed = 0;
+let skipped = 0;
 const manifest = {};
 
 for (const rel of files) {
@@ -164,6 +165,14 @@ for (const rel of files) {
 	const fm = parseFrontmatter(raw);
 	const slug = rel.replace(/\.(md|mdx)$/i, "").split(/[\\/]/).pop();
 	if (!slug) continue;
+
+	// ⚠️ 必须与 content-utils.ts 的过滤口径一致：PROD 下 `draft: true` 不生成页面。
+	// 本脚本原先不看 draft → 隐藏的文章照样生成 og 图并写进 manifest，
+	// 表现为「图在、清单在、页面却 404」。旧版 CCNewTools 手册转 draft 时就撞过这个。
+	if (fm.draft.trim().replace(/^["']|["']$/g, "").toLowerCase() === "true") {
+		skipped++;
+		continue;
+	}
 
 	// 与 content-utils 的 getPostCover 同策略：手写 image 优先，否则按 seriesOrder 轮播
 	let coverFile = fm.image?.trim();
@@ -249,6 +258,6 @@ for (const rel of files) {
 fs.writeFileSync(path.join(OUT, "manifest.json"), JSON.stringify(manifest, null, "\t") + "\n", "utf8");
 
 const total = Object.values(manifest).reduce((a, b) => a + b.bytes, 0);
-console.log(`✅ 分享图完成：${made} 张，失败 ${failed} 张`);
+console.log(`✅ 分享图完成：${made} 张，失败 ${failed} 张${skipped ? `，跳过 draft ${skipped} 篇` : ""}`);
 console.log(`   输出：public/og/<slug>.jpg  合计 ${(total / 1024).toFixed(0)}KB（平均 ${(total / Math.max(1, made) / 1024).toFixed(0)}KB/张）`);
 console.log(`   清单：public/og/manifest.json`);

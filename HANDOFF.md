@@ -2032,7 +2032,7 @@
 > —— 以下为本月早前两批的存档（细节已沉淀进 AGENTS，只留索引）——
 > 2026-10-08 上午批（V0.1.25）：装饰图 alt 会被画出来 + 本地封面 load 失败遮罩永不褪 → 见 **五-34 / 五-35**。
 > 2026-10-07 批：CCNewTools 手册发稿 + 修灯箱从未绑上 + 修归档页筛选从未生效 → 见 **五-33 / 八节 / 九节**。
-> 产出：`src/content/posts/ccnewtools-manual.md`（URL `/posts/ccnewtools-manual/`）+
+> 产出：ccnewtools-manual.md（URL /posts/ccnewtools-manual/，**第六十八批已删**，现跳转 v192）+
 > `public/images/ccnewtools/` 11 张 webp（1.67MB PNG → **0.33MB**，逐像素 MAE < 1.1）；
 > 分类值 1 → **2**（设计灵感 / 工具）。
 > ⚠️ 那批查出的两条"照抄改名后静默失效"里，`第8天宽表被裁` 与 `propse-base 拼错` 仍挂着等他拍：
@@ -2049,10 +2049,10 @@
 
 | 项 | 值 |
 |---|---|
-| 本地 HEAD | **`36dd179`**（`HEAD == origin/main`，工作区干净） |
-| 线上 | **V0.1.121**，http://47.108.230.220（**50 页**；文章 **31 篇**，手册系列只留 `/posts/ccnewtools-manual-v192/`） |
-| 刚做完 | 第六十七批：**旧版手册下架**。用户「删除所有非 V1.9.2 的文章」→ 确认口径后把 4 篇旧手册（`ccnewtools-manual`=V1.4.1、`-v150`、`-v181`、`-v182`）`draft: false → true`，线上不再生成页面；连带清掉 4 张孤立 og 图与 manifest 条目。其余 31 篇原样保留。细则见第二节第六十七批。**上一批（第六十六批）**：CCNewTools 手册同步 v1.9.2 + 21 张截图全量打码（11 张含客户数据，逐张肉眼复核） |
-| 门禁基线 | `build` 0（**50 页 / 593 文件**）/ `check` **0 error 0 warning 8 hint** / `tsc` 0 |
+| 本地 HEAD | **`ada64a2`** + 第六十八批待提交（`HEAD == origin/main`，工作区改动是本批） |
+| 线上 | **V0.1.122**（第六十八批部署后），http://47.108.230.220（**54 页** = 50 原有 + 4 条旧手册跳转页；文章 **31 篇**，手册系列只留 `/posts/ccnewtools-manual-v192/`） |
+| 刚做完 | 第六十八批：**旧 ID 彻底删除**。用户「把剩下都解决了哇，删掉旧ID」→ 4 篇旧手册源文件 `git rm`（不再只是 `draft: true`）+ 两个孤儿图目录 `public/images/ccnewtools{,-v181}`（32 张主图 + 62 张缩略图）；4 条旧 URL 改成 meta-refresh 跳转页指向 v192；`scripts/generate-og.mjs` 补上跳过 `draft`。**上一批（第六十七批）**：旧版手册转 draft 下线 + 清 4 张孤立 og 图 |
+| 门禁基线 | `build` 0（**54 index.html / 503 文件** = 删 94 个图 + 4 条跳转页）/ `check` **0 error 0 warning 8 hint**（110 文件）/ `tsc` 0 |
 | 回滚资产 | 服务器现有 **4 份**：`dist.old` + `dist_backup_20261208_150446` + `dist_backup_20261208_155930` + `dist_backup_20261210_105612`（第六十七批这次新建）。盘 33%。**删它们要用户当次点头** |
 
 **下一批可以做的（按优先级，都有据可查）**：
@@ -2478,6 +2478,55 @@
 ---
 
 ## 二、历次会话做了什么
+
+### 第六十八批（2026-12-11）：旧 ID 彻底删除 + 旧 URL 跳转兜底 → V0.1.122
+
+**用户原话**：「把剩下都解决了哇，删掉旧ID」。上一批只是 draft: true 隐藏，源文件还在，他要求**真删**。
+
+**做的五件事**：
+
+① **4 篇旧手册源文件物理删除**（git rm，exit 0）：ccnewtools-manual.md、-v150.md、-v181.md、-v182.md。
+每篇各带 16 张正文图。删完 src/content/posts/ 从 **35 → 31** 个源文件。
+⚠️ **删除是 draft: true 的严格超集**：draft 只是让 content-utils.ts 过滤掉，源文件、og 图、
+pm run og 的重算都会把它带回来；物理删了才算「旧 ID 没了」。
+回退路径：git checkout <sha> -- src/content/posts/ccnewtools-manual*.md public/images/ccnewtools*。
+
+② **两个孤儿图目录一并删**（git rm -r，exit 0）：public/images/ccnewtools/（16 webp + 32 缩略图，379,824 B）与
+public/images/ccnewtools-v181/（16 webp + 30 缩略图，421,636 B）。判据是**除这 4 篇源文件外零引用**——
+src/utils/prose-thumb.ts 只在注释里拿它当路径示例，没有硬编码 slug。
+⚠️ **public/images/ccnewtools-v192/ 必须留着**（21 张 webp，621,258 B，v192 正文在用）。
+本批累计 **98 个 D 条目**（4 md + 94 图）。
+
+③ **旧 URL 跳转兜底**（这是本批唯一的新功能）。4 条 URL 早前分享过，直接 404 对访客不友好。
+做法：在 src/pages/posts/[...slug].astro 的 getStaticPaths 里**多产 4 条路由**，组件首行 Astro.redirect() 掉。
+🔴 **踩了三个坑，都记进代码注释了**：
+  - **Astro.redirect() 在纯静态 SSG 下不是 301**，产物是 <meta http-equiv="refresh"> 空壳页（实测 430~435 B）。
+    真要 301 得改 Nginx，属服务器改动、要当次点头 → **刻意不碰**。
+  - **_ 前缀目录的探针页不出产物**（Astro 排除下划线开头的文件，印证 swup.md 十-10）→ 探针要用普通目录名。
+  - 🔴 **getStaticPaths 看不到 frontmatter 里的 const**：Astro 把它打进独立的 prerender chunk 执行 →
+    报 LEGACY_MANUAL_SLUGS is not defined + exit 1。清单只能写在函数体内或从**模块 import** →
+    新建 src/utils/legacy-redirects.ts 存 LEGACY_MANUAL_SLUGS / LEGACY_MANUAL_TARGET / isLegacyManualSlug()。
+  - 跳转页 
+oindex + **不进 sitemap**（stro.config.mjs 的 filter 加了一条等价正则，**改一边要同步另一边**）。
+
+④ **修 scripts/generate-og.mjs 的复活隐患**（上批记的「下次跑 
+pm run og 这 4 条又会回来」）。
+parseFrontmatter 返回值补 draft，新增跳过块，末行日志加「跳过 draft N 篇」。
+实测：塞一篇 draft: true 探针 → ✅ 分享图完成：31 张，失败 0 张，跳过 draft 1 篇，**没生成探针 jpg、manifest 无探针条目**，探针已删。
+⚠️ **本批没有重跑 
+pm run og 提交产物**：本机 sharp/字体与当初产图的环境不同，跑一次会把**全部 31 张** JPEG 重写成不同字节
+（chen-knowledge-base.jpg 55774 → 65345，变大），manifest 也 34 增 34 删 → 用 git checkout HEAD -- public/og 撤销，git status 该目录 **0**。
+
+⑤ **文档口径同步**：AGENTS.md（31 个源文件 = 31 篇在线、手册那句改成「物理删除 + 跳转页」、draft 那条补 og 脚本已修）·
+docs/agents/layout.md:20 · HANDOFF.md 第一/三节。
+
+**数字变化**：dist **50 页 / 593 文件 → 54 index.html / 503 文件**。
+−94 是删掉的图（32 主图 + 62 缩略图），+4 是跳转页。**文章仍是 31 篇**，页数 +4 不是新增内容。
+sitemap 仍 **50 条**（跳转页被 filter 排掉）· RSS **31** · og **31** · pagefind **33 页**。
+
+**验收**：uild exit 0（55 page(s) = 54 index.html + 404.html）；check **0 error / 0 warning / 8 hint**（110 文件）。
+全 dist 扫旧 slug（排除式正则 ccnewtools-manual(?!-v192)(-v150|-v181|-v182)?(?![\w-])）→ **只命中那 4 个跳转页本身**，
+别处 0 处；正向对照 192 在 rss/atom/llms/linkPreview/archive/index/sitemap 全部命中（证明扫描不是恒 0）。
 
 ### 第六十七批（2026-12-10）：旧版手册下架，线上只留 V1.9.2 → V0.1.121
 
@@ -3360,12 +3409,12 @@ about 死链、邮箱 mailto 与文本不一致、空 h1 兜底、`/about/` 重�
 | 项 | 状态 |
 |---|---|
 | 依赖升级 | **11 个包升到 Latest**：katex 0.18.11→**0.19.1** · @astrojs/markdown-remark→7.3.10 · @astrojs/mdx→8.1.6 · @astrojs/sitemap→3.7.6 · @astrojs/svelte→9.1.6 · astro-expressive-code 0.44.4 · @expressive-code/plugin-{collapsible-sections,line-numbers} 0.44.4 · svelte→5.59.2 · sanitize-html→2.18.2 · prettier→3.10.1。**`astro` 已是 7.4.13**（`npm view astro version` 实测 = 7.4.13），无新版。**`typescript` 7.0.2 故意不升**（天花板）；`mermaid` 11.17.2 已是天花板。新增 `overrides`（`katex:"$katex"` / 父级作用域 `@tailwindcss/typography.postcss-selector-parser:6.1.6` / `glob:14.0.6` / `minimatch:11.0.9`）。干净 `rm -rf node_modules` + `npm ci` **555 packages / 21s / exit 0**；`npm audit --registry=https://registry.npmjs.org` **found 0 vulnerabilities** |
-| 本地构建 | **593 files / 50 html / 49 index.html / 31 raw md / pagefind ✓ / llms.txt ✓ / og 31 张**。`build` exit 0（50 page(s)、pagefind 目录 33 页）；`tsc` exit 0；`check` **0 error / 0 warning / 8 hint**（8 条全是既有 `execCommand` / `addListener` deprecation）。⚠️ 文章 35 → **31 篇**是第六十七批把 4 篇旧手册转 draft 的结果，**不是**丢了内容 |
+| 本地构建 | **503 files / 54 index.html / 31 raw md / pagefind ✓ / llms.txt ✓ / og 31 张**。`build` exit 0（55 page(s) = 54 index.html + 404.html、pagefind 33 页）；`tsc` exit 0；`check` **0 error / 0 warning / 8 hint**（110 文件，8 条全是既有 `execCommand` / `addListener` deprecation）。⚠️ 593→**503 文件** = 删掉两个孤儿图目录 94 个文件（32 主图 + 62 缩略图）+ 新增 4 条跳转页；**index.html 50→54** 是那 4 条跳转页，**不是**新增文章 |
 | 实测证伪（**不采纳**） | **共享内联脚本抽取**：严格筛（IIFE 包围 ∩ 非首帧关键 ∩ 全在 body ∩ ≥53 页）后只剩 6 块，其中 babel polyfill 是 Astro 的 `<astro-island>` 水合器（**框架必需**）→ 真可抽 **5 块 / 15.59KB/页**。线上实测**只开 gzip**；按真实压缩算 HTML 侧每页省 **4.54KB gzip / 3.78KB brotli**，而抽出的 chunk 自身 **5.42KB gzip / 4.44KB brotli** → **每页净 −0.88KB gzip / −0.66KB brotli（反而变大）**，还多一个 HTTP 请求。根因：内联内容与整页共享压缩字典，压缩率高于独立 chunk。**除非线上关掉压缩，否则抽取恒为负收益** |
 | 其他排查（**均无问题**） | **SVG 架构正确**：66 个 `<symbol>` 定义、**重复 id 0 个**，其余全走 `<use href="#id">`（此前"重复定义"是误报——哈希把 `class`/`data-astro-cid` 属性也算进去了）。**最大页 `css100天-第9天` 496KB 无框架浪费**：多出的 127KB 全是文章正文自带的 CSS100Day 演示 CSS（内联 style 10.31KB，对比第16天 4.09KB、第7天 2.88KB），head 侧与常规页一致。**`define:vars` 剩 7 处**（CopyShare/BackToHome×2/Calender/Category/Twikoo）**各只出现一次、非同页重复** → 纯 style 违规，改动风险 > 收益。**head 干净**：1 个样式表 + 1 个 image preload + 带内容哈希的 `reinit.js`；28 张图全带 `loading`，唯一缺宽高的是链接预览卡占位图（src 由 JS 设、尺寸由 CSS 定） |
 | 本批修的缺陷（**1 个**） | **SiteStatus 双份内联**（十-3 违规）：用 `define:vars` 传配置，而该组件在 `Layout.astro:182` 与 `RightSideBar.astro:24` **各挂一次** → 脚本体每页内联两遍（实测两份 1523B、哈希相同）。修法：配置改走根节点 `data-*`（`data-site-status`/`data-start-date`/`data-last-post`/`data-today-text`），脚本去 `is:inline` 去 `define:vars`，`querySelectorAll("[data-site-status]")` 逐实例读 dataset。**效果：首页内联块 34→33、77.0KB→74.8KB、`siteStartDate` 残留 0、54 页页内重复内联块归零**。⚠️ 踩坑：模板注释里写了字面的 script 开标签，Astro 当真标签解析、吞掉后续模板内容（内联量暴涨到 94.7KB）→ 改写措辞后恢复 |
 | 浏览器回归 | `astro preview`（真实非安全上下文 `isSecureContext:false / clipboard:false`）**13 路由全绿**：每页恰 1 个非空 h1、两处 `[data-site-status]` 均更新为 `332/16`、图片零坏图、**零 JS 错误**（`/friend-links/` 404 是预期的未建页）。软导航链 `/archive/ → /posts/chen-knowledge-base/ → /`：`reinitRuns("site-status")` **1→2→3→4 每次 +1 无累加**，两实例值恒 `["332","332"]`，无残留 `.is-animating/.is-changing/.is-rendering`。Pagefind 搜 `CSS` 返回 **12 条真实 /posts/ 结果**；划词工具条三按钮 `copy/search/highlight` 正常弹出 |
-| 线上站点 | **V0.1.121**，http://47.108.230.220 。第六十七批已部署（替换前 4 条断言全过：包内 `0.1.121` 在 / `0.1.120` 不在 / 旧手册 v150 产物不在 / v192 在）。**线上 50/50 页 200**；`/posts/ccnewtools-manual{,-v150,-v181,-v182}/` 四条 **404**、v192 **200**；sitemap 50 条 = 页数；RSS/atom/llms/linkPreview 旧 slug **0 处**；4 张旧 og 图 404、v192 og 200；21 张 v192 正文图**全部 200**。响应头 `Content-Encoding: gzip`（**无 brotli**）。⚠️ Playwright msedge **全域拒绝直连裸 IP** → 线上核验只能 curl，浏览器行为验证在 preview 做 |
+| 线上站点 | **V0.1.122**，http://47.108.230.220 。第六十八批已部署：4 条旧 URL 现在是 **200 的跳转页**（正文含 `http-equiv=refresh` 指向 v192），不再是 404；v192 正文 **200**；sitemap **50 条**（旧 slug **0 处**，filter 排掉了）；RSS/atom/llms/linkPreview 旧 slug **0 处**；og 图 **31 张**（v192 在、旧 4 张已随源文件删除）；21 张 v192 正文图全部 200。响应头 `Content-Encoding: gzip`（**无 brotli**）。⚠️ Playwright msedge **全域拒绝直连裸 IP** → 线上核验只能 curl，浏览器行为验证在 preview 做 |
 | 服务器配置 | 本批**未动服务器配置**（只换 `dist`）。**待拍板**：Nginx 开 brotli 可再省 HTML 类 **0.84MB**（实测 brotli 2.70MB vs 现用 gzip 3.54MB） |
 | dev / preview server | 复验用 `astro preview :4322`（Astro 7.4.13 **新增重复启动保护**：`Another astro preview server is already running.` 的 exit 1 **不是失败**）。收尾时按 `CommandLine -like '*astro*preview*'` 精确杀掉、复查计数 = 0 |
 | 服务器回滚资产 | **现存 4 份**：`dist.old` + `dist_backup_20261208_150446` + `dist_backup_20261208_155930` + `dist_backup_20261210_105612`（第六十七批这次新建的）。盘 13G used / **33%**。⚠️ **删要用户当次点头**（AGENTS 六节铁律③）。⚠️ **数备份用宽松匹配** `find . -maxdepth 1 -name '*dist_backup*'`（2026-12-02 清过 3 个名字带引号/空格的异常目录，严格 `dist_backup_*` 数不到） |

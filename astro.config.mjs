@@ -159,7 +159,14 @@ export default defineConfig({
         // ⚠️ 这个集成没有 `exclude` 键（schema 是 .strict()，给错键名只打一行
         // `Unrecognized key: "exclude"` 然后**整个 sitemap 不写了**，dist 里静默少两个文件）。
         // 排除页面只能用 `filter`。404 页不该进 sitemap（搜索引擎抓它等于抓死信）。
-        sitemap({ filter: page => !page.includes("/404") }),
+        // 旧版手册的跳转页同理不该进（它们是 meta refresh 空壳，进 sitemap 只会让
+        // 搜索引擎收录一个没有正文的中间页）——清单与 `src/pages/posts/[...slug].astro`
+        // 里的 LEGACY_MANUAL_SLUGS 必须同步，改了那边记得改这里。
+        sitemap({
+            filter: page =>
+                !page.includes("/404") &&
+                !/\/posts\/ccnewtools-manual(-v150|-v181|-v182)?\/?$/.test(page),
+        }),
         // 紧跟在 sitemap 之后：给它产出的每条 <loc> 补 <lastmod>（真实时间，非统一时间）。
         // 必须排在 sitemap 之后注册，否则 build:done 里 sitemap-0.xml 还没写出来。见五-59。
         sitemapLastmod(),

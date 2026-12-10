@@ -17,7 +17,7 @@ src/config/siteConfig.ts    # 站点总开关：分页数、图片格式、页�
 src/config/navBarConfig.ts  # 顶部菜单项（含「文章」子菜单）——改菜单只改这里
 src/config/           # 另有 backgroundWallpaper / commentConfig / effectsConfig / galleryConfig（相册清单，见五-28）
 public/gallery/<id>/  # 相册图片本体，按 1.jpg 2.jpg 序号命名；与 galleryConfig 的 id 一一对应
-src/content/posts/    # 35 个源文件 / 31 篇在线（4 篇旧版手册 draft:true）；images/ 是空的历史遗留目录
+src/content/posts/    # 31 个源文件 = 31 篇在线（4 篇旧版手册源自第六十八批已物理删除）；images/ 是空的历史遗留目录
 src/content/spec/     # 单页内容（about 等）
 src/content/dynamic/  # 动态（说说）：一条一个 md，文件名 YYYY-MM-DD-HHMMSS.md 即条目 id
 src/pages/            # 路由：about / archive / categories / tags / series / dynamic / guestbook / gallery / posts/[...slug] / [...page]

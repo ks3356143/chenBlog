@@ -1,0 +1,175 @@
+---
+// 写作热力图（只挂在 /archive/）：零依赖、零 JS。
+// 格子、月份标签、统计数字全部在构建期算好，产物只有静态 HTML（不写 client:* → 没有 astro-island）。
+// ⚠️ 日期一律用 UTC 访问器：frontmatter 里的 published 是裸 YYYY-MM-DD，被解析成 UTC 零点，
+//    用本地访问器在非 UTC 构建时区会整体错一天（与 api/linkPreview.json.ts、llms.txt.ts 同一口径）。
+// ⚠️ 只按 published 统计：实测 updated 与 published 的日期集合完全重合（29 个日期、零个只出现在 updated），
+//    把 updated 算进来不会多出任何一格，只会让口径变模糊。
+// ⚠️ 十-2：只在部分页面渲染的组件，布局类 CSS 必须进 src/styles/global.css（Swup 不换 head），
+//    所以本文件**不写 scoped <style>**，类名统一 wh-* 前缀（已核全仓零冲突）。
+import { getSortedPostsList } from "@/utils/content-utils"
+
+const DAY = 86400000
+const pad2 = (n: number) => String(n).padStart(2, "0")
+const keyOf = (d: Date) =>
+	`${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`
+const parseKey = (key: string) => {
+	const [y, m, d] = key.split("-").map(Number)
+	return Date.UTC(y, m - 1, d)
+}
+
+// 周一为一周之首，与 Calender.astro 的 weekDays 一致
+const weekDays = ["一", "二", "三", "四", "五", "六", "日"]
+
+const posts = await getSortedPostsList()
+
+// 每日发文数
+const counts = new Map<string, number>()
+for (const post of posts) {
+	const key = keyOf(new Date(post.data.published))
+	counts.set(key, (counts.get(key) ?? 0) + 1)
+}
+
+type Cell = { key: string | null; count: number; level: number }
+
+function build() {
+	const activeKeys = [...counts.keys()].sort() // YYYY-MM-DD 字典序即时间序
+	if (activeKeys.length === 0) return null
+
+	const firstKey = activeKeys[0]
+	const lastKey = activeKeys[activeKeys.length - 1]
+	const startTs = parseKey(firstKey)
+	const endTs = parseKey(lastKey)
+	const spanDays = Math.round((endTs - startTs) / DAY) + 1
+
+	// 首日落在周几 → 前面补几格；末尾补齐到整周
+	const lead = (new Date(startTs).getUTCDay() + 6) % 7
+	const total = Math.ceil((lead + spanDays) / 7) * 7
+	const weeks = total / 7
+	const trail = total - lead - spanDays
+
+	const cells: Cell[] = []
+	for (let i = 0; i < lead; i++) cells.push({ key: null, count: 0, level: -1 })
+	for (let i = 0; i < spanDays; i++) {
+		const key = keyOf(new Date(startTs + i * DAY))
+		const count = counts.get(key) ?? 0
+		cells.push({ key, count, level: Math.min(count, 3) })
+	}
+	for (let i = 0; i < trail; i++) cells.push({ key: null, count: 0, level: -1 })
+
+	// 月份标签：标在该月第一次出现的周列上；相邻标签至少隔 3 列，避免文字重叠
+	const monthLabels: { col: number; text: string }[] = []
+	let lastMonth = -1
+	let lastCol = -99
+	for (let w = 0; w < weeks; w++) {
+		let firstInCol: string | null = null
+		for (let r = 0; r < 7; r++) {
+			const cell = cells[w * 7 + r]
+			if (cell.key) {
+				firstInCol = cell.key
+				break
+			}
+		}
+		if (!firstInCol) continue
+		const month = Number(firstInCol.slice(5, 7))
+		if (month !== lastMonth && w - lastCol >= 3) {
+			monthLabels.push({ col: w, text: `${month}月` })
+			lastMonth = month
+			lastCol = w
+		}
+	}
+
+	// 最长连续写作天数（按自然日）
+	let longestStreak = 0
+	let streak = 0
+	for (let i = 0; i < spanDays; i++) {
+		if (counts.has(keyOf(new Date(startTs + i * DAY)))) {
+			streak++
+			if (streak > longestStreak) longestStreak = streak
+		} else {
+			streak = 0
+		}
+	}
+
+	// 最长间隔 = 两个写作日之间空着的天数
+	const tsList = activeKeys.map(parseKey).sort((a, b) => a - b)
+	let longestGap = 0
+	for (let i = 1; i < tsList.length; i++) {
+		const gap = Math.round((tsList[i] - tsList[i - 1]) / DAY) - 1
+		if (gap > longestGap) longestGap = gap
+	}
+
+	// 图例只画数据里真出现过的档位，不摆永远用不到的色块
+	const levels = [...new Set(cells.filter(c => c.key).map(c => c.level))].sort((a, b) => a - b)
+
+	return {
+		cells,
+		weeks,
+		monthLabels,
+		levels,
+		stats: [
+			{ label: "写作日", value: activeKeys.length, unit: "天" },
+			{ label: "最长连续", value: longestStreak, unit: "天" },
+			{ label: "最长间隔", value: longestGap, unit: "天" },
+		],
+		caption: `${firstKey} 至 ${lastKey} · 只按发布日期统计`,
+		summary: `写作热力图：${firstKey} 至 ${lastKey} 共 ${activeKeys.length} 个写作日、${posts.length} 篇文章，最长连续 ${longestStreak} 天，最长间隔 ${longestGap} 天。`,
+	}
+}
+
+const heat = build()
+---
+
+{
+	heat && (
+		<section class="card-base wh-panel mb-4 px-8 py-6" aria-labelledby="wh-title">
+			<h2 id="wh-title" class="card-title">写作热力图</h2>
+			<p class="wh-caption mb-3 text-xs">{heat.caption}</p>
+
+			<div class="wh-stats">
+				{heat.stats.map(s => (
+					<div class="wh-stat">
+						<span class="wh-stat-num">{s.value}</span>
+						<span class="wh-stat-unit">{s.unit}</span>
+						<span class="wh-stat-label">{s.label}</span>
+					</div>
+				))}
+			</div>
+
+			<div class="wh-scroll custom-scrollbar">
+				<div class="wh-inner" style={`--wh-weeks: ${heat.weeks}`}>
+					<div class="wh-months" aria-hidden="true">
+						{heat.monthLabels.map(m => (
+							<span class="wh-month-label" style={`grid-column-start: ${m.col + 1}`}>
+								{m.text}
+							</span>
+						))}
+					</div>
+					<div class="wh-body">
+						<div class="wh-weekdays" aria-hidden="true">
+							{weekDays.map(d => (
+								<span class="wh-weekday">{d}</span>
+							))}
+						</div>
+						<div class="wh-grid" role="img" aria-label={heat.summary}>
+							{heat.cells.map(c => (
+								<span
+									class={`wh-cell ${c.key ? `wh-l${c.level}` : "wh-pad"}`}
+									title={c.key ? `${c.key} · ${c.count} 篇` : undefined}
+								/>
+							))}
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="wh-legend" aria-hidden="true">
+				{heat.levels.map(l => (
+					<span class="wh-legend-item">
+						<span class={`wh-cell wh-l${l}`} />
+						<span>{l === 3 ? "3+" : l} 篇</span>
+					</span>
+				))}
+			</div>
+		</section>
+	)
+}

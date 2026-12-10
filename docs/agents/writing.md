@@ -35,7 +35,7 @@
      我差点把"原图就有"的东西当成压缩毛刺报上去。
 4. **`description` 不给我就从开头提一版草稿让他改**；tag 写「CSS100天」、series 写「CSS100Day」（五-17）。
    `category` **现有两个值**：系列文与站内文章用「设计灵感」，非站类内容用「工具」（2026-10-07 新增，
-   首篇 = `/posts/ccnewtools-manual/`）。**再新增分类值要先确认**——分类是从文章聚合出来的
+   首篇 = `/posts/ccnewtools-manual/`，该篇第六十八批已删、现跳转 v192）。**再新增分类值要先确认**——分类是从文章聚合出来的
    （`content-utils.ts` 无硬编码清单），新值会**立刻**出现在顶部分类栏、`/categories/`、归档页筛选里。
 5. **上线不用再每次问**（2026-10-07 用户改的规矩，见第六节铁律）。
    固定流程：`new:post` → 填 frontmatter → `npm run build` → 逐项核产物（列表页封面、标题层级、
@@ -270,7 +270,7 @@ schema 里剩下 3 个（`pinned` `comment` `password`）零使用。
 
 | 写法 | 结论 |
 |---|---|
-| `![说明](/images/xxx.jpg)`，文件放 `public/images/` | ✅ **唯一正确写法**，2026-10-07 前全站只有 1 篇用对（第6天:26）；现 2 篇（另一篇 = `/posts/ccnewtools-manual/`，**16 张**图走 `/images/ccnewtools/*.webp`，见八-9） |
+| `![说明](/images/xxx.jpg)`，文件放 `public/images/` | ✅ **唯一正确写法**，2026-10-07 前全站只有 1 篇用对（第6天:26）；现 2 篇（另一篇 = `/posts/ccnewtools-manual-v192/`，**21 张**图走 `/images/ccnewtools-v192/*.webp`，见八-9） |
 | `<img src="./xxx.svg">` **写在正文里** | ❌ 真坏：解析成 `/posts/<slug>/xxx.svg`，文件不存在就 404 |
 | `<img src="./xxx.svg">` **写在 ` ``` ` 围栏里** | ✅ **无害**：只是示例代码文本，浏览器不发请求（见第九节"heart.svg 误判"） |
 | `src="https://100dayscss.com/..."` | ⚠️ 依赖他人服务器，对方开防盗链或关站会集体裂图。2026-09-28 实测 12 个真实请求的资源全部 200 |

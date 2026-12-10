@@ -774,7 +774,7 @@ page.goto: net::ERR_PROXY_CONNECTION_FAILED at http://47.108.230.220/404.html
 - 部署方式：本地 build + 上传 dist（见 AGENTS 六节），**服务器不跑 build**；展开版命令只在 `AGENTS.local.md`。
 - 服务器自测的坑（`127.0.0.1` Host 头命中 `phpfpm_status.conf`、`bt 14` 会打印面板密码）见 AGENTS 六节。
 - **宝塔面板不适合浏览器自动化，一律走 SSH。**
-- 用户同时在推进另外两个项目：**CCNewTools**（手册持续差量同步进 `/posts/ccnewtools-manual/`）与 **Chenmeridian**
+- 用户同时在推进另外两个项目：**CCNewTools**（手册持续差量同步进 `/posts/ccnewtools-manual-v192/`）与 **Chenmeridian**
   （截至 2026-10-12 博客里还没有任何内容）→ 他说"我另一个项目""又要同步手册"时先想到这两个，**别把 Chenmeridian 当成拼错的 CCNewTools**。
 - 他的源手册在 `E:\Chentools项目\CCNewTools\使用手册\`，**不在本仓库授权范围内**，别去改。
 

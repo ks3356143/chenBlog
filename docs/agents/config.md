@@ -159,7 +159,7 @@
       `/tags/` 是标签总览 + Top 10 排行，点具体标签仍跳 `/archive/?tag=xx`（沿用 `getTagUrl()`，归档页没改）。
     - 现有 27 篇：**25 篇** `series: "CSS100Day"`（`seriesOrder` = 天数，第 2~28 天，**缺 5 和 11**）、
       **1 篇** `series: "CodePen"`（`边框炫彩和模糊炫彩特效.md`）序号 1、
-      **1 篇不归入任何系列**（`ccnewtools-manual.md`，非系列就不写 `series`/`seriesOrder`）。
+      **5 篇不归入任何系列**（`ccnewtools-manual-v192` / `cdtestplant-v1` / `chen-knowledge-base` / `dsh-interface-design` / `testplantai`，非系列就不写 `series`/`seriesOrder`）。
       系列名跟标题前缀 `CSS100Day(N)-` 保持一致，
       **与 tag 的 `CSS100天` 是两套写法**，改的时候别混。
     - 新页面记得给 `Layout` 传 `title`（后缀用 `-亦林`，见五-32），区块标题从 `h2` 起（见第十三项）。

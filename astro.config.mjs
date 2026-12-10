@@ -51,6 +51,8 @@ import { pluginLanguageBadge } from "expressive-code-language-badge" /* Language
 import { pluginCollapsible } from "expressive-code-collapsible"
 import sitemap from "@astrojs/sitemap"
 import sitemapLastmod from "./src/plugins/integration-sitemap-lastmod.mjs"
+// 旧版手册跳转页清单的唯一权威来源（与 [...slug].astro 共用，勿在这里另抄一份）
+import { isLegacyManualSlug } from "./src/utils/legacy-redirects"
 
 // github卡片
 import rehypeComponents from "rehype-components"
@@ -160,12 +162,16 @@ export default defineConfig({
         // `Unrecognized key: "exclude"` 然后**整个 sitemap 不写了**，dist 里静默少两个文件）。
         // 排除页面只能用 `filter`。404 页不该进 sitemap（搜索引擎抓它等于抓死信）。
         // 旧版手册的跳转页同理不该进（它们是 meta refresh 空壳，进 sitemap 只会让
-        // 搜索引擎收录一个没有正文的中间页）——清单与 `src/pages/posts/[...slug].astro`
-        // 里的 LEGACY_MANUAL_SLUGS 必须同步，改了那边记得改这里。
+        // 搜索引擎收录一个没有正文的中间页）。
+        // 清单直接读 `src/utils/legacy-redirects.ts` 的 isLegacyManualSlug()，不再另抄正则：
+        // 以前这里写死一份等价正则、两边要手动同步，漏改一边就是「跳转页进了 sitemap」。
+        // 用精确清单而不是前缀正则，也避免将来出现 -v200 之类新版本被误吞。
         sitemap({
-            filter: page =>
-                !page.includes("/404") &&
-                !/\/posts\/ccnewtools-manual(-v150|-v181|-v182)?\/?$/.test(page),
+            filter: page => {
+                if (page.includes("/404")) return false
+                const m = page.match(/\/posts\/([^/]+)\/?$/)
+                return !(m && isLegacyManualSlug(m[1]))
+            },
         }),
         // 紧跟在 sitemap 之后：给它产出的每条 <loc> 补 <lastmod>（真实时间，非统一时间）。
         // 必须排在 sitemap 之后注册，否则 build:done 里 sitemap-0.xml 还没写出来。见五-59。

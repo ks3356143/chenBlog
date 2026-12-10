@@ -11,8 +11,9 @@
  * 凡是要被 `getStaticPaths` 用到的常量，只有两条路：写在函数体内部，或从模块 import。
  *
  * ⚠️ 这里用**写死的清单**、不用正则：以后出现 `-v200` 之类新版本时不会被误吞。
- * ⚠️ `astro.config.mjs` 的 sitemap `filter` 里有一份等价的排除正则，
- * **改这里记得同步那里**（跳转页是 meta refresh 空壳，不该进 sitemap）。
+ * ✅ `astro.config.mjs` 的 sitemap `filter` 直接 import 本文件的 `isLegacyManualSlug()`，
+ * **不再另抄一份清单**（跳转页是 meta refresh 空壳，不该进 sitemap）。
+ * ⚠️ 别把那边改回正则：前缀正则会在将来出现 `-v200` 之类新版本时误吞。
  */
 export const LEGACY_MANUAL_TARGET = "/posts/ccnewtools-manual-v192/"
 

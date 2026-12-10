@@ -30,10 +30,11 @@ import Comment from "@/components/comment/index.astro"
    另建 `src/pages/posts/xxx/[slug].astro` 会撞路由。所以走同一个 getStaticPaths，
    多产 4 条页面，在组件首行 `Astro.redirect()` 掉。
 
-   ⚠️ 别指望它是 HTTP 301：纯静态 SSG 下 `Astro.redirect()` 产出的是
-   `<meta http-equiv="refresh">` 跳转页（实测 `/archive/` 那条产物 315 B）。
-   真要 301 得改 Nginx，属服务器改动、要用户当次点头，这里刻意不碰。
-   ⚠️ 这些页 `noindex` + 不进 sitemap（astro.config.mjs 的 filter），也不进 pagefind。
+   ⚠️ 它不是 HTTP 301 响应头：纯静态 SSG 下 `Astro.redirect()` 产出的是
+   `<meta http-equiv="refresh">` 跳转页（实测 4 条产物 430~435 B）。
+   真 301 要改 Nginx，属服务器改动、要用户当次点头，这里刻意不碰。
+   🔴 第二个参数必须是 301：Astro 模板是 `const delay = status === 302 ? 2 : 0`（3xx.js:8），默认 302 会给 refresh 写 2 秒延迟 = 访客先看 2 秒白屏；传 301 → 延迟 0（实测已核）。
+   ⚠️ 这些页 `noindex` + 不进 sitemap（astro.config.mjs 的 filter 读同一个 isLegacyManualSlug()）+ 不进 pagefind（无 data-pagefind-body；实测索引 33 页 = 带该属性的 33 页，4 个跳转页不在内）。
    🔴 清单为什么在 utils 里而不是本文件内：Astro 把 `getStaticPaths` 打进独立的
    prerender chunk 执行，**看不到** frontmatter 里的 `const` → 报
    `LEGACY_MANUAL_SLUGS is not defined` + exit 1（实测）。详见 utils/legacy-redirects.ts。 */
@@ -58,7 +59,7 @@ export const getStaticPaths = (async () => {
 
 // 旧 URL 直接跳走，不再往下算 render / 相关文章（省构建时间，也避免空 post 崩）
 if (isLegacyManualSlug(Astro.params.slug)) {
-    return Astro.redirect(LEGACY_MANUAL_TARGET)
+    return Astro.redirect(LEGACY_MANUAL_TARGET, 301)
 }
 
 // 文章对象

@@ -2049,7 +2049,7 @@
 
 | 项 | 值 |
 |---|---|
-| 本地 HEAD | **`286bd98`**（`HEAD == origin/main`，工作区干净） |
+| 本地 HEAD | **`HEAD == origin/main`，工作区干净**（确切 SHA 用 `git log -1 --oneline` 现查 —— 本表本身也会再产生一次提交，写死 SHA 必然自相矛盾） |
 | 线上 | **V0.1.122**（第六十八批部署后），http://47.108.230.220（**54 页** = 50 原有 + 4 条旧手册跳转页；文章 **31 篇**，手册系列只留 `/posts/ccnewtools-manual-v192/`） |
 | 刚做完 | 第六十八批：**旧 ID 彻底删除**。用户「把剩下都解决了哇，删掉旧ID」→ 4 篇旧手册源文件 `git rm`（不再只是 `draft: true`）+ 两个孤儿图目录 `public/images/ccnewtools{,-v181}`（32 张主图 + 62 张缩略图）；4 条旧 URL 改成 meta-refresh 跳转页指向 v192；`scripts/generate-og.mjs` 补上跳过 `draft`。**上一批（第六十七批）**：旧版手册转 draft 下线 + 清 4 张孤立 og 图 |
 | 门禁基线 | `build` 0（**54 index.html / 503 文件** = 删 94 个图 + 4 条跳转页）/ `check` **0 error 0 warning 8 hint**（110 文件）/ `tsc` 0 |

@@ -3,7 +3,7 @@
 > **分工**：`AGENTS.md` 存长期不变的规则与事实；本文件存**会变的状态**与**下一步该做什么**。
 > 本文件不重复 AGENTS.md 的内容，只引用。每次会话结束前必须更新本文件。
 >
-> 最后更新：**2026-12-10（第六十七批：旧版手册下架 —— 4 篇转 draft，线上只留 V1.9.2 → V0.1.121）**。
+> 最后更新：**2026-12-10（第六十九批：跳转页延迟 2s→0s + sitemap 清单去重 → V0.1.123）**。
 >
 > **📌 炫酷化候选清单（2026-11-13 搜 3 轮后定案，用户「记住这个列表」→ 常驻这里，别弄丢）**
 > 来源：现代博客动效 / Astro 生态 / 性能与无障碍三方向，已对照本站「已实现 / 已否决」去重。
@@ -2050,10 +2050,10 @@
 | 项 | 值 |
 |---|---|
 | 本地 HEAD | **`HEAD == origin/main`，工作区干净**（确切 SHA 用 `git log -1 --oneline` 现查 —— 本表本身也会再产生一次提交，写死 SHA 必然自相矛盾） |
-| 线上 | **V0.1.122**（第六十八批部署后），http://47.108.230.220（**54 页** = 50 原有 + 4 条旧手册跳转页；文章 **31 篇**，手册系列只留 `/posts/ccnewtools-manual-v192/`） |
-| 刚做完 | 第六十八批：**旧 ID 彻底删除**。用户「把剩下都解决了哇，删掉旧ID」→ 4 篇旧手册源文件 `git rm`（不再只是 `draft: true`）+ 两个孤儿图目录 `public/images/ccnewtools{,-v181}`（32 张主图 + 62 张缩略图）；4 条旧 URL 改成 meta-refresh 跳转页指向 v192；`scripts/generate-og.mjs` 补上跳过 `draft`。**上一批（第六十七批）**：旧版手册转 draft 下线 + 清 4 张孤立 og 图 |
+| 线上 | **V0.1.123**（第六十九批部署后），http://47.108.230.220（**54 页** = 50 原有 + 4 条旧手册跳转页；文章 **31 篇**，手册系列只留 `/posts/ccnewtools-manual-v192/`） |
+| 刚做完 | 第六十九批：**跳转页 meta refresh 延迟 2s→0s**（`Astro.redirect(target, 301)`）+ **sitemap 排除清单去重**（`astro.config.mjs` 直接 import `isLegacyManualSlug()`）。**上一批（第六十八批）**：**旧 ID 彻底删除**。用户「把剩下都解决了哇，删掉旧ID」→ 4 篇旧手册源文件 `git rm`（不再只是 `draft: true`）+ 两个孤儿图目录 `public/images/ccnewtools{,-v181}`（32 张主图 + 62 张缩略图）；4 条旧 URL 改成 meta-refresh 跳转页指向 v192；`scripts/generate-og.mjs` 补上跳过 `draft`。**上一批（第六十七批）**：旧版手册转 draft 下线 + 清 4 张孤立 og 图 |
 | 门禁基线 | `build` 0（**54 index.html / 503 文件** = 删 94 个图 + 4 条跳转页）/ `check` **0 error 0 warning 8 hint**（110 文件）/ `tsc` 0 |
-| 回滚资产 | 服务器现有 **4 份**：`dist.old` + `dist_backup_20261208_150446` + `dist_backup_20261208_155930` + `dist_backup_20261210_105612`（第六十七批这次新建）。盘 33%。**删它们要用户当次点头** |
+| 回滚资产 | 服务器现有 **5 份**：`dist.old` + `dist_backup_20261208_150446` + `dist_backup_20261208_155930` + `dist_backup_20261210_105612` + `dist_backup_20261210_200627`（第六十九批新建）。盘 33%。**删它们要用户当次点头** |
 
 **下一批可以做的（按优先级，都有据可查）**：
 
@@ -2479,6 +2479,52 @@
 
 ## 二、历次会话做了什么
 
+### 第六十九批（2026-12-10）：跳转页延迟 2s→0s + sitemap 排除清单去重 → V0.1.123
+
+**用户原话**：「你看还有什么需要优化的？」（开放式体检提问，不是指定改动）。
+
+**审计结论（逐项实测，非推测）**：
+
+- ✅ **真问题 1（已修）**：4 条旧手册跳转页的 meta refresh 带 **2 秒延迟**。根因在 Astro 模板
+  `node_modules/astro/dist/core/routing/3xx.js`：`const delay = status === 302 ? 2 : 0` —— 默认 302
+  会给 `content` 写 `2;url=…`，访客点旧链接先看 2 秒白屏。显式传 `Astro.redirect(target, 301)` → 延迟 0。
+  ⚠️ **它仍然不是 HTTP 301 响应头**，只是把延迟归零；真 301 要改 Nginx（服务器改动，需当次点头，刻意不碰）。
+- ✅ **真问题 2（已修）**：`astro.config.mjs` 的 sitemap `filter` 写死一份等价正则
+  `/\/posts\/ccnewtools-manual(-v150|-v181|-v182)?\/?$/`，与 `src/utils/legacy-redirects.ts`
+  的清单**要手动同步** —— 漏改一边就是「跳转页进了 sitemap」。现在直接 `import { isLegacyManualSlug }`
+  并按 slug 精确匹配（配置本来就 import 了 TS 模块 `./src/config/siteConfig`，可行）。
+  附带好处：不再用前缀正则，将来出 `-v200` 不会被误吞。
+- ⛔ **假问题（查过，别再重提）**：
+  - `dist/raw/*.md`（31 个 / 0.29MB）**是刻意功能**（`src/pages/raw/[...slug].md.ts`，被 `llms.txt.ts` 与
+    `CopyShare.astro` 引用），线上 `/raw/ccnewtools-manual-v192.md` 200。
+  - **缺 `alt` 的图**：真实渲染的 13 张 100dayscss 图**全部带 alt**；另有 327 处**裸 `alt`**
+    是五-34 要求的装饰图写法；被判定"无 alt"的 15 处**全在 `<pre>` 代码块里**（`&#x22;` 转义，不渲染）。
+    → 早先"6 张图缺 alt"是**把围栏里的示例代码当成了真图**（正好印证本文件第 2068 行那条陷阱）。
+  - **服务器已开 gzip**：v192 页 273,049 B → 78,769 B（省 71%）、第9天 508,004 → 80,573 B（84%）、
+    首页 278,187 → 66,717 B（76%）。缓存头也对（HTML `no-cache, must-revalidate` + ETag，
+    带 `If-None-Match` 返 304；图片实测 304 / 0 字节）。
+  - **pagefind 索引 33 页 = 带 `data-pagefind-body` 的 33 页**，4 条跳转页不在内（无该属性）。
+  - `console.log` 41 处里 40 处在 `scripts/`（CLI 输出）、1 处是 `integration-sitemap-lastmod.mjs` 的构建日志；
+    `TODO/FIXME/XXX/HACK` 8 处全是假阳性（占位符正则 + 匿名化的文档编号示例）。
+  - `public/og/` 31 张 JPEG 对 31 个 manifest 条目对 31 个源文件，两向都无孤儿。
+  - `src/content/posts/images/` 与 `public/images/thumbs/` 是**空目录、git 不跟踪**，删不删都是本地摆设。
+  - `dist` 30.97MB：`.html` 55 个 13.80MB / `.webp` 270 个 12.74MB / `.jpg` 34 个 1.74MB / `.js` 23 个 1.24MB。
+
+**数字**：产物基线**完全不变**（54 index.html / 503 文件 / sitemap 50 `<loc>` / pagefind 33 页），
+因为本批只改跳转页的 `content` 属性值与 filter 的实现方式，不增删任何页面。
+
+**验收**：build exit 0（55 page(s) = 54 index.html + 404.html）· `astro check` **0 error / 0 warning / 8 hint**（110 文件）
+· `tsc` exit 0 · 4 条跳转页 delay 均 **0s**（430/435/435/435 B）· sitemap 旧 slug **0**、v192 **1**
+· 正向对照 v192 页面 267KB 完好。**线上复验**：4 条旧 URL 全 200 且 delay=0、v192 200 / 273,049 B、
+首页 `V0.1.123`、sitemap 50 条 / 旧 slug 0、`pagefind.js` 与 `pagefind-entry.json` 均 200。
+
+⚠️ **部署时的一个坑（已核无害）**：`df -h / | tail -1` 在这台机上不认 `-1` 选项 → 脚本以 exit 1 收尾，
+但**前面的断言与原子替换全部已完成**（54/503 基线一致、5 份备份都在）。exit 1 ≠ 部署失败，要看断言输出。
+
+⚠️ **版本号必须改完再 build**：`package.json` 的版本是在第一次 build **之后**才改的 → 产物里还是旧号，
+必须重跑一次 `npm run build` 才能让 `V0.1.123` 进 dist（已重跑并核到产物里的 `V0.1.123`）。
+
+**回退**：`git revert 4e0ccf2`；线上按 `AGENTS.local.md` 里的回滚命令（`rm -rf dist && mv dist.old dist`）执行。
 ### 第六十八批（2026-12-11）：旧 ID 彻底删除 + 旧 URL 跳转兜底 → V0.1.122
 
 **用户原话**：「把剩下都解决了哇，删掉旧ID」。上一批只是 draft: true 隐藏，源文件还在，他要求**真删**。
@@ -3401,7 +3447,7 @@ about 死链、邮箱 mailto 与文本不一致、空 h1 兜底、`/about/` 重�
 
 ---
 
-## 三、当前状态快照（**2026-12-10 第六十七批：旧版手册下架**；线上 = 本地 = 远端 = **V0.1.121**，已部署）
+## 三、当前状态快照（**2026-12-10 第六十九批：跳转页延迟归零 + sitemap 清单去重**；线上 = 本地 = 远端 = **V0.1.123**，已部署）
 
 > ⚠️ 本节每次只保留**最新一批**那一张表；旧批的表已合并进第二节。查哪个数字都**现跑命令**，别信文档里的 SHA / 资产个数。
 > ⚠️ **炫酷化候选清单常驻在文件顶部**：第一批 1/2/10 已做、**4 已实测证伪**、3/5/6/7/8 待选；第二批 B1/B2/B3/B6/B7 已做，B4 待拍；第三批 C0~C6 全部已做；**第四批 A1~C1 全部已做（B7 核实为站内早已有）**。
@@ -3414,10 +3460,10 @@ about 死链、邮箱 mailto 与文本不一致、空 h1 兜底、`/about/` 重�
 | 其他排查（**均无问题**） | **SVG 架构正确**：66 个 `<symbol>` 定义、**重复 id 0 个**，其余全走 `<use href="#id">`（此前"重复定义"是误报——哈希把 `class`/`data-astro-cid` 属性也算进去了）。**最大页 `css100天-第9天` 496KB 无框架浪费**：多出的 127KB 全是文章正文自带的 CSS100Day 演示 CSS（内联 style 10.31KB，对比第16天 4.09KB、第7天 2.88KB），head 侧与常规页一致。**`define:vars` 剩 7 处**（CopyShare/BackToHome×2/Calender/Category/Twikoo）**各只出现一次、非同页重复** → 纯 style 违规，改动风险 > 收益。**head 干净**：1 个样式表 + 1 个 image preload + 带内容哈希的 `reinit.js`；28 张图全带 `loading`，唯一缺宽高的是链接预览卡占位图（src 由 JS 设、尺寸由 CSS 定） |
 | 本批修的缺陷（**1 个**） | **SiteStatus 双份内联**（十-3 违规）：用 `define:vars` 传配置，而该组件在 `Layout.astro:182` 与 `RightSideBar.astro:24` **各挂一次** → 脚本体每页内联两遍（实测两份 1523B、哈希相同）。修法：配置改走根节点 `data-*`（`data-site-status`/`data-start-date`/`data-last-post`/`data-today-text`），脚本去 `is:inline` 去 `define:vars`，`querySelectorAll("[data-site-status]")` 逐实例读 dataset。**效果：首页内联块 34→33、77.0KB→74.8KB、`siteStartDate` 残留 0、54 页页内重复内联块归零**。⚠️ 踩坑：模板注释里写了字面的 script 开标签，Astro 当真标签解析、吞掉后续模板内容（内联量暴涨到 94.7KB）→ 改写措辞后恢复 |
 | 浏览器回归 | `astro preview`（真实非安全上下文 `isSecureContext:false / clipboard:false`）**13 路由全绿**：每页恰 1 个非空 h1、两处 `[data-site-status]` 均更新为 `332/16`、图片零坏图、**零 JS 错误**（`/friend-links/` 404 是预期的未建页）。软导航链 `/archive/ → /posts/chen-knowledge-base/ → /`：`reinitRuns("site-status")` **1→2→3→4 每次 +1 无累加**，两实例值恒 `["332","332"]`，无残留 `.is-animating/.is-changing/.is-rendering`。Pagefind 搜 `CSS` 返回 **12 条真实 /posts/ 结果**；划词工具条三按钮 `copy/search/highlight` 正常弹出 |
-| 线上站点 | **V0.1.122**，http://47.108.230.220 。第六十八批已部署：4 条旧 URL 现在是 **200 的跳转页**（正文含 `http-equiv=refresh` 指向 v192），不再是 404；v192 正文 **200**；sitemap **50 条**（旧 slug **0 处**，filter 排掉了）；RSS/atom/llms/linkPreview 旧 slug **0 处**；og 图 **31 张**（v192 在、旧 4 张已随源文件删除）；21 张 v192 正文图全部 200。响应头 `Content-Encoding: gzip`（**无 brotli**）。⚠️ Playwright msedge **全域拒绝直连裸 IP** → 线上核验只能 curl，浏览器行为验证在 preview 做 |
+| 线上站点 | **V0.1.123**，http://47.108.230.220 。第六十九批已部署：4 条旧 URL 的 meta refresh 延迟已从 **2s 归零**；第六十八批已部署：4 条旧 URL 现在是 **200 的跳转页**（正文含 `http-equiv=refresh` 指向 v192），不再是 404；v192 正文 **200**；sitemap **50 条**（旧 slug **0 处**，filter 排掉了）；RSS/atom/llms/linkPreview 旧 slug **0 处**；og 图 **31 张**（v192 在、旧 4 张已随源文件删除）；21 张 v192 正文图全部 200。响应头 `Content-Encoding: gzip`（**无 brotli**）。⚠️ Playwright msedge **全域拒绝直连裸 IP** → 线上核验只能 curl，浏览器行为验证在 preview 做 |
 | 服务器配置 | 本批**未动服务器配置**（只换 `dist`）。**待拍板**：Nginx 开 brotli 可再省 HTML 类 **0.84MB**（实测 brotli 2.70MB vs 现用 gzip 3.54MB） |
 | dev / preview server | 复验用 `astro preview :4322`（Astro 7.4.13 **新增重复启动保护**：`Another astro preview server is already running.` 的 exit 1 **不是失败**）。收尾时按 `CommandLine -like '*astro*preview*'` 精确杀掉、复查计数 = 0 |
-| 服务器回滚资产 | **现存 4 份**：`dist.old` + `dist_backup_20261208_150446` + `dist_backup_20261208_155930` + `dist_backup_20261210_105612`（第六十七批这次新建的）。盘 13G used / **33%**。⚠️ **删要用户当次点头**（AGENTS 六节铁律③）。⚠️ **数备份用宽松匹配** `find . -maxdepth 1 -name '*dist_backup*'`（2026-12-02 清过 3 个名字带引号/空格的异常目录，严格 `dist_backup_*` 数不到） |
+| 服务器回滚资产 | **现存 5 份**：`dist.old` + `dist_backup_20261208_150446` + `dist_backup_20261208_155930` + `dist_backup_20261210_105612` + `dist_backup_20261210_200627`（第六十九批新建的）。盘 13G used / **33%**。⚠️ **删要用户当次点头**（AGENTS 六节铁律③）。⚠️ **数备份用宽松匹配** `find . -maxdepth 1 -name '*dist_backup*'`（2026-12-02 清过 3 个名字带引号/空格的异常目录，严格 `dist_backup_*` 数不到） |
 | 临时文件 | 本地本批探测脚本（`.cls2/.insp/.gain/.real/.dup2/.size/.anom/.svg/.sym/.chk/.perf2/.two/.ctx/.css9/.reg/.int/.bump/.diag/.cmp/.cmp2/.live/.live2.cjs`）**收尾时全部删除**；`%TEMP%` 日志已清；**服务器 `/tmp` 残留 0**；**preview 进程 0** |
 | 待用户拍板 | **第二批清单剩 B4 修订史**（要改 `content.config.ts` schema + 补 31 篇数据，建议只先给 5 篇技术手册类做）。**候选清单第一批 3 / 5 / 6 / 7 / 8 仍待挑**（3 写作热力图 / 5 极光 / 6 逐字解码 / 7 渐变呼吸 / 8 命令面板；**4 `content-visibility` 已实测证伪，别再提**）。**沿上批未答**：相册逐张文案 · `/friends/`（要名单）· `/sponsor/`（要收款码）· `/booknav/`（要书签）· 番组/B站/VNDB/MAL（要外部账号）· Twikoo 裸 `envId` 同域反代 · `AGENTS.local.md` 里那条指向不存在目录的 `qoder-memories-backup` 句子。**Nginx 开 brotli 已实测不可行（无模块无源码），别再提**。⚠️ **C0~C6、第一批 #10、B6、第四批 A1~C1 与 B7 已全部做完，别再当待办重提** |
 | 既有小坑 | ① **`window.reinitRuns(key)` 对 `reinitOnce` 注册的 key 恒 -1**（onceDone 不在 entries 里）→ 验「只挂一次」要数 DOM 节点数或查行为；② **无 JS 的 context 下 module chunk 必然 `requestfailed`**（有 JS 控制组 0 条），读 computed style 要等 `load` + 800ms；③ **中文文件名别手工 `encodeURIComponent` 再拼静态资源路径**（磁盘是 Unicode 原名，编了就 404）；④ **本机代理会拦裸 IP**：Playwright 要 `args: ['--no-proxy-server']`；⑤ **1200px 下右栏 `display:none`** → 验版本号要数 `outerHTML`；⑥ **`URL.pathname` 已完成百分号编码，再套 `encodeURI` = 双重编码**；⑦ **产物里文章 href 是原始中文**；⑧ **终态 `translate` 计算值是 `0px` 不是 `none`**；⑨ **`grep -qF` 固定串大小写必须与产物逐字一致**。<br>🔴 **第 ⑩ 条（最贵）**：**未分层的 `!important` 输给 `@layer` 内的 `!important`** —— Tailwind v4 工具类都编在 `@layer utilities` 里，组件写「未分层 + `!important`」想压它们**会静默失效**。正确做法：换一个对手是 non-important 的属性。配套判据：验证宽高读 `getBoundingClientRect()`。<br>🔴 **第 ⑪ 条**：`Invoke-WebRequest.RawContentLength` 是**字符数**、`curl -w %{size_download}` 是**字节数** → **核线上与本地一致要用 SHA256**。<br>🔴 **第 ⑫ 条**：`path.join` 在 Windows 给**反斜杠** + **frontmatter 正则必须兼容 CRLF**；**报红前先跑控制组**。<br>🔴 **第 ⑬ 条**：**Astro `is:inline` 脚本原样输出在组件位置**，组件挂在正文之前时 `onReinit(immediate)` 那一拍 `querySelector('.custom-markdown')` 拿到 null → **首屏注入一律加 `DOMContentLoaded` 兜底**。<br>🔴 **第 ⑭ 条**：`navigator.clipboard.writeText()` 是 **Promise**，同步 `try/catch` 抓不到 `reject` → **两条复制分支都要失败可观测**。<br>🆕 **第 ⑮ 条**：给 `agent-browser eval` 传 JS 在 PowerShell 里会吃掉内层转义引号 → **统一用 here-string（`@' … '@`）**。<br>🆕 **第 ⑯ 条**：**无头模式剪贴板必被拒** → 别用「读剪贴板」当复制成功判据，看按钮状态类或打桩。<br>🆕 **第 ⑰ 条**：**`.custom-markdown` 的直接子元素是 `<section>` 不是 `<p>`** → `:scope > p` 恒 0。<br>🆕 **第 ⑱ 条（本批新增）**：**keyed `{#each}` 里「删掉当前项」的按钮，其 `onclick` 执行后该元素即脱离文档** → 任何在 `document` 上做 `closest()` 判断的「点击外部关闭」逻辑都会误判成点击外部。判据 = 冒泡阶段读 `e.target.isConnected`（**捕获阶段读仍是 true，两阶段结论相反就是它**）。<br>🆕 **第 ⑲ 条（本批新增）**：**`recent` 这类「只在 `onMount` 读一次」的状态，用 `page.evaluate` 写 `localStorage` 后必须 `reload()` 才生效**；且历史只在**空查询空态**渲染（`{:else if !query.trim()}`），带词查必然 0 条 —— 别当缺陷。<br>🆕 **第 ⑳ 条（本批新增）**：**`opacity:0` 靠 `:hover` 显形的按钮**，Playwright 无障碍检查会误判不可点 → 先 `mouse.move` 到父 `li` 上再点；`elementFromPoint` 报 `hitIsSelf:true` 可证按钮本身没问题。 |<br>🆕 **第 ㉑ 条（本批新增）**：**模板注释里绝不能出现裸的 script 开标签** —— Astro 会把它当真标签解析，把后续模板内容吞进伪 script 块（实测首页内联总量 76.6KB→94.7KB，凭空多出 12.2KB + 6.8KB 两块）。要提就在文字里写「script 开标签字样」。<br>🆕 **第 ㉒ 条（本批新增）**：**GNU tar 把 Windows 盘符 `C:` 当远程主机** → `tar -czf "C:\…\x.tar.gz"` 报 `Cannot connect to C: resolve failed`，产物 0 字节。修法：先 `cd` 到项目、用**相对路径** + `--force-local`。<br>🆕 **第 ㉓ 条（本批新增）**：**`Out-File -Encoding utf8` 写出的 `.sh` 带 CRLF** → `ssh … "bash -s"` 报 `set: -: invalid option` 与 `cd: $'/www/…\r': No such file or directory`，`set -e` 完全失效、断言一条都跑不到。修法：`-replace "`r`n","`n"` 后 `[System.IO.File]::WriteAllText(…, UTF8Encoding($false))`，写完先数字 `CRLF=0`。<br>🆕 **第 ㉔ 条（本批新增）**：**Playwright msedge 会全域拒绝直连裸 IP**（`ERR_BLOCKED_BY_CLIENT`，连 `/404.html` 都拦；`--no-proxy-server` 与 `--disable-features=BlockInsecurePrivateNetworkRequests` 均无效）→ **线上浏览器验证不可用**，线上核验只能靠 `curl` + SHA256；浏览器行为验证在 `astro preview` 做。

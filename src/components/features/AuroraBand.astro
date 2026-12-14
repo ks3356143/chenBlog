@@ -1,0 +1,17 @@
+---
+// 局部极光窄带（2026-12-14 第七十一批）
+// 候选清单 #5「极光 / mesh 渐变背景」的降级落地：只做一条纯装饰窄带，不做全屏层。
+// 零 JS、零 client:*、零新依赖、不加开关；布局 CSS 按十-2 放在 src/styles/global.css 末尾
+// （组件本体不带 scoped <style>，否则只在渲染它的那一页的 head 里存在）。
+//
+// 为什么不做全屏、不做卡片底纹：见 global.css 里 .aurora-band 上方那段注释（那边是唯一出处）。
+// 这里只强调两条使用纪律：
+// ① 别塞进承载正文的容器 —— 极光再淡也会压低局部对比度（≥4.5:1 是硬线）；
+// ② 别在同一个视口里挂两条以上 —— 「渐变垄断」要求同屏只有一处渐变主导。
+//
+// 纯装饰：aria-hidden + pointer-events:none，不进无障碍树、不吃点击。
+// prefers-contrast / forced-colors / 打印 下整条 display:none（在 global.css 里收口）。
+// 不接 props、不加 class:list：站点里它只按固定尺寸出现，留参数反而容易被人拿去改配色。
+---
+
+<div class="aurora-band" aria-hidden="true"></div>

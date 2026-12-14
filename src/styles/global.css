@@ -1453,3 +1453,76 @@ html[data-theme="dark"] .dynamic-year-item {
     align-items: center;
     gap: 0.25rem;
 }
+
+/* ============================================================
+   局部极光窄带（2026-12-14 第七十一批）
+   候选清单 #5「极光 / mesh 渐变背景」的**降级落地**：不做全屏层、不做卡片底纹，
+   只在「本来就没有壁纸、也不承载正文」的位置放一条**纯装饰窄带**。
+   当前挂载：文章页文末（相关文章上方）、归档页（热力图下方）。零 JS、零新依赖、不加开关。
+
+   🔴 为什么不做全屏 / 不做卡片底纹：
+   ① 全屏：站点背景已有 5 层 —— 壁纸 Ken Burns / #wallpaper-gradient / .noise-overlay /
+      #card-spotlight / --page-bg。再叠一层全屏半透明渐变会和噪点、聚光互相穿透糊成一片，
+      且「渐变垄断」口径要求同屏只有一处渐变主导，全屏层会跟卡片 hover 边框光、标题流光争抢。
+   ② 卡片底纹：卡片里全是正文/标题/摘要，极光再淡也会把局部对比度往下压（≥4.5:1 是硬线），
+      而卡片底色 `--card-bg` 亮 #fff / 暗 #161f1b 差异极大，同一套强度两边不可能都达标。
+   → 改成**独立窄带**：没有文字要压、没有壁纸要避，装饰归装饰，互不干扰。
+
+   🔴 配色：**只取相邻色相**，不做彩虹。
+   第一版用 --hue ±(52/46/104/96) 四档铺开，横跨 200° → 绿/蓝/紫/黄同屏，像糖果不像极光
+   （实测截图确认）。极光的真实观感是「同色系内两三档相近的色相缓慢过渡」，所以这里收窄成
+   基准色相 −28 / +14 / +34 三档 + 一档同色低饱和，全部落在 --hue 周围 ±40° 内。
+   低空那一档（--aurora-c）故意压得更淡：底部贴近卡片边缘，太浓会显脏。
+
+   🔴 实现要点：
+   ① 单元素、零子节点，色团全画在 `background-image` 的多层 radial-gradient 上，
+      省掉一堆 span 与合成层。`background-color` 先铺 --card-bg，避免透明处漏页面底色。
+   ② `height` 用 clamp：移动端 96px、桌面最高 132px —— 是「一道光」不是「一块背景板」。
+   ③ `border-radius: 0`：本站直角骨架，只有控件是药丸（同全站语言）。
+   ④ 色相全部由 --hue 派生 → 拖显示设置里的色相条时整条跟着转；亮/暗各一套强度
+      （暗色下压，否则纯黑底上会发灰）。
+   ⑤ **零动画**：不做常驻漂移。「动效可关」是硬约束，而现有特效开关只有水波纹 / 渐变过渡两项，
+      再加第三项要动设置面板与存储键；静态色场观感已经够，也省掉一层合成层。
+   ⑥ `pointer-events: none` + `aria-hidden="true"`：纯装饰，不吃点击、不进无障碍树。
+   ⑦ prefers-contrast / forced-colors / 打印：整条不画（装饰性色场不进这三类场景）。
+   ============================================================ */
+:root {
+    --aurora-a: oklch(0.72 0.115 calc(var(--hue) - 7) / 0.62);
+    --aurora-b: oklch(0.78 0.1 calc(var(--hue) + 9) / 0.54);
+    --aurora-c: oklch(0.7 0.09 calc(var(--hue) + 20) / 0.36);
+    --aurora-d: oklch(0.82 0.06 calc(var(--hue) - 3) / 0.48);
+}
+
+:root[data-theme="dark"] {
+    --aurora-a: oklch(0.52 0.13 calc(var(--hue) - 7) / 0.6);
+    --aurora-b: oklch(0.56 0.115 calc(var(--hue) + 9) / 0.52);
+    --aurora-c: oklch(0.47 0.1 calc(var(--hue) + 20) / 0.4);
+    --aurora-d: oklch(0.6 0.085 calc(var(--hue) - 3) / 0.46);
+}
+
+.aurora-band {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: clamp(96px, 12vw, 132px);
+    margin-bottom: 1rem;
+    border-radius: 0;
+    pointer-events: none;
+    overflow: hidden;
+    background-color: var(--card-bg);
+    background-repeat: no-repeat;
+    /* 大而扁的椭圆（宽 70% / 高 190%）横向铺开，让颜色沿水平方向过渡而不是聚成四个圆球 */
+    background-image:
+        radial-gradient(70% 190% at 2% 100%, var(--aurora-a) 0%, transparent 62%),
+        radial-gradient(66% 180% at 38% 118%, var(--aurora-d) 0%, transparent 64%),
+        radial-gradient(72% 200% at 74% -22%, var(--aurora-b) 0%, transparent 62%),
+        radial-gradient(64% 170% at 100% 96%, var(--aurora-c) 0%, transparent 66%);
+    box-shadow: inset 0 0 0 1px var(--line-divider);
+}
+
+/* 高对比度 / 强制配色 / 打印：这一类用户与纸张都不该看到装饰性色场 → 整条不画 */
+@media (prefers-contrast: more), (forced-colors: active), print {
+    .aurora-band {
+        display: none;
+    }
+}

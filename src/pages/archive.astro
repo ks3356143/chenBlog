@@ -4,6 +4,7 @@ import { getSortedPosts, getSortedPostsList, getCategoryList } from "@/utils/con
 import ArchivePannel from "@/components/controls/ArchivePannel.svelte"
 import CountUp from "@/components/features/CountUp.astro"
 import WritingHeatmap from "@/components/features/WritingHeatmap.astro"
+import AuroraBand from "@/components/features/AuroraBand.astro"
 
 // 归档页面，根据-年份分区、根据-每个博客分行
 
@@ -72,6 +73,9 @@ const uncategorizedFilter = searchParams.has("uncategorized")
 	<!-- 写作热力图（第七十批）：零依赖、零 JS，格子/月份标签/三个数字全在构建期算好；
 	     布局 CSS 按十-2 放在 src/styles/global.css（组件本体不带 scoped style）。 -->
 	<WritingHeatmap />
+
+	<!-- 第七十一批：装饰窄带（纯 CSS，零 JS）。放在热力图之后、时间线之前，不压任何文字。 -->
+	<AuroraBand />
 
 	<!-- 🔴 归零必须**紧接着**统计条同步执行，不能等 CountUp 那个 80ms 的 onReinit：
 	     否则读者会看到「33 → 0 → 滚上来」的三段跳（SSR 值先画出来，再被打回 0）。

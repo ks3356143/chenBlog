@@ -7,6 +7,7 @@ import { getSortedPosts, getRelatedPosts, getSeriesPosts } from "@/utils/content
 import Layout from "@/layouts/Layout.astro"
 import Markdown from "@/components/commons/Markdown.astro"
 import RecommendedPost from "@/components/layout/subcomps/RecommendedPost.astro"
+import AuroraBand from "@/components/features/AuroraBand.astro"
 import ReadingProgress from "@/components/features/ReadingProgress.astro"
 import SectionCopyLink from "@/components/features/SectionCopyLink.astro"
 import SeriesNav from "@/components/misc/SeriesNav.astro"
@@ -228,6 +229,8 @@ const katexVersion = postHasMath
 
         <!-- 推荐和相关文章 -->
         <div data-print-hide>
+            <!-- 第七十一批：文末装饰窄带（纯 CSS，零 JS）。放在 data-print-hide 里 → 不进 PDF。 -->
+            <AuroraBand />
             <RecommendedPost
                 relatedPosts={relatedPosts}
                 currentPostId={post.id}

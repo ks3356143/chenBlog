@@ -3,7 +3,7 @@
 > **分工**：`AGENTS.md` 存长期不变的规则与事实；本文件存**会变的状态**与**下一步该做什么**。
 > 本文件不重复 AGENTS.md 的内容，只引用。每次会话结束前必须更新本文件。
 >
-> 最后更新：**2026-12-14（第七十一批已上线 V0.1.125；同日启动域名 `devchentop.cn` + ICP 备案，进行中）**。
+> 最后更新：**2026-12-17（🎉 ICP 备案已通过，备案号 `蜀ICP备2026081854号`；线上仍是 V0.1.125 @ http://47.108.230.220；公安联网备案 / 域名解析 / HTTPS 上线待办）**。
 >
 > **📌 炫酷化候选清单（2026-11-13 搜 3 轮后定案，用户「记住这个列表」→ 常驻这里，别弄丢）**
 > 来源：现代博客动效 / Astro 生态 / 性能与无障碍三方向，已对照本站「已实现 / 已否决」去重。
@@ -2055,26 +2055,27 @@
 | 门禁基线 | `build` 0（**54 index.html / 55 page(s) / 503 文件**，**极光窄带不增删页面**）/ `check` **0 error 0 warning 8 hint**（**112 文件**，比上批 111 多 1 = `AuroraBand.astro`）/ `tsc` 0 / `docs:check` 0 error 1 warning（注入链 **62631 B / 65536 B，只剩 857 B 余量**） |
 | 回滚资产 | 服务器现有 **6 份**：`dist.old` + `dist_backup_20261208_150446` + `dist_backup_20261208_155930` + `dist_backup_20261210_105612` + `dist_backup_20261210_200627` + `dist_backup_20261214_142745`（第七十一批新建）。盘 34%。**删它们要用户当次点头** |
 
-### 🔴 进行中（2026-12-14 起）：域名 `devchentop.cn` + ICP 备案
+### 🔴 进行中（2026-12-14 起；2026-12-17 **ICP 已通过**）：域名 `devchentop.cn` → 上线 HTTPS + 公安联网备案
 
-**用户已买域名、已开自动续费、ECS 已确认包年**，正在走备案流程。**这是下一场会话的第一优先，不是可选项。**
+**用户已买域名、已开自动续费、ECS 已确认包年。ICP 备案 2026-12-17 已通过（见下表）。** 下一步两条线并行：① **用户本人**办**公安联网备案**（强制实名 + 人脸，不能代办）；② 用户加好 A 记录并**当次点头授权改 Nginx/证书**后，我做证书 → HTTPS 与 Twikoo → 代码切换上线 → 复验。目前**线上仍走裸 IP 的 V0.1.125，未改代码、DNS、服务器配置，未部署**。
 
 | 项 | 值 / 状态 |
 |---|---|
 | 域名 | **`devchentop.cn`**（阿里云万网注册，`.cn`，3 年，2026-12-14 → **2029-12-14**） |
 | 域名状态 | ✅ **正常**（12-14 已从「注册局审核中」变正常）；NS = `dns15/dns16.hichina.com` 已生效 |
 | 实名认证 | ✅ 模板「陈俊亦」**实名成功**，域名继承该模板；自动续费**已开** |
-| 解析记录 | **空**（无任何 A 记录）—— 备案期间**刻意保持**，🔴 **备案通过前别加 A 记录** |
+| 解析记录 | **仍为空**（2026-12-17 上午只读复查：`devchentop.cn` 无 A 记录、`www` NXDOMAIN）—— 备案期间刻意保持；**ICP 已通过，现在可以加了**。待用户在阿里云云解析加两条 A：`@` 与 `www` 都指向 `47.108.230.220`（TTL 默认）。我没有云 API 凭据，不代操作 |
 | 服务器 | 阿里云 **cn-chengdu** / `i-2vcdjysawoxoqfdkrz51` / `47.108.230.220`；**包年**，到期 **2027-07-20**（剩余 7 个月，满足 ≥3 月要求） |
 | 备案片区 | **四川省**管局；本人户籍在川 → **只需身份证 + 人脸核验**，不需要居住证/社保 |
-| 备案进度 | ✅ **已于 2026-12-14 17:46 提交，订单号 `2031903399578`**。域名核验**一次通过**（实名同步比预想快，没撞「不存在注册商验证库中」）；云服务可用性校验通过。**阿里云初审电话核验已于 2026-12-14 当天完成**（客服来电确认是本人，告知提交管局需 2~3 天）。**工信部短信核验已完成（2026-12-15）**，页面确认「该请求将提交管局审核」。当前 **等四川省通信管理局审核** |
+| 备案进度 | ✅ **已于 2026-12-14 17:46 提交，订单号 `2031903399578`**。域名核验**一次通过**（实名同步比预想快，没撞「不存在注册商验证库中」）；云服务可用性校验通过。**阿里云初审电话核验已于 2026-12-14 当天完成**（客服来电确认是本人，告知提交管局需 2~3 天）。**工信部短信核验已于 2026-12-15 完成，页面确认「该请求将提交管局审核」。🎉 2026-12-17 上午已通过管局审核**：**备案号 `蜀ICP备2026081854号`，审核通过日期 2026-12-17**（12-14 提交，3 天通过；来源：工信部 12381 短信截图 08:57）。工信部官网公开查询实测 521、测试 authKey 401，未做第三方在线复核 |
 | 已填信息（提交后要改就得撤回重填，别乱动） | 网站名称 **亦林笔记** · 域名 `devchentop.cn` · 网站内容 **其他** · 语言 **中文简体** · 实例 `i-2vcdjysawoxoqfdkrz51` **(47.108.230.220)** · 通信地址已到门牌号 · 应急手机号与手机号不同（两项均合规） |
 
-**接下来的审批链（每一步漏了都要重来）**：
+**审批链与当前状态（ICP 链已走完，现在是公安联网备案 + 上线改造）**：
 1. ✅ **阿里云初审已完成**（2026-12-14 当天来电核验本人通过）
 2. ✅ **工信部短信核验已完成**（2026-12-15，24 小时时限内）→ 页面提示「该请求将提交管局审核」
-3. ⏳ **管局审核**（四川省通信管理局，1~20 工作日，一般 5~10 天；客服口径 2~3 天）→ 等，可在「我的备案」查进度
-4. 备案成功后 **30 天内**做**公安联网备案**（页面已显示「待通信管理局审核通过」，数据码会在通过后生成）
+3. ✅ **管局审核已通过（2026-12-17）** → 备案号 `蜀ICP备2026081854号`；**页脚备案号尚未挂**（上线批一起做）
+4. ⏳ **公安联网备案（待用户本人办理）**：阿里云 2026-12-17 09:14 短信发来**公安备案数据码**（**敏感：只留在用户短信私密处，不入库、不在公开处回显**）→ **有效期至 2027-01-16 09:04:03**。要求：ICP 通过后 **30 天内**办理；个人站必须**本人实名 + 人脸核验，不能代办**；阿里云付费「公安备案管家」是可选的。流程：打开 https://beian.mps.gov.cn/ 注册登录并实名（若跳公安部「互联网+政务服务」平台，就重新访问备案站再登录）→ 首页/右上角「数据码」→ 填 32 位数据码 + ICP 备案负责人手机号（**不能填应急联系电话**），绑定页要证件号时填本人身份证号 → 系统按数据码同步阿里云主体/网站信息，核对补齐，创建主体和网站并提交 → 等公安审核（第三方指南称一般 3~5 工作日、法定 15 日，非一手口径）。阿里云官档：https://help.aliyun.com/document_detail/2978344.html
+5. ⏳ **公安审核通过后**按平台给的 HTML/图标在页脚挂**公安备案号**（正式号以平台签发为准；现在还没到这一步，别编造或预留号码）
 
 **提交时必填口径（照抄，别改）**：
 - **网站名称 = `亦林笔记`** —— 🔴 禁词含「博客 / 个人空间 / 主页 / 论坛 / 社区 / 爱好者 / 作品展示 / 网站 / 网址 / 资讯 / 平台」，写「陈俊亦的个人博客」必驳；含英文的「亦林 YILIn」也必驳
@@ -2083,12 +2084,14 @@
 - 备注 = `个人技术笔记，分享前端开发与设计相关的原创文章，不涉及经营性内容。`
 - 通信地址 = **详细到门牌号**；域名与 ECS 同账号 → **不需要申请备案服务码**，直接「首次备案」
 
-**备案通过后要做的（代码位置已核实，一次性做完）**：
-1. `src/config/siteConfig.ts:53` → `site_url` 改 **`https://devchentop.cn`**（`astro.config.mjs:68` 的 `site` 读它；外链 / sitemap / RSS / atom / og / `llms.txt` / `linkPreview` 全部跟着对）
-2. Nginx vhost `server_name 0.0.0.0` → `devchentop.cn www.devchentop.cn` + 上 443 + 免费证书 + HTTP 强跳 HTTPS ← 🔴 **属于改服务器配置，要用户当次点头**
-3. 页脚挂 **ICP 备案号 + 链接 beian.miit.gov.cn** —— 实测 `src/components/` `src/layouts/` `src/config/` 里**目前零备案痕迹**，要新做
-4. ⭐ 上 HTTPS 后有**安全上下文** → `navigator.clipboard` 可用，可摘掉「裸 IP 只能退回 `execCommand`」的降级（五-38）
-5. 全量重建 + 复验 + 部署
+**通过后待执行的上线清单（截至 2026-12-17 上午均未执行；代码只读核实，未改一行）**：
+1. **站点地址**：`src/config/siteConfig.ts:53` 的 `site_url` 改 **`https://devchentop.cn`**（`astro.config.mjs:68` 的 `site` 读它；外链 / sitemap / RSS / atom / og / `llms.txt` / `linkPreview` 全跟着对）。另有 **`scripts/generate-og.mjs:240` 把 `47.108.230.220` 硬编码成 OG 图水印** → 改成 `devchentop.cn` 后 **`npm run og` 重生成 31 张**（位图，grep 查不到 IP，要实际看图）。旧构建产物实测 **61 个 html/xml/txt/json 文件**带旧 IP（含 sitemap / rss / atom / robots / llms 与每页 canonical）
+2. **Twikoo 混合内容（上线前必须解决）**：`src/config/commentConfig.ts:4` 的 `envId` 是 **`http://47.108.230.220:8099/`**，HTTPS 页面会被浏览器拦成混合内容 → 评论加载失败。服务器只读实测 8099 有监听（`tkserver` 1.7.7）。方案：改同域反代路径（如 `https://devchentop.cn/twikoo/`）或给 8099 配可信 TLS；**涉 Nginx / 服务配置要用户当次点头**，只动博客自己的东西；Twikoo 版本冻结不动，反代路径可用性要在上线批实测
+3. **Nginx（要当次点头）**：现 `/www/server/panel/vhost/nginx/html_chenblog.com.conf` 只有 `listen 80; server_name 0.0.0.0;`。先 `cp -a` 备份到 `/root/`，**只改博客这一个 vhost**：新增 443 SSL（`server_name devchentop.cn www.devchentop.cn`）；80 的两个域名跳 HTTPS 并保留 `/.well-known/acme-challenge/` 给 HTTP-01；确定裸 IP 处置（倾向 301 到新域名，别留重复内容）；**保留原有 extension 缓存 include、rewrite include、敏感文件规则、error_page 与日志**；`nginx -t` 通过才 reload。**别碰同机 `cdtestplant_https.conf` 等其他项目**，别擅自把它改成默认 server 或覆盖其 SNI
+4. **证书**：服务器现成的只有别项目给 `47.108.230.220` 签的自签证书（SAN 仅 IP + localhost，**不能复用**）；**无 certbot、无 acme.sh、无宝塔 SSL 插件**。出网只读实测 Let's Encrypt `acme-v02.api.letsencrypt.org/directory` 200、`get.acme.sh` 200、`gitee.com` 200，`raw.githubusercontent.com` 超时。等 A 记录生效后申请**免费受信 CA 证书（覆盖裸域 + www，HTTP-01 或 DNS-01 均可，优先 HTTP-01）**并配自动续期；签发 / 续期 / 浏览器受信尚未实测，是上线批的事项
+5. **页脚 ICP 备案号**：`src/components/layout/Footer.astro` 目前零备案信息；加 **蜀ICP备2026081854号**，链 `https://beian.miit.gov.cn/`（`target="_blank"` + `rel="noopener noreferrer"`），沿用全站链接色与直角骨架，对比度 ≥4.5:1，不引入新脚本；Footer 经 `Layout.astro` 每页渲染，全站生效
+6. **（可选，同批或后置）摘 `execCommand` 降级**：上 HTTPS 后有安全上下文可用 `navigator.clipboard`；现存 4 处：`meCard.astro`、`CopyShare.astro`、`SelectionToolbar.astro`、`SectionCopyLink.astro`，其中部分是 `is:inline` 纯 JS（不能写 TS 断言）。若摘，逐个确认 clipboard 分支与失败反馈，并在浏览器复验复制行为；先上线的选项是不在本批动它，留着无害
+7. **收尾验收**：版本 +1（预计第七十二批，V0.1.125 → V0.1.126）→ 全量 `npm run build` / `check` / `tsc` / `docs:check` + 产物核验 + 浏览器复验 → 报验收结论 → 提交推送 → 标准 tar/scp 部署（保留全部回滚资产）→ 访问 `https://devchentop.cn/` 与 `https://www.devchentop.cn/` 验证证书受信、HTTP→HTTPS、版本、sitemap/RSS/canonical、页脚 ICP 号、评论可加载；**确认上线后**再把 `AGENTS.md` / `docs/agents/config.md` / `README.md` 等线上地址口径从 IP 改为域名（并同步私密层）
 
 **⚠️ 已否决不要重提**：用 MCP / CLI 自动化备案 —— **ICP 备案无 OpenAPI**，强制人脸核验 + 工信部短信核验，只能人工。整条链上只有「加 A 记录」能 API 代劳（AliDNS），为 2 条记录接 MCP 不值得。
 
@@ -2515,6 +2518,17 @@
 ---
 
 ## 二、历次会话做了什么
+
+### 里程碑（2026-12-17，非代码批次；线上仍 V0.1.125）：ICP 备案通过 → 下一步公安备案 + 域名上线
+
+**用户原话**：发来两条 12-17 短信截图并问「下一步怎么走」。
+- 工信部 12381 08:57：ICP 备案申请通过审核，**备案号 `蜀ICP备2026081854号`，审核通过日期 2026-12-17**（12-14 提交）。
+- 阿里云 09:14：订单 `2031903399578` 的**公安备案数据码**（32 位，敏感不入库），**有效期至 2027-01-16 09:04:03**；30 天内到 https://beian.mps.gov.cn/ 办公安联网备案。
+
+**本轮动作**：只读复核线上 / 服务器 / 代码现状 + 更新 `HANDOFF.md`（备案状态、上线清单、待拍板），**零代码改动、零 DNS / Nginx / 服务器改动、未部署**。确认的上线前置：`site_url` 与 Twikoo `envId` 仍是 HTTP 裸 IP（HTTPS 下评论会因混合内容被拦）；`scripts/generate-og.mjs:240` 把 IP 写进 OG 水印；服务器无 ACME 客户端、只另有别项目的 IP 证书；页脚零备案信息。待办与授权边界见第一节。
+
+**线上事实**：仍 V0.1.125 @ `http://47.108.230.220/`（只读，未变）。
+
 
 ### 第七十一批（2026-12-14）：局部极光窄带（候选 #5 的降级落地）→ V0.1.125
 
@@ -3582,7 +3596,7 @@ about 死链、邮箱 mailto 与文本不一致、空 h1 兜底、`/about/` 重�
 
 ---
 
-## 三、当前状态快照（**2026-12-14 第七十一批：局部极光窄带**；线上 = 本地 = 远端 = **V0.1.125**，已部署）
+## 三、当前状态快照（**2026-12-17：ICP 备案已通过；线上仍 V0.1.125，本地 = 远端 main @ 最后一次文档提交**；域名未解析、HTTPS 未上、公安备案待用户办理）
 
 > ⚠️ 本节每次只保留**最新一批**那一张表；旧批的表已合并进第二节。查哪个数字都**现跑命令**，别信文档里的 SHA / 资产个数。
 > ⚠️ **炫酷化候选清单常驻在文件顶部**：第一批 1/2/10 已做、**3 已做（第七十批）**、**4 已实测证伪**、**5 已做（第七十一批，局部窄带版）**、6/7/8 待选；第二批 B1/B2/B3/B6/B7 已做，**B4 第七十批判「本批不做」**；第三批 C0~C6 全部已做；**第四批 A1~C1 全部已做（B7 核实为站内早已有）**。
@@ -3595,12 +3609,13 @@ about 死链、邮箱 mailto 与文本不一致、空 h1 兜底、`/about/` 重�
 | 其他排查（**均无问题**） | **SVG 架构正确**：66 个 `<symbol>` 定义、**重复 id 0 个**，其余全走 `<use href="#id">`（此前"重复定义"是误报——哈希把 `class`/`data-astro-cid` 属性也算进去了）。**最大页 `css100天-第9天` 496KB 无框架浪费**：多出的 127KB 全是文章正文自带的 CSS100Day 演示 CSS（内联 style 10.31KB，对比第16天 4.09KB、第7天 2.88KB），head 侧与常规页一致。**`define:vars` 剩 7 处**（CopyShare/BackToHome×2/Calender/Category/Twikoo）**各只出现一次、非同页重复** → 纯 style 违规，改动风险 > 收益。**head 干净**：1 个样式表 + 1 个 image preload + 带内容哈希的 `reinit.js`；28 张图全带 `loading`，唯一缺宽高的是链接预览卡占位图（src 由 JS 设、尺寸由 CSS 定） |
 | 本批修的缺陷（**1 个**） | **SiteStatus 双份内联**（十-3 违规）：用 `define:vars` 传配置，而该组件在 `Layout.astro:182` 与 `RightSideBar.astro:24` **各挂一次** → 脚本体每页内联两遍（实测两份 1523B、哈希相同）。修法：配置改走根节点 `data-*`（`data-site-status`/`data-start-date`/`data-last-post`/`data-today-text`），脚本去 `is:inline` 去 `define:vars`，`querySelectorAll("[data-site-status]")` 逐实例读 dataset。**效果：首页内联块 34→33、77.0KB→74.8KB、`siteStartDate` 残留 0、54 页页内重复内联块归零**。⚠️ 踩坑：模板注释里写了字面的 script 开标签，Astro 当真标签解析、吞掉后续模板内容（内联量暴涨到 94.7KB）→ 改写措辞后恢复 |
 | 浏览器回归 | `astro preview`（真实非安全上下文 `isSecureContext:false / clipboard:false`）**13 路由全绿**：每页恰 1 个非空 h1、两处 `[data-site-status]` 均更新为 `332/16`、图片零坏图、**零 JS 错误**（`/friend-links/` 404 是预期的未建页）。软导航链 `/archive/ → /posts/chen-knowledge-base/ → /`：`reinitRuns("site-status")` **1→2→3→4 每次 +1 无累加**，两实例值恒 `["332","332"]`，无残留 `.is-animating/.is-changing/.is-rendering`。Pagefind 搜 `CSS` 返回 **12 条真实 /posts/ 结果**；划词工具条三按钮 `copy/search/highlight` 正常弹出 |
-| 线上站点 | **V0.1.125**，http://47.108.230.220 。第七十一批已部署：**局部极光窄带**（零 JS 零依赖零动画，归档页 + 文章页文末 2 处；线上实测 `/archive/` 200 / **290,807 B** / `aurora-band` 命中 1 / `astro-island` 仍 **2**、`/posts/ccnewtools-manual-v192/` 200 / 273,213 B / 命中 1、首页 200 / 命中 **0**）；第七十批：归档页**写作热力图**（零 JS，248 格 / 35 周 / 29 个写作日）；第六十九批已部署：4 条旧 URL 的 meta refresh 延迟已从 **2s 归零**；第六十八批：4 条旧 URL 现在是 **200 的跳转页**；v192 正文 **200**；sitemap **50 条**（旧 slug **0 处**）；og 图 **31 张**。响应头 `Content-Encoding: gzip`（**无 brotli**）。⚠️ Playwright msedge **全域拒绝直连裸 IP** → 线上核验只能 curl，浏览器行为验证在 preview 做 |
-| 服务器配置 | 第七十一批**未动服务器配置**（只换 `dist`，未碰 Nginx / 宝塔 / extension / 未重启）。**待拍板**：Nginx 开 brotli 可再省 HTML 类 **0.84MB**（实测 brotli 2.70MB vs 现用 gzip 3.54MB） |
+| 线上站点 | **V0.1.125**，http://47.108.230.220（**仍是裸 IP，域名尚未上线**）。第七十一批已部署：**局部极光窄带**（零 JS 零依赖零动画，归档页 + 文章页文末 2 处；线上实测 `/archive/` 200 / **290,807 B** / `aurora-band` 命中 1 / `astro-island` 仍 **2**、`/posts/ccnewtools-manual-v192/` 200 / 273,213 B / 命中 1、首页 200 / 命中 **0**）；第七十批：归档页**写作热力图**（零 JS，248 格 / 35 周 / 29 个写作日）；第六十九批已部署：4 条旧 URL 的 meta refresh 延迟已从 **2s 归零**；第六十八批：4 条旧 URL 现在是 **200 的跳转页**；v192 正文 **200**；sitemap **50 条**（旧 slug **0 处**）；og 图 **31 张**。响应头 `Content-Encoding: gzip`（**无 brotli**）。⚠️ Playwright msedge **全域拒绝直连裸 IP** → 线上核验只能 curl，浏览器行为验证在 preview 做。**2026-12-17 仅只读复查，未部署新版本、未动线上**；ICP 已通过但 `devchentop.cn` 仍无 A 记录 |
+| ICP 备案 | ✅ **2026-12-17 通过审核，备案号 `蜀ICP备2026081854号`**（工信部短信 08:57；订单 `2031903399578`）。⏳ 页脚挂号 / 链接未做（与上线批一起）；⏳ **公安联网备案待用户本人办理**（数据码有效期至 2027-01-16 09:04:03，ICP 通过后 30 天内） |
+| 服务器配置 | 第七十一批**未动服务器配置**（只换 `dist`，未碰 Nginx / 宝塔 / extension / 未重启）。**待拍板**：Nginx 开 brotli 可再省 HTML 类 **0.84MB**（实测 brotli 2.70MB vs 现用 gzip 3.54MB）。**2026-12-17 只读检查**：Nginx 1.26.3 运行中、80/443 在监听；无 certbot / acme.sh / 宝塔 SSL 插件；只有别项目的 IP 自签证书；Twikoo `tkserver` 1.7.7 监听 8099（HTTPS 页面会撞混合内容）。**本轮未改任何服务器配置，域名上线等用户当次点头** |
 | dev / preview server | 复验用 `npm run preview -- --port 4331 --host 127.0.0.1`（⚠️ **不能**用 `Start-Process node node_modules\astro\astro.js preview` —— `astro.js` 不是入口、进程会静默死掉、报连接被拒；入口是 `node_modules\.bin\astro`）。Astro 7.4.13 **新增重复启动保护**：`Another astro preview server is already running.` 的 exit 1 **不是失败**。收尾时按 `ExecutablePath` + `CommandLine -like '*astro*preview*4331*'` 精确杀、复查计数 = 0 |
 | 服务器回滚资产 | **现存 6 份**：`dist.old` + `dist_backup_20261208_150446` + `dist_backup_20261208_155930` + `dist_backup_20261210_105612` + `dist_backup_20261210_200627` + `dist_backup_20261214_142745`（第七十一批新建）。盘 13G used / **34%**。⚠️ **删要用户当次点头**（AGENTS 六节铁律③）。⚠️ **数备份用宽松匹配** `find . -maxdepth 1 -name '*dist_backup*'`（2026-12-02 清过 3 个名字带引号/空格的异常目录，严格 `dist_backup_*` 数不到） |
 | 临时文件 | 第七十一批本地截图（`_shot_*.png` / `_crop_light.png`）与日志（`_build_tmp.log` / `_check_tmp.log` / `_tsc_tmp.log` / `_b.log` / `_d.log`）、项目根 `_dist.tar.gz` 与 `_deploy.sh` **收尾时全部删除**；**服务器 `/tmp` 残留 0**；**preview 进程 0**（按 `node.exe` + `*astro*preview*` 精确杀，复查计数 0） |
-| 待用户拍板 | **候选清单第一批只剩 6 / 7 / 8**（6 逐字解码 / 7 渐变呼吸 / 8 命令面板；**#3 写作热力图第七十批已做**、**#4 `content-visibility` 已实测证伪**、**#5 极光第七十一批已做局部窄带版**）。**第二批 B4 修订史第七十批判「本批不做」**（数据在 git 里、但只有 6/31 篇有单篇提交；要做是「git 派生 + 构建期注入」而非补 frontmatter）。**沿上批未答**：相册逐张文案 · `/friends/`（要名单）· `/sponsor/`（要收款码）· `/booknav/`（要书签）· 番组/B站/VNDB/MAL（要外部账号）· Twikoo 裸 `envId` 同域反代（服务器改动）· **域名 `devchentop.cn` 与站内品牌「亦林 YILIn」无字面关联，要不要反悔换域名 —— 备案通过后换域名就要重新备案，现在还能改**。**Nginx 开 brotli 已实测不可行（无模块无源码），别再提**。⚠️ **C0~C6、第一批 #1/#2/#3/#10、B6、第四批 A1~C1 与 B7 已全部做完，别再当待办重提** |
+| 待用户拍板 | **候选清单第一批只剩 6 / 7 / 8**（6 逐字解码 / 7 渐变呼吸 / 8 命令面板；**#3 写作热力图第七十批已做**、**#4 `content-visibility` 已实测证伪**、**#5 极光第七十一批已做局部窄带版**）。**第二批 B4 修订史第七十批判「本批不做」**（数据在 git 里、但只有 6/31 篇有单篇提交；要做是「git 派生 + 构建期注入」而非补 frontmatter）。**沿上批未答**：相册逐张文案 · `/friends/`（要名单）· `/sponsor/`（要收款码）· `/booknav/`（要书签）· 番组/B站/VNDB/MAL（要外部账号）· Twikoo 裸 `envId` 同域反代（服务器改动）· **域名 `devchentop.cn` 与站内品牌「亦林 YILIn」无字面关联：ICP 备案已通过且备案号绑定 `devchentop.cn`，现在换域名要重新备案；默认按原域名上线**。🔴 **上线授权（等用户当次点头）**：是否同意我 ①改博客 Nginx vhost 加 443 与 HTTP→HTTPS（只动博客，先备份）②申请免费证书并配自动续期 ③把 Twikoo 改成 HTTPS（同域反代或 8099 上 TLS）④随后改代码 / 版本 +1（V0.1.126）并部署；**用户需自己先在阿里云加 `@` / `www` 两条 A 记录**。**公安联网备案只能用户本人办（实名 + 人脸）**。`execCommand` 四条降级建议上线后单独一批再摘（是否同批听用户）。**Nginx 开 brotli 已实测不可行（无模块无源码），别再提**。⚠️ **C0~C6、第一批 #1/#2/#3/#10、B6、第四批 A1~C1 与 B7 已全部做完，别再当待办重提** |
 | 既有小坑 | ① **`window.reinitRuns(key)` 对 `reinitOnce` 注册的 key 恒 -1**（onceDone 不在 entries 里）→ 验「只挂一次」要数 DOM 节点数或查行为；② **无 JS 的 context 下 module chunk 必然 `requestfailed`**（有 JS 控制组 0 条），读 computed style 要等 `load` + 800ms；③ **中文文件名别手工 `encodeURIComponent` 再拼静态资源路径**（磁盘是 Unicode 原名，编了就 404）；④ **本机代理会拦裸 IP**：Playwright 要 `args: ['--no-proxy-server']`；⑤ **1200px 下右栏 `display:none`** → 验版本号要数 `outerHTML`；⑥ **`URL.pathname` 已完成百分号编码，再套 `encodeURI` = 双重编码**；⑦ **产物里文章 href 是原始中文**；⑧ **终态 `translate` 计算值是 `0px` 不是 `none`**；⑨ **`grep -qF` 固定串大小写必须与产物逐字一致**。<br>🔴 **第 ⑩ 条（最贵）**：**未分层的 `!important` 输给 `@layer` 内的 `!important`** —— Tailwind v4 工具类都编在 `@layer utilities` 里，组件写「未分层 + `!important`」想压它们**会静默失效**。正确做法：换一个对手是 non-important 的属性。配套判据：验证宽高读 `getBoundingClientRect()`。<br>🔴 **第 ⑪ 条**：`Invoke-WebRequest.RawContentLength` 是**字符数**、`curl -w %{size_download}` 是**字节数** → **核线上与本地一致要用 SHA256**。<br>🔴 **第 ⑫ 条**：`path.join` 在 Windows 给**反斜杠** + **frontmatter 正则必须兼容 CRLF**；**报红前先跑控制组**。<br>🔴 **第 ⑬ 条**：**Astro `is:inline` 脚本原样输出在组件位置**，组件挂在正文之前时 `onReinit(immediate)` 那一拍 `querySelector('.custom-markdown')` 拿到 null → **首屏注入一律加 `DOMContentLoaded` 兜底**。<br>🔴 **第 ⑭ 条**：`navigator.clipboard.writeText()` 是 **Promise**，同步 `try/catch` 抓不到 `reject` → **两条复制分支都要失败可观测**。<br>🆕 **第 ⑮ 条**：给 `agent-browser eval` 传 JS 在 PowerShell 里会吃掉内层转义引号 → **统一用 here-string（`@' … '@`）**。<br>🆕 **第 ⑯ 条**：**无头模式剪贴板必被拒** → 别用「读剪贴板」当复制成功判据，看按钮状态类或打桩。<br>🆕 **第 ⑰ 条**：**`.custom-markdown` 的直接子元素是 `<section>` 不是 `<p>`** → `:scope > p` 恒 0。<br>🆕 **第 ⑱ 条（本批新增）**：**keyed `{#each}` 里「删掉当前项」的按钮，其 `onclick` 执行后该元素即脱离文档** → 任何在 `document` 上做 `closest()` 判断的「点击外部关闭」逻辑都会误判成点击外部。判据 = 冒泡阶段读 `e.target.isConnected`（**捕获阶段读仍是 true，两阶段结论相反就是它**）。<br>🆕 **第 ⑲ 条（本批新增）**：**`recent` 这类「只在 `onMount` 读一次」的状态，用 `page.evaluate` 写 `localStorage` 后必须 `reload()` 才生效**；且历史只在**空查询空态**渲染（`{:else if !query.trim()}`），带词查必然 0 条 —— 别当缺陷。<br>🆕 **第 ⑳ 条（本批新增）**：**`opacity:0` 靠 `:hover` 显形的按钮**，Playwright 无障碍检查会误判不可点 → 先 `mouse.move` 到父 `li` 上再点；`elementFromPoint` 报 `hitIsSelf:true` 可证按钮本身没问题。 |<br>🆕 **第 ㉑ 条（本批新增）**：**模板注释里绝不能出现裸的 script 开标签** —— Astro 会把它当真标签解析，把后续模板内容吞进伪 script 块（实测首页内联总量 76.6KB→94.7KB，凭空多出 12.2KB + 6.8KB 两块）。要提就在文字里写「script 开标签字样」。<br>🆕 **第 ㉒ 条（本批新增）**：**GNU tar 把 Windows 盘符 `C:` 当远程主机** → `tar -czf "C:\…\x.tar.gz"` 报 `Cannot connect to C: resolve failed`，产物 0 字节。修法：先 `cd` 到项目、用**相对路径** + `--force-local`。<br>🆕 **第 ㉓ 条（本批新增）**：**`Out-File -Encoding utf8` 写出的 `.sh` 带 CRLF** → `ssh … "bash -s"` 报 `set: -: invalid option` 与 `cd: $'/www/…\r': No such file or directory`，`set -e` 完全失效、断言一条都跑不到。修法：`-replace "`r`n","`n"` 后 `[System.IO.File]::WriteAllText(…, UTF8Encoding($false))`，写完先数字 `CRLF=0`。<br>🆕 **第 ㉔ 条（本批新增）**：**Playwright msedge 会全域拒绝直连裸 IP**（`ERR_BLOCKED_BY_CLIENT`，连 `/404.html` 都拦；`--no-proxy-server` 与 `--disable-features=BlockInsecurePrivateNetworkRequests` 均无效）→ **线上浏览器验证不可用**，线上核验只能靠 `curl` + SHA256；浏览器行为验证在 `astro preview` 做。  <br>🆕 **第 ㉕ 条（第七十批新增）**：**本机 `fastgithub` 会把 `github.com` 劫持成 `127.0.0.1:22`** → `git push` 报 `Connection closed by ::1 port 22`；四个 DNS 上 `nslookup github.com` 全返回 127.0.0.1，且**出站 22 直连真实 IP 超时**。**HTTPS 经代理是通的** → 用 `git push https://github.com/ks3356143/chenBlog.git main`（**不改 `origin` 配置**）。⚠️ 别为了这个去杀 `fastgithub` 或改 hosts（那是用户的工具链）。  <br>🆕 **第 ㉖ 条（第七十批新增）**：**`Get-Content -Raw` 管道接 `ssh "bash -s"` 传纯 LF 脚本，末尾空行仍可能带一个回车符** → 远端 bash 报 `command not found`、退出码 127。**与第六十九批那条「`df -h /` 后面接 `tail -1`」同类：exit 非 0 ≠ 部署失败，要看断言输出**。想彻底干净就在脚本最后一行不留空行。
 
 ---

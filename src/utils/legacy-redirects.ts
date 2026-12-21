@@ -1,8 +1,8 @@
 /**
  * 旧版 CCNewTools 手册下架后的 URL 兜底清单（第六十八批）。
  *
- * 背景：手册系列「一版一篇、只留最新版」→ 现在只留 `/posts/ccnewtools-manual-v192/`。
- * 4 篇旧版（V1.4.1 / V1.5.0 / V1.8.1 / V1.8.2）的源文件已**物理删除**，
+ * 背景：手册系列「一版一篇、只留最新版」→ 现在只留 `/posts/ccnewtools-manual-v1110/`（第七十二批）。
+ * 5 篇旧版（V1.4.1 / V1.5.0 / V1.8.1 / V1.8.2 / V1.9.2）的源文件已**物理删除**，
  * 但这些 URL 早前分享出去过 → 直接 404 对访客不友好，留一条跳转。
  *
  * 🔴 为什么单独抽一个模块、而不是写在 `[...slug].astro` 的 frontmatter 里：
@@ -15,13 +15,14 @@
  * **不再另抄一份清单**（跳转页是 meta refresh 空壳，不该进 sitemap）。
  * ⚠️ 别把那边改回正则：前缀正则会在将来出现 `-v200` 之类新版本时误吞。
  */
-export const LEGACY_MANUAL_TARGET = "/posts/ccnewtools-manual-v192/"
+export const LEGACY_MANUAL_TARGET = "/posts/ccnewtools-manual-v1110/"
 
 export const LEGACY_MANUAL_SLUGS = [
 	"ccnewtools-manual",
 	"ccnewtools-manual-v150",
 	"ccnewtools-manual-v181",
 	"ccnewtools-manual-v182",
+	"ccnewtools-manual-v192",
 ] as const
 
 /** 是否是需要跳转的旧手册 URL */

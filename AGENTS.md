@@ -42,7 +42,7 @@ harness 注入链 = `~/.dsh/AGENTS.md` → `AGENTS.md` → `AGENTS.local.md`，*
 
 - 线上地址：http://47.108.230.220/ （目前是 IP，**没有域名**）
 - 文章 **31 篇**（26 篇中文 URL 的 CSS100Day/CodePen + 4 篇 ASCII slug 的技术文 + 1 篇 `/posts/chen-knowledge-base/`）；
-  手册系列**同一产品一版一篇、只留最新版**（现为 `/posts/ccnewtools-manual-v192/`；4 篇旧版源文件已**物理删除**，旧 URL 留 meta-refresh 跳转页指向 v192），
+  手册系列**同一产品一版一篇、只留最新版**（现为 `/posts/ccnewtools-manual-v1110/`；5 篇旧版源文件已**物理删除**，旧 URL 留 meta-refresh 跳转页指向 v1110），
   UI 和提交信息全部为中文
 
 ### 参考源（用户说"参考"时，默认指这两个）

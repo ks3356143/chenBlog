@@ -2,7 +2,7 @@
 
 陈俊亦的个人博客 —— **Astro（SSG）+ Svelte 5 + Tailwind CSS 4** 构建的纯静态站点，界面与提交信息均为中文。
 
-在线访问：<http://47.108.230.220/> · RSS：<http://47.108.230.220/rss.xml>
+在线访问：<https://devchentop.cn/> · RSS：<https://devchentop.cn/rss.xml>
 
 ## 关于这个项目
 

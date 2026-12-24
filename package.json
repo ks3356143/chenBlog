@@ -1,7 +1,7 @@
 {
   "name": "chenblog",
   "type": "module",
-  "version": "0.1.126",
+  "version": "0.1.127",
   "scripts": {
     "dev": "astro dev",
     "build": "node scripts/build-katex-assets.mjs && astro build && node scripts/inject-preload.mjs && node scripts/inject-modulepreload.mjs && pagefind --site dist",
@@ -27,7 +27,7 @@
     "@astrojs/svelte": "^9.1.6",
     "@fancyapps/ui": "^6.1.14",
     "@tailwindcss/vite": "^4.3.1",
-    "astro": "7.4.13",
+    "astro": "7.5.3",
     "astro-expressive-code": "^0.44.4",
     "astro-icon": "^1.1.5",
     "markdown-it": "^15.0.2",

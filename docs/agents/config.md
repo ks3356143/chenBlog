@@ -9,7 +9,7 @@
 ## 五、必须知道的配置约定
 
 1. **`site_url` 是环境相关的**（`src/config/siteConfig.ts:42`）：
-   dev 时是 `http://localhost:4321`，构建时是 `http://47.108.230.220`。
+   dev 时是 `http://localhost:4321`，构建时是 `https://devchentop.cn`（2026-12-24 切换）。
    → 改了域名/地址要同时改这里，否则外链、sitemap、RSS 全部错乱。
 
 2. **文章封面路径以 `src/` 为基准**，不是以文章文件为基准（见 siteConfig 顶部注释）。

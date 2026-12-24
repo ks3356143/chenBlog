@@ -40,7 +40,7 @@ harness 注入链 = `~/.dsh/AGENTS.md` → `AGENTS.md` → `AGENTS.local.md`，*
 
 个人博客，**纯静态站点**（Astro SSG），部署在阿里云 + 宝塔面板 + Nginx 上。
 
-- 线上地址：http://47.108.230.220/ （目前是 IP，**没有域名**）
+- 线上地址：**https://devchentop.cn/**（2026-12-24 起正式域名 + HTTPS；裸 IP 与 www 301 到主域）
 - 文章 **31 篇**（26 篇中文 URL 的 CSS100Day/CodePen + 4 篇 ASCII slug 的技术文 + 1 篇 `/posts/chen-knowledge-base/`）；
   手册系列**同一产品一版一篇、只留最新版**（现为 `/posts/ccnewtools-manual-v1110/`；5 篇旧版源文件已**物理删除**，旧 URL 留 meta-refresh 跳转页指向 v1110），
   UI 和提交信息全部为中文
@@ -73,7 +73,7 @@ harness 注入链 = `~/.dsh/AGENTS.md` → `AGENTS.md` → `AGENTS.local.md`，*
 
 | 层 | 选型 |
 |---|---|
-| 框架 | Astro **7.3.5**（SSG，非 SSR）— **每次会话查更新并升级**，见第九节 |
+| 框架 | Astro **7.5.3**（SSG，非 SSR）— **每次会话查更新并升级**，见第九节 |
 | 交互组件 | Svelte 5.57.1（runes 语法）+ `@astrojs/svelte` 9.0.1 |
 | 样式 | Tailwind CSS **4.3.3**（`@tailwindcss/vite`，**v4 无 tailwind.config.js**，配置写在 CSS 里） |
 | 语言 | TypeScript **6.0.3**（⚠️ 不能升 7，见第九节） |
@@ -156,7 +156,7 @@ npm run new:post -- --day 29 --title "标题"   # 文章脚手架（ASCII slug +
 > 每条只留钩子与禁令；**根因、实测数字、修法、验证步骤都在分册同编号处**。
 
 **环境与产物**
-- **1** `site_url` 随环境变（dev `localhost:4321` / build `47.108.230.220`）→ 改地址必须同步改，否则外链、sitemap、RSS 全错乱。
+- **1** `site_url` 随环境变（dev `localhost:4321` / build `https://devchentop.cn`）→ 改地址必须同步改，否则外链、sitemap、RSS 全错乱。
 - **2** 封面路径以 `src/` 为基准。**3** 代码块超 15 行自动折叠（"代码消失"就是这个）。**6** 统一 webp q80。**7** `dist/` `.astro/` `node_modules/` 不入库。
 - **8** ⚠️ **Astro 7 下不能留空的 `<script></script>`** → `Cannot find the built path for …`，**整页含首页渲染失败**（Astro 6 容忍、7 报错）。
 - **9** **报产物数字必须带方法**（`du -sh` 按 4K 分块虚高）：`find dist -name index.html|wc -l`、`find dist -type f|wc -l`。⚠️ **加一条动态不动这些数字**。
@@ -334,7 +334,7 @@ Nginx 根直接指向 `<NGINX_ROOT>` = `<REPO_DIR>/dist` → **build 完成即�
 
 **⚠️ 用户看过选择不做 / 我判定降级（别当新发现重提）**：Twikoo 无 `defer` · 横幅 `srcset` 缺 750w 档 · 每页两个 `<title>` · 重复 id `cardTags`/`announcement`/`banner` · 两份 `__allPostMetaCache` fetch · 配置里那四行"写了但没装"的假图标集 · Mermaid 两个未定义变量 · 单分类卡收起态更高 · `/site.webmanifest` Content-Type · 卡片标签药丸改全圆淡底。细节见 `todo.md` 九·补②。
 
-**🔴 安全与授权边界**：全历史 **零凭据泄露**；文档已脱敏但**历史未重写**（要 `git filter-repo` + 强推，**他没批准**）。仍未处理：**Twikoo `envId` 是裸 `IP:8099`**（改同域反代要他拍）、面板 IP 白名单未开、一笔已发布提交消息写错（`90a38e5`，当次点头类，没点头没动）。
+**🔴 安全与授权边界**：全历史 **零凭据泄露**；文档已脱敏但**历史未重写**（要 `git filter-repo` + 强推，**他没批准**）。已处理：Twikoo 改同域反代 `/twikoo`（tkserver 1.7.7 冻结）。仍未处理：面板 IP 白名单未开、一笔已发布提交消息写错（`90a38e5`，当次点头类，没点头没动）。
 **凭据纪律：面板密码 / SSH 私钥 / 任何 token 一律不入库、不在对话里明文传递。** 全文见 `todo.md` 九·补①。
 
 ## 十、Swup 页面过渡的坑（**摘要** — 全文 `docs/agents/swup.md`）

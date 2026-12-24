@@ -106,12 +106,12 @@ remote：`git@github.com:ks3356143/chenBlog.git`（本地与服务器同一个 o
 ### 验证线上的正确姿势
 
 ```bash
-# 从本机访问公网 IP（最可靠）
-curl -s -o /dev/null -w "HTTP %{http_code} %{size_download}B\n" http://47.108.230.220/
+# 正式域名 HTTPS（2026-12-24 起；curl 不带 -k 验证证书）
+curl -s -o /dev/null -w "HTTPS %{http_code} %{size_download}B\n" https://devchentop.cn/
 
 # 中文文章 URL 必须 percent-encode
 curl -s -o /dev/null -w "%{http_code}\n" \
-  "http://47.108.230.220/posts/$(node -e "console.log(encodeURIComponent('css100天-第28天'))")/"
+  "https://devchentop.cn/posts/$(node -e "console.log(encodeURIComponent('css100天-第28天'))")/"
 ```
 
 ### 已知坑（均为 2026-09-20 部署实测踩到）

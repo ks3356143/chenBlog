@@ -3,6 +3,17 @@ import { url } from "@/utils/url-utils"
 
 // 主页页脚
 const currentYear = new Date().getFullYear()
+// 备案信息（2026-12-24 上线 HTTPS 域名时挂载）
+// 公安备案图标必须放在备案编号前面（平台「联网备案信息」红字要求，30 个工作日内悬挂）。
+const icp = {
+	text: "蜀ICP备2026081854号",
+	href: "https://beian.miit.gov.cn/",
+}
+const police = {
+	text: "川公网安备51015602002565号",
+	href: "https://beian.mps.gov.cn/#/query/webSearch?code=51015602002565",
+	icon: url("/images/common/mps-beian-icon.png"),
+}
 ---
 
 <div class="footer col-span-1 md:col-span-1 md:col-start-2 xl:col-span-1 xl:col-start-2">
@@ -35,6 +46,23 @@ const currentYear = new Date().getFullYear()
 					target="_blank"
 					rel="noopener noreferrer" href="https://github.com/CuteLeaf/Firefly">Firefly</a
 				>
+			</div>
+			<div class="text-75 m-0.5 mt-1 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs transition">
+				<a
+					class="inline-flex items-center hover:text-(--primary) hover:underline"
+					target="_blank"
+					rel="noopener noreferrer"
+					href={icp.href}>{icp.text}</a
+				>
+				<a
+					class="inline-flex items-center gap-1 hover:text-(--primary) hover:underline"
+					target="_blank"
+					rel="noreferrer"
+					href={police.href}
+				>
+					<img src={police.icon} alt="" width="14" height="16" loading="lazy" decoding="async" class="block h-4 w-auto" />
+					<span>{police.text}</span>
+				</a>
 			</div>
 		</div>
 	</div>

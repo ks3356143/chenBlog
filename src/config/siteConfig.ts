@@ -49,8 +49,8 @@ export const siteConfig = {
     rehypeCallouts: {
         theme: "github",
     },
-    // siteUrl
-    site_url: isDev ? "http://localhost:4321" : "http://47.108.230.220",
+    // siteUrl（2026-12-24 起正式切到备案域名 HTTPS；裸 IP 由 Nginx 301 跳到这里）
+    site_url: isDev ? "http://localhost:4321" : "https://devchentop.cn",
     // 站点时区：需要"作者写几点就显示几点"的地方用它格式化（如动态的时间），
     // 否则访客机区不同会看到偏移过的时间
     timezone: "Asia/Shanghai",

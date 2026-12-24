@@ -237,7 +237,7 @@ for (const rel of files) {
 	}
   <!-- 底部站点名 -->
   <text x="80" y="${H - 56}" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="28" font-weight="600" fill="#ffffff" opacity="0.92">亦林 YILIn</text>
-  <text x="${W - 80}" y="${H - 56}" text-anchor="end" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="24" fill="#ffffff" opacity="0.6">47.108.230.220</text>
+  <text x="${W - 80}" y="${H - 56}" text-anchor="end" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="24" fill="#ffffff" opacity="0.6">devchentop.cn</text>
 </svg>`;
 
 		const outFile = path.join(OUT, `${slug}.jpg`);

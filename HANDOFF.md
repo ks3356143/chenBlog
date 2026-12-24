@@ -3,7 +3,7 @@
 > **分工**：`AGENTS.md` 存长期不变的规则与事实；本文件存**会变的状态**与**下一步该做什么**。
 > 本文件不重复 AGENTS.md 的内容，只引用。每次会话结束前必须更新本文件。
 >
-> 最后更新：**2026-12-21 12:38（第七十二批已推送上线：CCNewTools 手册同步 v1.11.0，线上博客 V0.1.126，五条旧手册 URL 留跳转；HTTPS、页脚备案号、Twikoo 反代、公安备案更正重报均未动，待授权或用户处理）**。
+> 最后更新：**2026-12-24 13:58（第七十三批已上线：ICP + 安全评估 + 公安联网备案全部通过，`https://devchentop.cn/` 正式切 HTTPS + 域名，页脚双备案号已挂，Twikoo 改同域反代，裸 IP/www 301 到主域；`astro` 升 7.5.3；线上博客 V0.1.127）**。
 >
 > **📌 炫酷化候选清单（2026-11-13 搜 3 轮后定案，用户「记住这个列表」→ 常驻这里，别弄丢）**
 > 来源：现代博客动效 / Astro 生态 / 性能与无障碍三方向，已对照本站「已实现 / 已否决」去重。
@@ -2055,27 +2055,19 @@
 | 门禁基线 | 第七十二批：`build` 0（**55 index.html / 56 page(s) 含 404 / 508 文件**，Pagefind 33 页 12207 词）/ `check` 0（**0 error 0 warning 8 hint，112 文件**，为既有 deprecation）/ `tsc` 0 / `docs:check` 0 error 1 warning（注入余量 **855 B**）。上一批：54 index / 503 文件 / 索引 33 页 11674 词。 |
 | 回滚资产 | 本次部署新增 `dist_backup_20261221_123738`；`dist.old` 为切换前的第七十一批内容。`find . -maxdepth 1 -type d -name '*dist_backup*'` 实测 **7 个**时间戳备份。盘 34%。**删回滚资产要用户当次点头**，全部保留。 |
 
-### 🔴 进行中（2026-12-14 起；2026-12-17 **ICP 已通过**）：域名 `devchentop.cn` → 上线 HTTPS + 公安联网备案
+### ✅ 已完成（2026-12-14 起；2026-12-24 **备案三项全通过 + HTTPS 域名正式上线**）：`devchentop.cn` / 线上 V0.1.127
 
-**用户已买域名、已开自动续费、ECS 已确认包年；ICP 备案 2026-12-17 已通过；安全评估 16:11:04 审核通过。** ① 用户本人提交的**公安联网备案新办网站申请被退回**（原因仅「是否提供互联网交互服务」不正确），已用平台「问题反馈」提交线上咨询，等回复后按正确口径更正重报，**不要猜填、不重复提交**；② **A 记录已加并生效，域名 HTTP 可访问**；③ **HTTPS / 评论同域反代 / 页脚备案号等上线改造要用户当次明确授权**后才做。目前**线上仍走裸 IP 的 V0.1.125，本轮未改代码、服务器配置，未部署**。
+**审批链三项全部通过**：① ICP `蜀ICP备2026081854号`（2026-12-17 通过）；② 安全评估（2026-12-17 16:11:04 通过）；③ 公安联网备案 **`川公网安备51015602002565号`**（平台通知 2026-12-24 11:11:23 审核通过；官方 HTML 链接 `https://beian.mps.gov.cn/#/query/webSearch?code=51015602002565` 与官方图标 PNG 36×40 由用户提供）。**无需再重报或改备案信息**。
 
-| 项 | 值 / 状态 |
-|---|---|
-| 域名 | **`devchentop.cn`**（阿里云万网注册，`.cn`，3 年，2026-12-14 → **2029-12-14**） |
-| 域名状态 | ✅ **正常**（12-14 已从「注册局审核中」变正常）；NS = `dns15/dns16.hichina.com` 已生效 |
-| 实名认证 | ✅ 模板「陈俊亦」**实名成功**，域名继承该模板；自动续费**已开** |
-| 解析记录 | ✅ **用户 2026-12-17 11:12:54 在阿里云云解析控制台加好两条 A**（`@` 与 `www` → `47.108.230.220`，TTL 600）；只读复查多个公共 DNS 一致；11:12 后实测 `http://devchentop.cn/`、`http://www.devchentop.cn/`、裸 IP 均 **HTTP 200**（278187 字节）。仍纯 HTTP，未配 HTTPS |
-| 服务器 | 阿里云 **cn-chengdu** / `i-2vcdjysawoxoqfdkrz51` / `47.108.230.220`；**包年**，到期 **2027-07-20**（剩余 7 个月，满足 ≥3 月要求） |
-| 备案片区 | **四川省**管局；本人户籍在川 → **只需身份证 + 人脸核验**，不需要居住证/社保 |
-| 备案进度 | ✅ **已于 2026-12-14 17:46 提交，订单号 `2031903399578`**。域名核验**一次通过**（实名同步比预想快，没撞「不存在注册商验证库中」）；云服务可用性校验通过。**阿里云初审电话核验已于 2026-12-14 当天完成**（客服来电确认是本人，告知提交管局需 2~3 天）。**工信部短信核验已于 2026-12-15 完成，页面确认「该请求将提交管局审核」。🎉 2026-12-17 上午已通过管局审核**：**备案号 `蜀ICP备2026081854号`，审核通过日期 2026-12-17**（12-14 提交，3 天通过；来源：工信部 12381 短信截图 08:57）。工信部官网公开查询实测 521、测试 authKey 401，未做第三方在线复核 |
-| 已填信息（提交后要改就得撤回重填，别乱动） | 网站名称 **亦林笔记** · 域名 `devchentop.cn` · 网站内容 **其他** · 语言 **中文简体** · 实例 `i-2vcdjysawoxoqfdkrz51` **(47.108.230.220)** · 通信地址已到门牌号 · 应急手机号与手机号不同（两项均合规） |
-
-**审批链与当前状态（ICP 已通过；安全评估已审核通过；公安联网备案被退回待更正重报；上线改造待授权）**：
-1. ✅ **阿里云初审已完成**（2026-12-14 当天来电核验本人通过）
-2. ✅ **工信部短信核验已完成**（2026-12-15，24 小时时限内）→ 页面提示「该请求将提交管局审核」
-3. ✅ **管局审核已通过（2026-12-17）** → 备案号 `蜀ICP备2026081854号`；**页脚备案号尚未挂**（上线批一起做）
-4. 🔁 **公安联网备案新办网站申请审核不通过（待用户本人更正重报）**：平台「通知详情」2026-12-17 **12:10:21**《新办网站审核结果》原文：新办网站申请审核不通过，原因仅 **「是否提供互联网交互服务:不正确」**（天府新区网安大队联系口径 028-86409591，工作日 9:00–12:00、13:00–17:00）。用户不愿意打电话，已在平台右侧「问题反馈」→「新增留言」提交文字咨询（标题询问该项口径；联系人/电话为本人真实信息，不公开；附件未要求传证件），平台提示答复一般 3 个工作日；状态「已提交留言，等平台回复」。用户曾打开左侧「新办网站申请」看到空白新表，问是否要再填；助理建议先在平台线上咨询确认口径（用户不愿意打电话），不盲目把「是」改「否」、不重复提交。**截至 16:18 尚未重报，等平台答复**。待办：用户查看「我的留言与评价」回复 → 确认评论功能（Twikoo 留言/评论）按官方答复应选「否」还是「是」及对应类别 → 在原退回记录可修改则只更正该项，如只能重填再按正确口径照实填写并重报。**仍未取得公安备案号 / 图标 / HTML，未审核通过**
-5. ✅ **安全评估已审核通过（2026-12-17 16:11:04）**：平台「通知详情」标题《安全评估审核结果》，原文「您的安全评估申请已审核通过，审核意见为：审核通过。」（天府新区网安大队口径，工作日 9:00–12:00、13:00–17:00）。用户通过平台「安全评估 → 开展评估」填报自评估（对象网站「亦林笔记」，方法自评估，负责人本人），已上传签字扫描为一个 3 页 PDF 的自评估报告。报告如实写明未建立投诉举报机制、暂无自定义敏感词/自动审核、由站长人工处置等，并计划后续启用 HTTPS、日志定期切割与限权（计划事项）。**该结果仅代表安全评估通过；与公安联网备案审核是两项，不代表公安备案通过，不产生公安备案号/图标**。无需重复提交或重新评估，报告中的计划事项后续须落实（动服务器需用户当次授权）
+**2026-12-24 第七十三批已执行完毕（用户当次明确授权：① 齐了一次上线 ② 授权全套上线 ③ 裸 IP 301 跳新域名）**：
+- **证书与续期**：apt 安装 `certbot 2.9.0`（`certbot.timer` enabled/active）。用 `--webroot` 签发 Let's Encrypt ECDSA 证书（SAN = `devchentop.cn` + `www.devchentop.cn`，有效期至 **2027-03-24**），证书路径 `/etc/letsencrypt/live/devchentop.cn/`。续期 webroot 已改到 **`/www/wwwroot/acme-webroot`**（在 `dist` 外，切 dist 不影响续期），并配了 deploy hook `/etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh`。`certbot renew --dry-run` **实测成功**（注意非交互 dry-run 自带约 276s 随机延迟，别以为卡死）。
+- **Nginx（只改 `html_chenblog.com.conf`）**：备份在 `/root/html_chenblog.com.conf.bak-20261224-stage1` 与 `-stage3`。
+  - 分三步零中断切换：先只加 443（80 不跳）→ 原子换 V0.1.127 dist → 再开 301，避免旧页面 `http://IP:8099` 在跳转前撞混合内容。
+  - 80 端口：`devchentop.cn` / `www.devchentop.cn` / `47.108.230.220` 全部 `301 https://devchentop.cn$request_uri`（保留 `/.well-known/acme-challenge/` 直通 `acme-webroot`）；另保留 `server_name 0.0.0.0` 兜底块。
+  - 443 端口：`www.devchentop.cn` 301 到主域；主域 `devchentop.cn` `listen 443 ssl; http2 on;`，`ssl_session_cache shared:SSL:1m`（⚠️ **不能写 10m**，会与 `cdtestplant_https.conf` 已声明的同名 `shared:SSL:1m` 冲突导致 `nginx -t` 失败）。**未改 `cdtestplant_https.conf`、未抢 default_server**，同机 `cdtestplant`（443）与 `testplantAI`（8081）实测照常。
+  - Twikoo 反代：`location = /twikoo` → `proxy_pass http://127.0.0.1:8099/`，**必须加 `add_header Cache-Control "no-store" always;`**（否则继承 `cache.conf` 里 `location /` 的缓存头把评论缓存住）。前端 `envId = "https://devchentop.cn/twikoo"`（前端 `isUrl` 只认 `/^http(s)?:\/\//`，不能写相对路径）。`tkserver` **1.7.7 冻结未动**，库内原本 0 条评论。
+- **代码与产物**：`siteConfig.ts` `site_url` 生产改 `https://devchentop.cn`；`scripts/generate-og.mjs` 水印改 `devchentop.cn` 并 `npm run og` 重生成 31 张（本批刻意全量更新这 31 张 OG + manifest）；`Footer.astro` 加双备案行（图标在前文字在后，`text-75` 保证对比度，`target="_blank"`），图标存 `public/images/common/mps-beian-icon.png`（1403 B）。`astro` 按规则升 **7.4.13 → 7.5.3**（`npm ci` 干净装 564 包，其余依赖未动）。版本 **0.1.126 → 0.1.127**。
+- **踩坑备注**：① `npm run preview` / node 入口在 astro 7.5 是 `node_modules/astro/bin/astro.mjs`（旧 HANDOFF 写的 `node_modules/astro/astro.js` 不存在，会静默退出）；② `astro` 7.5.3 消除了生产三元死分支里的 `isDev` 图片（`touxiangDev.png` 与 glob 匹配的 `chen1~4.webp` 不再输出到 `_astro/`，dist 文件数由 508 → **504**，线上真实引用图哈希不变、无坏图）；③ 本机 Chrome 扩展对 `http://47.108.230.220/` 报 `ERR_BLOCKED_BY_CLIENT`，curl `--noproxy "*"` 实测裸 IP 301 完全正常。
 
 **提交时必填口径（照抄，别改）**：
 - **网站名称 = `亦林笔记`** —— 🔴 禁词含「博客 / 个人空间 / 主页 / 论坛 / 社区 / 爱好者 / 作品展示 / 网站 / 网址 / 资讯 / 平台」，写「陈俊亦的个人博客」必驳；含英文的「亦林 YILIn」也必驳
@@ -3649,7 +3641,15 @@ about 死链、邮箱 mailto 与文本不一致、空 h1 兜底、`/about/` 重�
 
 **还要跟进**：请用户回改源手册的五处旧版本号、概览小工具计数，并顺手复核公开分发源 PNG 的残留；站内配套遮盖已在博客副本处理。HTTPS/页脚ICP、公安备案更正重报、Twikoo 等仍待授权或用户处理，不在本批擅动。
 
-## 三、当前状态快照（**2026-12-17 16:18：ICP 通过；安全评估 16:11:04 审核通过；公安联网备案新办网站申请 12:10:21 被退回，已提交线上咨询等回复；域名 A 记录生效、HTTP 可访问；线上仍 V0.1.125，代码/服务器未动**；HTTPS 等上线改造待用户当次授权）
+## 二·补 第七十三批：备案全通过 + HTTPS 域名正式上线（2026-12-24，V0.1.127）
+
+- **改动**：`site_url` → `https://devchentop.cn`；`Twikoo envId` → `https://devchentop.cn/twikoo`；`Footer.astro` 挂 ICP + 公安双备案（官方图标本地副本在前）；31 张 OG 水印改 `devchentop.cn`；`astro` 升 7.5.3；版本升 **V0.1.127**；文档同步线上域名口径。
+- **门禁**：`npm run build` exit 0（**55 index.html / 56 page(s) / 504 文件**，比上批少 4 = 消除 5 张 dev 死分支图 + 新增 1 张备案图标；Pagefind 33 页 12207 词；OG 31 张）；`npm run check` **0 error / 0 warning / 8 hint**（112 文件，既有 deprecation）；`tsc --noEmit` exit 0；`docs:check` 0 error 1 warning。
+- **预览与线上实测（agent-browser Chrome）**：页脚图标 36×40 正常解码且在文字之前，亮/暗色清晰、375px 自动两行 `docScrollW=375` 无溢出、零 JS 错误。线上 `https://devchentop.cn/` `isSecureContext=true`、首页与本地 `dist/index.html` SHA256 完全一致（`6303940c…a658`）、canonical = `https://devchentop.cn/`、版本 `V0.1.127`；Swup 归档→手册软导航正常、手册 25 张正文图 0 坏图、Pagefind 搜「用例统计」返回 3 条；Twikoo 懒加载出 `.tk-submit` / `.tk-comments`，`/twikoo` POST 返回 `{"data":[],"more":false,"count":0,...}`（`cache-control: no-store`）。
+- **301 核验（curl）**：`http://devchentop.cn/`、`http://www.devchentop.cn/...`、`http://47.108.230.220/...`、`https://www.devchentop.cn/...` 均 **301 → `https://devchentop.cn/对应路径`**，跟随 301 后 **200**。其他项目未受影响。
+- **回滚资产**：新增 `dist_backup_20261224_134908`（切换前 V0.1.126）与 `dist.old`；时间戳备份共 **8 个**；磁盘 34%。全部保留，删需用户明确同意。
+
+## 三、当前状态快照（**2026-12-24 13:58：ICP + 安全评估 + 公安联网备案三项全部通过；HTTPS 域名 `https://devchentop.cn/` 正式上线，页脚双备案号已挂，Twikoo 同域反代已生效，裸 IP / www 301 到主域；线上 V0.1.127**）
 
 > ⚠️ 本节每次只保留**最新一批**那一张表；旧批的表已合并进第二节。查哪个数字都**现跑命令**，别信文档里的 SHA / 资产个数。
 > ⚠️ **炫酷化候选清单常驻在文件顶部**：第一批 1/2/10 已做、**3 已做（第七十批）**、**4 已实测证伪**、**5 已做（第七十一批，局部窄带版）**、6/7/8 待选；第二批 B1/B2/B3/B6/B7 已做，**B4 第七十批判「本批不做」**；第三批 C0~C6 全部已做；**第四批 A1~C1 全部已做（B7 核实为站内早已有）**。
@@ -3662,8 +3662,8 @@ about 死链、邮箱 mailto 与文本不一致、空 h1 兜底、`/about/` 重�
 | 其他排查（**均无问题**） | **SVG 架构正确**：66 个 `<symbol>` 定义、**重复 id 0 个**，其余全走 `<use href="#id">`（此前"重复定义"是误报——哈希把 `class`/`data-astro-cid` 属性也算进去了）。**最大页 `css100天-第9天` 496KB 无框架浪费**：多出的 127KB 全是文章正文自带的 CSS100Day 演示 CSS（内联 style 10.31KB，对比第16天 4.09KB、第7天 2.88KB），head 侧与常规页一致。**`define:vars` 剩 7 处**（CopyShare/BackToHome×2/Calender/Category/Twikoo）**各只出现一次、非同页重复** → 纯 style 违规，改动风险 > 收益。**head 干净**：1 个样式表 + 1 个 image preload + 带内容哈希的 `reinit.js`；28 张图全带 `loading`，唯一缺宽高的是链接预览卡占位图（src 由 JS 设、尺寸由 CSS 定） |
 | 本批修的缺陷（**1 个**） | **SiteStatus 双份内联**（十-3 违规）：用 `define:vars` 传配置，而该组件在 `Layout.astro:182` 与 `RightSideBar.astro:24` **各挂一次** → 脚本体每页内联两遍（实测两份 1523B、哈希相同）。修法：配置改走根节点 `data-*`（`data-site-status`/`data-start-date`/`data-last-post`/`data-today-text`），脚本去 `is:inline` 去 `define:vars`，`querySelectorAll("[data-site-status]")` 逐实例读 dataset。**效果：首页内联块 34→33、77.0KB→74.8KB、`siteStartDate` 残留 0、54 页页内重复内联块归零**。⚠️ 踩坑：模板注释里写了字面的 script 开标签，Astro 当真标签解析、吞掉后续模板内容（内联量暴涨到 94.7KB）→ 改写措辞后恢复 |
 | 浏览器回归 | `astro preview`（真实非安全上下文 `isSecureContext:false / clipboard:false`）**13 路由全绿**：每页恰 1 个非空 h1、两处 `[data-site-status]` 均更新为 `332/16`、图片零坏图、**零 JS 错误**（`/friend-links/` 404 是预期的未建页）。软导航链 `/archive/ → /posts/chen-knowledge-base/ → /`：`reinitRuns("site-status")` **1→2→3→4 每次 +1 无累加**，两实例值恒 `["332","332"]`，无残留 `.is-animating/.is-changing/.is-rendering`。Pagefind 搜 `CSS` 返回 **12 条真实 /posts/ 结果**；划词工具条三按钮 `copy/search/highlight` 正常弹出 |
-| 线上站点 | **V0.1.125**，仍是纯 HTTP + 裸 IP（`http://47.108.230.220/`）；A 记录已加后域名 `http://devchentop.cn/` 与 `http://www.devchentop.cn/` 也返回同一站点（**HTTP 200 / 278187 字节**，2026-12-17 实测）。页面内容沿用第七十一批（54 html，局部极光窄带，文章 31 篇，OG 31 张）；**当日未重新 build、未部署、未改服务器**。⚠️ Playwright msedge **全域拒绝直连裸 IP** → 线上核验只能 curl；浏览器行为验证在 preview 做。HTTPS、页脚备案信息均未做 |
-| 公安联网备案 / 安全评估 | **两项分开看**（2026-12-17）。**安全评估：✅ 16:11:04 平台通知「审核通过」**（原 11:03:42 待审核；签字报告已上传，无需重复提交）。**公安联网备案：⛔ 新办网站申请 12:10:21 审核不通过**，唯一原因「是否提供互联网交互服务:不正确」；用户不打电话，已通过平台「问题反馈／新增留言」提交文字咨询（不公开），等回复（一般 3 个工作日）。**尚未重报、未取得公安备案号 / 图标 / HTML**；等平台答复后按正确口径更正重报。ICP 备案号 `蜀ICP备2026081854号`（12-17 通过），页脚尚未挂 |
+| 线上站点 | **V0.1.127**，正式地址 **`https://devchentop.cn/`**（Let's Encrypt ECDSA 证书，自动续期 dry-run 通过）。HTTP 裸 IP / www / 域名、HTTPS www 全部 **301 → `https://devchentop.cn`**。55 index.html / 504 文件 / 31 篇 / OG 31 张；页脚双备案号 `蜀ICP备2026081854号` + `川公网安备51015602002565号`（带官方图标） |
+| 公安联网备案 / 安全评估 / ICP | **三项全部通过并已挂页脚（2026-12-24）**。ICP `蜀ICP备2026081854号`（12-17 通过）；安全评估（12-17 16:11:04 通过）；公安联网备案 `川公网安备51015602002565号`（2026-12-24 11:11:23 通过，官方 HTML 与图标已按平台要求挂页脚：图标在编号前、30 个工作日内悬挂已满足）。安全评估报告承诺的 HTTPS 已上线；定期日志切割与投诉举报渠道仍按实际情况后续落实 |
 | 服务器配置 | 本轮**未动服务器配置**（只读核查；未碰 Nginx / 宝塔 / extension / 未重启）。Nginx 1.26.3 运行中、80 在提供服务；无 ACME 客户端，只有别项目 IP 证书；Twikoo `tkserver` 1.7.7 监听 8099（HTTPS 页面会撞混合内容）。HTTPS 证书与反代均未做。**DNS 是用户自己在阿里云加的，不改服务器**。**HTTPS / Nginx / Twikoo 任何改动仍需用户当次明确授权**。Nginx 开 brotli 已实测不可行（无模块无源码），别再提 |
 | dev / preview server | 复验用 `npm run preview -- --port 4331 --host 127.0.0.1`（⚠️ **不能**用 `Start-Process node node_modules\astro\astro.js preview` —— `astro.js` 不是入口、进程会静默死掉、报连接被拒；入口是 `node_modules\.bin\astro`）。Astro 7.4.13 **新增重复启动保护**：`Another astro preview server is already running.` 的 exit 1 **不是失败**。收尾时按 `ExecutablePath` + `CommandLine -like '*astro*preview*4331*'` 精确杀、复查计数 = 0 |
 | 服务器回滚资产 | **现存 6 份**：`dist.old` + `dist_backup_20261208_150446` + `dist_backup_20261208_155930` + `dist_backup_20261210_105612` + `dist_backup_20261210_200627` + `dist_backup_20261214_142745`（第七十一批新建）。盘 13G used / **34%**。⚠️ **删要用户当次点头**（AGENTS 六节铁律③）。⚠️ **数备份用宽松匹配** `find . -maxdepth 1 -name '*dist_backup*'`（2026-12-02 清过 3 个名字带引号/空格的异常目录，严格 `dist_backup_*` 数不到） |

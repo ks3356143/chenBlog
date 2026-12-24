@@ -3,7 +3,7 @@
 > **分工**：`AGENTS.md` 存长期不变的规则与事实；本文件存**会变的状态**与**下一步该做什么**。
 > 本文件不重复 AGENTS.md 的内容，只引用。每次会话结束前必须更新本文件。
 >
-> 最后更新：**2026-12-24 13:58（第七十三批已上线：ICP + 安全评估 + 公安联网备案全部通过，`https://devchentop.cn/` 正式切 HTTPS + 域名，页脚双备案号已挂，Twikoo 改同域反代，裸 IP/www 301 到主域；`astro` 升 7.5.3；线上博客 V0.1.127）**。
+> 最后更新：**2026-12-24 14:50（第七十四批：修复划词「高亮」点了像没反应——跨标签 0 命中 + 底色过淡 + 点完秒消失；线上博客 V0.1.128）**。
 >
 > **📌 炫酷化候选清单（2026-11-13 搜 3 轮后定案，用户「记住这个列表」→ 常驻这里，别弄丢）**
 > 来源：现代博客动效 / Astro 生态 / 性能与无障碍三方向，已对照本站「已实现 / 已否决」去重。
@@ -3648,6 +3648,19 @@ about 死链、邮箱 mailto 与文本不一致、空 h1 兜底、`/about/` 重�
 - **预览与线上实测（agent-browser Chrome）**：页脚图标 36×40 正常解码且在文字之前，亮/暗色清晰、375px 自动两行 `docScrollW=375` 无溢出、零 JS 错误。线上 `https://devchentop.cn/` `isSecureContext=true`、首页与本地 `dist/index.html` SHA256 完全一致（`6303940c…a658`）、canonical = `https://devchentop.cn/`、版本 `V0.1.127`；Swup 归档→手册软导航正常、手册 25 张正文图 0 坏图、Pagefind 搜「用例统计」返回 3 条；Twikoo 懒加载出 `.tk-submit` / `.tk-comments`，`/twikoo` POST 返回 `{"data":[],"more":false,"count":0,...}`（`cache-control: no-store`）。
 - **301 核验（curl）**：`http://devchentop.cn/`、`http://www.devchentop.cn/...`、`http://47.108.230.220/...`、`https://www.devchentop.cn/...` 均 **301 → `https://devchentop.cn/对应路径`**，跟随 301 后 **200**。其他项目未受影响。
 - **回滚资产**：新增 `dist_backup_20261224_134908`（切换前 V0.1.126）与 `dist.old`；时间戳备份共 **8 个**；磁盘 34%。全部保留，删需用户明确同意。
+
+## 二·补2 第七十四批：修复划词「高亮」点了像没反应（2026-12-24，V0.1.128）
+
+- **用户反馈**：「我看博客里面有框选高亮功能，点击好像没有什么作用」。
+- **实测复现（线上 Chrome 取证，三个叠加根因）**：
+  1. **跨标签 0 命中（最主要）**：`SelectionToolbar.astro` 旧 `collectRanges` 只在**单个 Text node** 内 `indexOf`。正文里粗体/链接/代码多，选词只要跨 `<strong>` 边界（实测选 `平台：Wind`，「平台：」为正文、「Wind」在 `<strong>` 内），点高亮后 `CSS.highlights.has('blog-selection-hit') === false`，**静默失败零提示**。
+  2. **底色过淡**：原 `::highlight` 用 `color-mix(in oklch, var(--primary) 30%, transparent)` + 1px 细下划线，在浅色卡片上截图几乎看不出。
+  3. **点完秒消失、无回执**：原代码点完立即 `hideToolbar()` + `removeAllRanges()`；原本设计的「取消」按钮藏在已隐藏的 `#selection-toolbar` 里，用户根本看不到（除非重选同一个词或猜到按 Esc）。
+- **修法（只改 `src/components/features/SelectionToolbar.astro` + 版本号）**：
+  - `collectRanges` 改为**扁平文本流 + `mapNode/mapOffset` 字符位置映射 + 块级分隔符 `\u0000`**，正则跨节点匹配后按连续同节点拆回合法 Text Range；匹配不到时用 `fallbackRange`（原选区）兜底，**绝不静默空跑**（上限 1500 段）。
+  - 高亮底色改**荧光笔黄**：亮色 `rgb(255 214 64 / 0.62)` + 深字 `rgb(26 32 44)`；暗色 `rgb(202 138 4 / 0.45)` + 浅黄字 `rgb(254 249 195)`。
+  - 点高亮后清掉原生蓝底选区（豁免这一拍 `selectionchange` 隐藏工具条），**工具条留在原地且按钮当场变「取消」**；新增左下角常驻胶囊 `#selection-highlight-pill`（显示「已高亮「xx」· N 处」+「取消」按钮，避开右下角回顶/浮动目录按钮）；**Esc** 也可取消。高亮 A 词后再选 B 词时按钮显示「高亮」（点击切到 B 词）。
+- **门禁与验证**：`build` exit 0（56 页）/ `check` 0 error 0 warning 8 hint / `tsc` exit 0。Chrome preview 实测：跨粗体 `平台：Wind` 命中 **4 处**（修复前 0）；「测试」命中 **140 处**；三种取消方式（工具条取消 / 胶囊取消 / Esc）全部清空 `CSS.highlights` 并收起胶囊；软导航换页后 `CSS.highlights.has` = false；亮/暗截图目检醒目、零 JS 报错。
 
 ## 三、当前状态快照（**2026-12-24 13:58：ICP + 安全评估 + 公安联网备案三项全部通过；HTTPS 域名 `https://devchentop.cn/` 正式上线，页脚双备案号已挂，Twikoo 同域反代已生效，裸 IP / www 301 到主域；线上 V0.1.127**）
 

@@ -311,7 +311,6 @@
                     if (html && html.includes("<html")) {
                         swup.cache.set(key, { url: key, html })
                         prefetchedUrls.push(key)
-                        document.documentElement.dataset.lastPrefetched = key
                     }
                 })
                 .catch(() => { /* 预取失败静默忽略，真点击时 Swup 会自己正常拉取 */ })

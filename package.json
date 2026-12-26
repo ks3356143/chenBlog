@@ -1,10 +1,10 @@
 {
   "name": "chenblog",
   "type": "module",
-  "version": "0.1.132",
+  "version": "0.1.133",
   "scripts": {
     "dev": "astro dev",
-    "build": "node scripts/build-katex-assets.mjs && astro build && node scripts/inject-preload.mjs && node scripts/inject-modulepreload.mjs && pagefind --site dist",
+    "build": "node scripts/build-katex-assets.mjs && astro build && node scripts/inject-preload.mjs && node scripts/inject-modulepreload.mjs && node scripts/minify-inline-scripts.mjs && pagefind --site dist",
     "preview": "astro preview",
     "check": "astro check",
     "katex": "node scripts/build-katex-assets.mjs",
@@ -12,6 +12,8 @@
     "covers": "node scripts/generate-covers.mjs",
     "thumbs": "node scripts/generate-thumbs.mjs",
     "og": "node scripts/generate-og.mjs",
+    "indexnow": "node scripts/submit-indexnow.mjs",
+    "qr": "python scripts/generate-qr.py",
     "new:post": "node scripts/new-post.mjs",
     "docs:check": "node scripts/check-docs.mjs",
     "gateway:check": "node scripts/gateway-check.mjs",

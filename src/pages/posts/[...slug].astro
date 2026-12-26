@@ -107,7 +107,7 @@ const katexVersion = postHasMath
     : ""
 ---
 
-<Layout title={post.data.title} description={post.data.description || undefined} bannerPostMeta={bannerPostMeta} postSlug={post.id} headings={headings} frontmatter={remarkPluginFrontmatter}>
+<Layout title={post.data.title} description={post.data.description || undefined} bannerPostMeta={bannerPostMeta} postSlug={post.id} headings={headings} frontmatter={remarkPluginFrontmatter} postCategory={post.data.category || undefined} postTitle={post.data.title}>
     <!-- KaTeX 的 CSS 只在正文真有公式时才加载。
          ⚠️ 走 public/ 静态 <link>，**不能**改成组件里 import CSS：
          2026-11-11 实测，Astro/Vite 会把被 import 的 CSS 无条件挂进该页产物
@@ -144,6 +144,19 @@ const katexVersion = postHasMath
                     </div>
                 </div>
             </div>
+
+            <!-- 面包屑导航：首页 › 分类 › 标题（直角小字，符合全站视觉语言） -->
+            <nav class="onload-animation mb-3 flex flex-wrap items-center gap-1.5 text-xs text-black/60 dark:text-white/65" aria-label="面包屑导航">
+                <a href={url("/")} class="inline-flex items-center rounded bg-black/5 px-2 py-1 transition hover:text-(--primary) dark:bg-white/10">首页</a>
+                <Icon name="material-symbols:chevron-right-rounded" class="text-sm opacity-60" aria-hidden="true" />
+                {post.data.category ? (
+                    <>
+                        <a href={url("/archive/?category=" + encodeURIComponent(post.data.category))} class="inline-flex items-center rounded bg-black/5 px-2 py-1 transition hover:text-(--primary) dark:bg-white/10">{post.data.category}</a>
+                        <Icon name="material-symbols:chevron-right-rounded" class="text-sm opacity-60" aria-hidden="true" />
+                    </>
+                ) : null}
+                <span class="max-w-[60%] truncate px-1" aria-current="page">{post.data.title}</span>
+            </nav>
 
             <!-- 文章标题 -->
             <div class="onload-animation relative">
@@ -192,7 +205,7 @@ const katexVersion = postHasMath
 
             <!-- 复制链接分享 -->
             <div data-print-hide>
-                <CopyShare postUrl={getPostUrlBySlug(post.id)} postSlug={post.id} />
+                <CopyShare postUrl={getPostUrlBySlug(post.id)} postSlug={post.id} postTitle={post.data.title} postDescription={post.data.description || undefined} />
             </div>
         </div>
 

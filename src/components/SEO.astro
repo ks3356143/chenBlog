@@ -12,6 +12,8 @@ export type PageSEO = {
         alt: string
     }
     frontmatter?: Object
+    postCategory?: string
+    postTitle?: string
 }
 
 // og:image 必须是「本站 + 绝对 URL + 文件真实存在于 dist/」，社交爬虫不会解析相对路径。
@@ -55,6 +57,8 @@ const {
         : { src: ogImage, alt: siteConfig.siteMeta.ogImageAlt },
     frontmatter, // 传入frontmatter
 } = Astro.props
+const postCat = Astro.props.postCategory || (frontmatter as { category?: string } | undefined)?.category || ""
+const postTitleProp = Astro.props.postTitle || title
 
 /* JSON-LD 生成：值一律交给 JSON.stringify，不再手工拼引号。
    2026-10-12 实测（逐页 JSON.parse dist 产物）：27 篇 BlogPosting 的这段 script **全部是非法 JSON**
@@ -94,7 +98,17 @@ function jsonLDGenerator({ type, post, url }: any) {
             datePublished: isoDate(post.published),
             dateModified: isoDate(post.updated ?? post.published),
         }
-        return `<script type="application/ld+json">${JSON.stringify(ld)}</script>`
+        const baseUrl = String(Astro.site ?? siteConfig.site_url)
+        const ldScripts = [`<script type="application/ld+json">${JSON.stringify(ld)}</script>`]
+        // BreadcrumbList 结构化数据：首页 > 分类 > 文章，搜索引擎可展示层级面包屑（2026-12-26）
+        const bcItems = [
+            { "@type": "ListItem", position: 1, name: "首页", item: baseUrl.endsWith("/") ? baseUrl : baseUrl + "/" },
+        ]
+        if (postCat) bcItems.push({ "@type": "ListItem", position: 2, name: postCat, item: new URL("/archive/?category=" + encodeURIComponent(postCat), baseUrl).href })
+        bcItems.push({ "@type": "ListItem", position: postCat ? 3 : 2, name: postTitleProp, item: String(url) })
+        const breadcrumbLD = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: bcItems }
+        ldScripts.push(`<script type="application/ld+json">${JSON.stringify(breadcrumbLD)}</script>`)
+        return ldScripts.join("\n")
     }
     const websiteLD = {
         "@context": "https://schema.org/",
@@ -126,6 +140,10 @@ const jsonLD = jsonLDGenerator({
      ⚠️ 注释里别写出 title 标签的尖括号原文：Astro 不剥离 HTML 注释，那会让产物多出可被解析的标签。 -->
 <meta name="description" content={description} />
 <link rel="canonical" href={url} />
+<!-- 文章对应原始 Markdown 镜像（供 AI 阅读器发现；已在 Nginx 加 X-Robots-Tag: noindex 防重复收录） -->
+{frontmatter && Astro.url.pathname.startsWith("/posts/") && (
+    <link rel="alternate" type="text/markdown" href={"/raw/" + decodeURIComponent(Astro.url.pathname).replace(/^\/posts\/|\/\+$/g, "") + ".md"} />
+)}
 
 <!-- Open Graph -->
 <meta property="og:title" content={title} />

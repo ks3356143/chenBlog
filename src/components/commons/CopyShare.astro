@@ -3,20 +3,30 @@ import { Icon } from "astro-icon/components"
 import { siteConfig } from "@/config/siteConfig"
 import { removeFileExtension } from "@/utils/url-utils"
 
-// 文章详情页面底部复制链接横幅
+// 文章详情页面底部分享横幅（复制链接 / 分享海报 / Markdown 原文）
 
 interface Props {
 	postUrl: string
 	postSlug: string
+	postTitle?: string
+	postDescription?: string
+	postCover?: string
 }
 
 const { postUrl, postSlug } = Astro.props
-const siteUrl = siteConfig.site_url
-// C5：/raw/<slug>.md 原文直链，slug 保持中文原文（浏览器自动 percent-encode）
+const postTitle = Astro.props.postTitle || ""
+const postDescription = Astro.props.postDescription || ""
 const rawUrl = `/raw/${removeFileExtension(postSlug)}.md`
+const siteUrl = siteConfig.site_url
+const currentUrl = `${siteUrl}${postUrl}`
+// 二维码用构建脚本预生成的本地矢量 SVG（OpenCV 验证 31/31 可扫）
+const cleanSlug = removeFileExtension(postSlug)
+const qrUrl = `/qr/${encodeURIComponent(cleanSlug)}.svg`
+// 顶部大图优先用该文独立 OG 卡（已有 31 张），兜底走通用卡片图
+const ogImgUrl = `/og/${encodeURIComponent(cleanSlug)}.jpg`
 ---
 
-<div class="onload-animation mb-6">
+<div class="onload-animation mb-6" data-share-root>
 	<div class="bg-(--license-block-bg) p-6">
 		<div class="flex flex-col items-center justify-between gap-4 sm:flex-row">
 			<div class="flex flex-1 items-center gap-3">
@@ -32,7 +42,7 @@ const rawUrl = `/raw/${removeFileExtension(postSlug)}.md`
 					</div>
 				</div>
 			</div>
-			<div class="flex items-center gap-2">
+			<div class="flex flex-wrap items-center justify-center gap-2">
 				<a
 					href={rawUrl}
 					class="btn-regular relative flex cursor-pointer items-center justify-center gap-2 px-3 py-2 text-sm no-underline hover:scale-105"
@@ -41,95 +51,242 @@ const rawUrl = `/raw/${removeFileExtension(postSlug)}.md`
 					<Icon name="material-symbols:description" />
 					<span class="select-none">Markdown 原文</span>
 				</a>
+				<button
+					type="button"
+					class="btn-regular poster-btn relative flex cursor-pointer items-center justify-center gap-2 px-3 py-2 text-sm hover:scale-105"
+					aria-label="生成文章分享海报"
+				>
+					<Icon name="material-symbols:image-outline" />
+					<span class="select-none">分享海报</span>
+				</button>
 				<div
-					id="copy-url-btn"
-					class="btn-regular relative flex cursor-pointer items-center justify-center gap-3 px-4 py-2 hover:scale-105"
+					class="copy-url-btn btn-regular relative flex cursor-pointer items-center justify-center gap-3 px-4 py-2 hover:scale-105"
+					role="button"
+					tabindex="0"
+					aria-label="复制文章链接"
 				>
 					<Icon name="material-symbols:share" />
-					<div id="copy-url-btn-text" class="select-none">复制链接</div>
+					<div class="copy-url-btn-text select-none">复制链接</div>
 				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- 海报预览弹窗（节点随文章容器一起渲染，软导航换页时自动销毁、无全局残留） -->
+	<div class="poster-modal fixed inset-0 z-[1200] hidden items-center justify-center bg-black/60 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="文章分享海报">
+		<div class="poster-modal-card max-h-full max-w-[92vw] overflow-y-auto border border-(--line-divider) bg-(--card-bg) p-4 text-center shadow-2xl">
+			<div class="mb-3 flex items-center justify-between">
+				<span class="text-sm font-semibold">长按图片或点击下载保存海报</span>
+				<button type="button" class="poster-close btn-regular flex h-8 w-8 cursor-pointer items-center justify-center" aria-label="关闭海报预览">
+					<Icon name="material-symbols:close-rounded" />
+				</button>
+			</div>
+			<div class="poster-canvas-wrap flex min-h-[300px] min-w-[280px] items-center justify-center">
+				<span class="poster-status text-sm opacity-70">正在生成海报…</span>
+				<img class="poster-preview hidden max-h-[68vh] w-auto border border-black/10" alt="文章分享海报预览" />
+			</div>
+			<div class="mt-3 flex justify-center gap-2">
+				<a class="poster-download btn-regular px-4 py-2 text-sm no-underline" download="poster.png">下载海报 PNG</a>
+				<button type="button" class="poster-close-btn btn-regular cursor-pointer px-4 py-2 text-sm">关闭</button>
 			</div>
 		</div>
 	</div>
 </div>
 
-<style>
-	.btn-regular.disabled {
-		pointer-events: none;
-		opacity: 0.6;
-		cursor: not-allowed;
-		transform: none !important;
-	}
+<script is:inline define:vars={{ currentUrl, postTitle, postDescription, qrUrl, ogImgUrl }}>
+	;(function () {
+		const root = document.currentScript && document.currentScript.previousElementSibling
+		const scope = root && root.hasAttribute("data-share-root") ? root : document
 
-	.btn-regular.disabled {
-		background-color: #e5e7eb;
-		color: #60aa6b !important;
-		border-color: #d1d5db;
-	}
-
-	.btn-regular.disabled {
-		background-color: rgba(6, 78, 59, 0.3);
-		color: rgba(187, 247, 208, 0.5);
-		border-color: rgba(6, 78, 59, 0.5);
-	}
-</style>
-
-<script is:inline define:vars={{ postUrl, siteUrl }}>
-	// 组装url地址，根据site
-	const currentUrl = siteUrl + postUrl
-	// 实现弹窗toast效果
-	const copyBtn = document.getElementById("copy-url-btn")
-	const textElement = document.getElementById("copy-url-btn-text")
-	// 添加一个标记变量，防止重复点击
-	let isCopying = false
-	// 实现文字变换-工具函数
-	function switchCopyTextDisplay() {
-		if (!textElement || isCopying) return
-		isCopying = true
-		// 禁用按钮
-		copyBtn.disabled = true
-		copyBtn.classList.add("disabled")
-		// 更改文字
-		textElement.textContent = "复制成功！"
-		// 2秒后恢复
-		setTimeout(() => {
-			textElement.textContent = "复制链接"
-			copyBtn.disabled = false
-			copyBtn.classList.remove("disabled")
-			isCopying = false
-		}, 2000)
-	}
-
-	// 订阅事件
-	copyBtn.addEventListener("click", async () => {
-		// 如果正在复制中，直接返回
-		if (isCopying) return
-		// 复制到粘贴板
-		try {
-			// 正式站 HTTPS 下走 navigator.clipboard；非安全上下文退回 execCommand
-			if (navigator.clipboard && window.isSecureContext) {
-				await navigator.clipboard.writeText(currentUrl)
-			} else {
-				const ta = document.createElement("textarea")
-				ta.value = currentUrl
-				ta.setAttribute("readonly", "")
-				ta.style.cssText = "position:fixed;top:-9999px;opacity:0"
-				document.body.appendChild(ta)
-				ta.select()
-				// 非安全上下文兜底。本脚本是 is:inline，Astro 不转译，绝不能写 TS 断言
-				const ok = document.execCommand("copy")
-				document.body.removeChild(ta)
-				if (!ok) throw new Error("execCommand copy failed")
-			}
-			switchCopyTextDisplay()
-		} catch (err) {
-			console.error("复制失败:", err)
-			// 即使失败也重置状态
+		// ---------- 复制链接 ----------
+		const copyBtn = scope.querySelector(".copy-url-btn")
+		const textElement = scope.querySelector(".copy-url-btn-text")
+		let isCopying = false
+		function switchCopyTextDisplay() {
+			if (!textElement || isCopying) return
+			isCopying = true
+			copyBtn.classList.add("disabled")
+			textElement.textContent = "复制成功！"
 			setTimeout(() => {
-				isCopying = false
-				copyBtn.disabled = false
+				textElement.textContent = "复制链接"
 				copyBtn.classList.remove("disabled")
-			}, 1000)
+				isCopying = false
+			}, 2000)
 		}
-	})
+		async function onCopy() {
+			if (isCopying) return
+			try {
+				if (navigator.clipboard && window.isSecureContext) {
+					await navigator.clipboard.writeText(currentUrl)
+				} else {
+					const ta = document.createElement("textarea")
+					ta.value = currentUrl
+					ta.setAttribute("readonly", "")
+					ta.style.cssText = "position:fixed;top:-9999px;opacity:0"
+					document.body.appendChild(ta)
+					ta.select()
+					const ok = document.execCommand("copy")
+					document.body.removeChild(ta)
+					if (!ok) throw new Error("copy failed")
+				}
+				switchCopyTextDisplay()
+			} catch (err) {
+				textElement.textContent = "复制失败，请手动复制"
+				setTimeout(() => {
+					textElement.textContent = "复制链接"
+					isCopying = false
+				}, 2000)
+			}
+		}
+		if (copyBtn) {
+			copyBtn.addEventListener("click", onCopy)
+			copyBtn.addEventListener("keydown", e => {
+				if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onCopy() }
+			})
+		}
+
+		// ---------- 分享海报（原生 Canvas 绘制，零依赖） ----------
+		const modal = scope.querySelector(".poster-modal")
+		const previewImg = scope.querySelector(".poster-preview")
+		const statusEl = scope.querySelector(".poster-status")
+		const downloadLink = scope.querySelector(".poster-download")
+		const posterBtn = scope.querySelector(".poster-btn")
+		if (!modal || !posterBtn) return
+
+		function closeModal() {
+			modal.classList.add("hidden")
+			modal.classList.remove("flex")
+		}
+		scope.querySelectorAll(".poster-close, .poster-close-btn").forEach(b => b.addEventListener("click", closeModal))
+		modal.addEventListener("click", e => { if (e.target === modal) closeModal() })
+
+		function loadImg(src) {
+			return new Promise((resolve, reject) => {
+				const im = new Image()
+				im.crossOrigin = "anonymous"
+				im.onload = () => resolve(im)
+				im.onerror = () => reject(new Error("图片加载失败: " + src))
+				im.src = src
+			})
+		}
+
+		function wrapText(ctx, text, maxWidth) {
+			const lines = []
+			let cur = ""
+			for (const ch of text) {
+				const test = cur + ch
+				if (ctx.measureText(test).width > maxWidth && cur) {
+					lines.push(cur)
+					cur = ch
+				} else {
+					cur = test
+				}
+			}
+			if (cur) lines.push(cur)
+			return lines
+		}
+
+		let drawing = false
+		async function drawPoster() {
+			if (drawing) return
+			drawing = true
+			modal.classList.remove("hidden")
+			modal.classList.add("flex")
+			previewImg.classList.add("hidden")
+			statusEl.classList.remove("hidden")
+			statusEl.textContent = "正在生成海报…"
+			try {
+				if (document.fonts && document.fonts.ready) await document.fonts.ready
+				// OG 分享卡已有主题视觉，直接作为海报上半幅背景，再拼白底文字与二维码区
+				let heroImg = null
+				try { heroImg = await loadImg(ogImgUrl) } catch (e) { heroImg = null }
+				const qrImg = await loadImg(qrUrl)
+				const W = 800, H = 1160
+				const canvas = document.createElement("canvas")
+				canvas.width = W
+				canvas.height = H
+				const ctx = canvas.getContext("2d")
+
+				// 背景
+				ctx.fillStyle = "#f3f7f5"
+				ctx.fillRect(0, 0, W, H)
+
+				// 顶部品牌色条
+				ctx.fillStyle = "#00705c"
+				ctx.fillRect(0, 0, W, 10)
+
+				// 主卡片白底
+				ctx.fillStyle = "#ffffff"
+				ctx.fillRect(40, 44, W - 80, H - 88)
+
+				// 上半幅：OG 卡片图（cover 裁切到 720×378，保持 1200:630 比例 ≈ 720:378）
+				if (heroImg) {
+					const dx = 40, dy = 44, dw = W - 80, dh = 378
+					const iw = heroImg.naturalWidth, ih = heroImg.naturalHeight
+					const scale = Math.max(dw / iw, dh / ih)
+					const sw = dw / scale, sh = dh / scale
+					ctx.drawImage(heroImg, (iw - sw) / 2, (ih - sh) / 2, sw, sh, dx, dy, dw, dh)
+				} else {
+					ctx.fillStyle = "#00705c"
+					ctx.fillRect(40, 44, W - 80, 120)
+				}
+
+				// 标题（最多 3 行）
+				const bodyLeft = 80, maxTextW = W - 160
+				let y = 490
+				ctx.fillStyle = "#111827"
+				ctx.font = "700 34px system-ui, -apple-system, 'Microsoft YaHei', sans-serif"
+				const titleLines = wrapText(ctx, postTitle || "亦林笔记", maxTextW).slice(0, 3)
+				for (const line of titleLines) {
+					ctx.fillText(line, bodyLeft, y)
+					y += 48
+				}
+
+				// 摘要（最多 4 行）
+				if (postDescription) {
+					y += 14
+					ctx.fillStyle = "#4b5563"
+					ctx.font = "400 23px system-ui, -apple-system, 'Microsoft YaHei', sans-serif"
+					const descLines = wrapText(ctx, postDescription, maxTextW).slice(0, 4)
+					for (const line of descLines) {
+						ctx.fillText(line, bodyLeft, y)
+						y += 35
+					}
+				}
+
+				// 底部分隔线 + 二维码区
+				ctx.fillStyle = "#e5e7eb"
+				ctx.fillRect(bodyLeft, H - 275, maxTextW, 2)
+
+				const qrSize = 180, qx = W - 80 - qrSize, qy = H - 245
+				ctx.fillStyle = "#ffffff"
+				ctx.fillRect(qx - 4, qy - 4, qrSize + 8, qrSize + 8)
+				ctx.drawImage(qrImg, qx, qy, qrSize, qrSize)
+
+				// 左下角作者信息与扫码提示
+				ctx.fillStyle = "#00705c"
+				ctx.font = "700 26px system-ui, -apple-system, 'Microsoft YaHei', sans-serif"
+				ctx.fillText("亦林 YILIn", bodyLeft, H - 218)
+				ctx.fillStyle = "#6b7280"
+				ctx.font = "400 19px system-ui, -apple-system, 'Microsoft YaHei', sans-serif"
+				ctx.fillText("个人技术笔记 · 亦林笔记", bodyLeft, H - 182)
+				ctx.fillText("微信/浏览器扫码阅读全文", bodyLeft, H - 110)
+
+				const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"))
+				if (!blob) throw new Error("导出图片失败")
+				const urlObj = URL.createObjectURL(blob)
+				previewImg.src = urlObj
+				previewImg.classList.remove("hidden")
+				statusEl.classList.add("hidden")
+				downloadLink.href = urlObj
+				downloadLink.download = (postTitle || "poster").replace(/[\\/:*?"<>|]/g, "_").slice(0, 60) + ".png"
+			} catch (err) {
+				statusEl.textContent = "海报生成失败：" + (err && err.message ? err.message : "请重试")
+			} finally {
+				drawing = false
+			}
+		}
+
+		posterBtn.addEventListener("click", drawPoster)
+	})()
 </script>

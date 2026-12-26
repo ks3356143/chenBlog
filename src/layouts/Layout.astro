@@ -49,6 +49,8 @@ interface Props extends PageSEO {
     // 正文自带可见 h1 时置 true，避免与下面的隐藏 h1 重复
     contentHasH1?: boolean
     postSlug?: string
+    postCategory?: string
+    postTitle?: string
     headings?: MarkdownHeading[]
     bannerPostMeta?: {
         title: string
@@ -61,7 +63,7 @@ interface Props extends PageSEO {
 
 // url 不传时 SEO 组件里 `url = Astro.url` 的默认值照常生效；
 // 只有产物文件名与 Astro.url.pathname 不一致的页面（404.html）必须显式传。
-const { title, contentHasH1, bannerPostMeta, postSlug, headings, description, url } = Astro.props
+const { title, contentHasH1, bannerPostMeta, postSlug, headings, description, url, postCategory: propCategory, postTitle } = Astro.props
 
 // SEO所需内容
 const { frontmatter } = Astro.props
@@ -81,7 +83,7 @@ const pathname = Astro.url.pathname.replace(/\/+$/, "") || "/"
 const isHomePage = pathname === "/" || /^\/\d+$/.test(pathname)
 ---
 
-<BaseLayout title={title ?? siteConfig.siteMeta.name} description={description} frontmatter={frontmatter} url={url}>
+<BaseLayout title={title ?? siteConfig.siteMeta.name} description={description} frontmatter={frontmatter} url={url} postCategory={propCategory} postTitle={postTitle}>
     <slot slot="head" name="head" />
     <Header />
     <div id="progress-bar"></div>

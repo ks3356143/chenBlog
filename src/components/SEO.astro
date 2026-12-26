@@ -142,7 +142,7 @@ const jsonLD = jsonLDGenerator({
 <link rel="canonical" href={url} />
 <!-- 文章对应原始 Markdown 镜像（供 AI 阅读器发现；已在 Nginx 加 X-Robots-Tag: noindex 防重复收录） -->
 {frontmatter && Astro.url.pathname.startsWith("/posts/") && (
-    <link rel="alternate" type="text/markdown" href={"/raw/" + decodeURIComponent(Astro.url.pathname).replace(/^\/posts\/|\/\+$/g, "") + ".md"} />
+    <link rel="alternate" type="text/markdown" href={"/raw/" + decodeURIComponent(Astro.url.pathname).replace(/^\/posts\//, "").replace(/\/+$/, "") + ".md"} />
 )}
 
 <!-- Open Graph -->

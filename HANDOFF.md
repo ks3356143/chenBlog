@@ -3,7 +3,7 @@
 > **分工**：`AGENTS.md` 存长期不变的规则与事实；本文件存**会变的状态**与**下一步该做什么**。
 > 本文件不重复 AGENTS.md 的内容，只引用。每次会话结束前必须更新本文件。
 >
-> 最后更新：**2026-12-26 17:53（第七十九批全量落地并上线：安全头/日志切割/SEO面包屑与BreadcrumbList/内联脚本IIFE压缩/分享海报二维码/局部代码折叠/IndexNow 已推送全部 50 URL（HTTP 202）；线上 V0.1.133）**。
+> 最后更新：**2026-12-26 18:03（第八十批：新增一条动态；按用户截图重做归档页写作热力图为居中布局 + 四档色阶 + 少→多图例；线上 V0.1.134）**。
 >
 > **📌 炫酷化候选清单（2026-11-13 搜 3 轮后定案，用户「记住这个列表」→ 常驻这里，别弄丢）**
 > 来源：现代博客动效 / Astro 生态 / 性能与无障碍三方向，已对照本站「已实现 / 已否决」去重。
@@ -3730,6 +3730,16 @@ about 死链、邮箱 mailto 与文本不一致、空 h1 兜底、`/about/` 重�
 8. **IndexNow 已部署并真实推送**：生成 32 位 hex 密钥文件 `public/bb1cd26e70204ba0481f9c3e9e202a41.txt` 入库并上线（线上 HTTP 200 公开可读，符合官方核验要求），新增 `scripts/submit-indexnow.mjs`（`npm run indexnow`）读取 `dist/sitemap-0.xml` POST 至 `https://api.indexnow.org/indexnow`。**已实际执行：50 条 URL 返回 `HTTP 202`（已受理）**。以后发新文章构建部署后跑 `npm run indexnow` 即可。
 9. **仍需用户本人做的一件事**：登录 [百度搜索资源平台](https://ziyuan.baidu.com/) → 添加站点 `https://devchentop.cn` → 选「HTML 文件验证」把验证文件发给助理放到 `public/` 部署 → 在后台提交 sitemap `https://devchentop.cn/sitemap-index.xml`（拿到普通收录 API token 后也可做百度主动推送）。
 
+### 第八十批：新增动态 + 重做写作热力图样式与居中（2026-12-26，V0.1.134）
+
+- **用户反馈**：①「这个热力图样式不对，内容没有居中，还有就是各样式不对马上修正下」（附线上截图：569px 矩阵贴在 816px 卡片左侧、右侧空 210px；12px 小格 + 0 篇 10% 透明色融进白底、补位格透明造成缺口、图例散块）；②「动态给我加上：积极推荐单位的AI大模型外围工具和使用推广」。
+- **新增动态**：`src/content/dynamic/2026-12-26-175539.md`（`published: 2026-12-26T17:55:39+08:00`，正文即用户原话「积极推荐单位的AI大模型外围工具和使用推广」）。线上 schema 字段 `published/pinned/location`；在 `/dynamic/` 顶部与首页侧栏「最新动态」同步显示（已验证显示时间 `2026-12-26 17:55`）。
+- **热力图样式重做（`WritingHeatmap.astro` + `global.css` 的 `.wh-*` 块）**：
+  - **居中**：`.wh-inner` 加 `width: max-content; margin-inline: auto` —— 宽屏在卡片内水平居中（实测 816px 面板内 649px 内容左右各 84px 对称留白），窄屏超出时 `.wh-scroll` 内部横滚且页面不溢出。
+  - **方格与色阶**：格子从 12px 调为 **14px**（手机 12px）+ `border-radius: 2.5px` 微圆角；新增显式 `.wh-l0`（亮色为 `color-mix(in oklch, var(--primary) 9%, var(--card-bg))`，**暗色独立设 `rgb(255 255 255 / 0.05)` 避免糊进黑底**），`wh-l1/l2/l3` 按 30% / 58% / 100% 主色递进（暗色 38% / 68% / 100%），补位格 `visibility: hidden` 不占视觉缺口；星期列宽 20px 居中。
+  - **图例**：改为标准右下角 `少 [0档][1档][2档][3档] 多` 四色阶递进图例（删掉只画出现过的零散档位逻辑与未再使用的 `levels` 变量）。
+- **门禁**：`build` exit 0 / `check` 0 error 0 warning 8 hint / `tsc` exit 0。预览实测亮色居中、暗色四档分明、375px `docW=375` 无溢出。
+
 ## 三、当前状态快照（**2026-12-24 15:13 收工：备案三项全通过 + HTTPS 域名 `https://devchentop.cn/` 正式运行；页脚双备案号与划词高亮修复均已上线；线上 V0.1.128**）
 
 > ⚠️ 本节每次只保留**最新一批**那一张表；旧批的表已合并进第二节。查哪个数字都**现跑命令**，别信文档里的 SHA / 资产个数。
@@ -3743,7 +3753,7 @@ about 死链、邮箱 mailto 与文本不一致、空 h1 兜底、`/about/` 重�
 | 其他排查（**均无问题**） | **SVG 架构正确**：66 个 `<symbol>` 定义、**重复 id 0 个**，其余全走 `<use href="#id">`（此前"重复定义"是误报——哈希把 `class`/`data-astro-cid` 属性也算进去了）。**最大页 `css100天-第9天` 496KB 无框架浪费**：多出的 127KB 全是文章正文自带的 CSS100Day 演示 CSS（内联 style 10.31KB，对比第16天 4.09KB、第7天 2.88KB），head 侧与常规页一致。**`define:vars` 剩 7 处**（CopyShare/BackToHome×2/Calender/Category/Twikoo）**各只出现一次、非同页重复** → 纯 style 违规，改动风险 > 收益。**head 干净**：1 个样式表 + 1 个 image preload + 带内容哈希的 `reinit.js`；28 张图全带 `loading`，唯一缺宽高的是链接预览卡占位图（src 由 JS 设、尺寸由 CSS 定） |
 | 本批修的缺陷（**1 个**） | **SiteStatus 双份内联**（十-3 违规）：用 `define:vars` 传配置，而该组件在 `Layout.astro:182` 与 `RightSideBar.astro:24` **各挂一次** → 脚本体每页内联两遍（实测两份 1523B、哈希相同）。修法：配置改走根节点 `data-*`（`data-site-status`/`data-start-date`/`data-last-post`/`data-today-text`），脚本去 `is:inline` 去 `define:vars`，`querySelectorAll("[data-site-status]")` 逐实例读 dataset。**效果：首页内联块 34→33、77.0KB→74.8KB、`siteStartDate` 残留 0、54 页页内重复内联块归零**。⚠️ 踩坑：模板注释里写了字面的 script 开标签，Astro 当真标签解析、吞掉后续模板内容（内联量暴涨到 94.7KB）→ 改写措辞后恢复 |
 | 浏览器回归 | `astro preview`（真实非安全上下文 `isSecureContext:false / clipboard:false`）**13 路由全绿**：每页恰 1 个非空 h1、两处 `[data-site-status]` 均更新为 `332/16`、图片零坏图、**零 JS 错误**（`/friend-links/` 404 是预期的未建页）。软导航链 `/archive/ → /posts/chen-knowledge-base/ → /`：`reinitRuns("site-status")` **1→2→3→4 每次 +1 无累加**，两实例值恒 `["332","332"]`，无残留 `.is-animating/.is-changing/.is-rendering`。Pagefind 搜 `CSS` 返回 **12 条真实 /posts/ 结果**；划词工具条三按钮 `copy/search/highlight` 正常弹出 |
-| 线上站点 | **V0.1.133**（2026-12-26 第七十六批 LCP/预取/分类优化已上线）。正式地址 **`https://devchentop.cn/`**（Let's Encrypt ECDSA 证书至 2027-03-24，自动续期 timer 正常，12-25~26 自动跑过 3 次检查 0 失败）。HTTP 裸 IP / www / 域名、HTTPS www 全部 **301 → 主域对应路径**。页脚双备案号 `蜀ICP备2026081854号` + `川公网安备51015602002565号`（图标在编号前）正常。第七十四批划词高亮修复在线。Twikoo `https://devchentop.cn/twikoo` 反代正常（`tkserver` 1.7.7 冻结）。近 2000 条访问日志 **0 个 5xx**，公网扫描 `.env`/`.git` 全部被 404 拦截。 |
+| 线上站点 | **V0.1.134**（2026-12-26 第七十六批 LCP/预取/分类优化已上线）。正式地址 **`https://devchentop.cn/`**（Let's Encrypt ECDSA 证书至 2027-03-24，自动续期 timer 正常，12-25~26 自动跑过 3 次检查 0 失败）。HTTP 裸 IP / www / 域名、HTTPS www 全部 **301 → 主域对应路径**。页脚双备案号 `蜀ICP备2026081854号` + `川公网安备51015602002565号`（图标在编号前）正常。第七十四批划词高亮修复在线。Twikoo `https://devchentop.cn/twikoo` 反代正常（`tkserver` 1.7.7 冻结）。近 2000 条访问日志 **0 个 5xx**，公网扫描 `.env`/`.git` 全部被 404 拦截。 |
 | 公安联网备案 / 安全评估 / ICP | **三项全部通过并已挂页脚（2026-12-24）**。ICP `蜀ICP备2026081854号`（12-17 通过）；安全评估（12-17 16:11:04 通过）；公安联网备案 `川公网安备51015602002565号`（2026-12-24 11:11:23 通过，官方 HTML 与图标已按平台要求挂页脚：图标在编号前、30 个工作日内悬挂已满足）。安全评估报告承诺的 HTTPS 已上线；定期日志切割与投诉举报渠道仍按实际情况后续落实 |
 | 服务器配置 | **Nginx vhost（`html_chenblog.com.conf`）已于 2026-12-24 获用户授权更新**：80 的域名/www/裸 IP 301 到主域（保留独立 `acme-webroot` 的 ACME 路径），443 主域 SSL + `/twikoo` 反代（`no-store`），www HTTPS 301 到主域。Nginx 备份 `/root/html_chenblog.com.conf.bak-20261224-stage1`、`-stage3`。certbot 2.9.0 已装、`certbot.timer` enabled/active、续期 hook `reload-nginx.sh` 就位。同机 `cdtestplant`（443）与 `testplantAI`（8081）未动且正常。服务器 git 仓库未做 pull（不用于部署），Twikoo 版本冻结。 |
 | dev / preview server | 复验用 `npm run preview -- --port 4331 --host 127.0.0.1`（⚠️ **不能**用 `Start-Process node node_modules\astro\astro.js preview` —— `astro.js` 不是入口、进程会静默死掉、报连接被拒；入口是 `node_modules\.bin\astro`）。Astro 7.4.13 **新增重复启动保护**：`Another astro preview server is already running.` 的 exit 1 **不是失败**。收尾时按 `ExecutablePath` + `CommandLine -like '*astro*preview*4331*'` 精确杀、复查计数 = 0 |

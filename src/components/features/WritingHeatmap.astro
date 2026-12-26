@@ -99,14 +99,10 @@ function build() {
 		if (gap > longestGap) longestGap = gap
 	}
 
-	// 图例只画数据里真出现过的档位，不摆永远用不到的色块
-	const levels = [...new Set(cells.filter(c => c.key).map(c => c.level))].sort((a, b) => a - b)
-
 	return {
 		cells,
 		weeks,
 		monthLabels,
-		levels,
 		stats: [
 			{ label: "写作日", value: activeKeys.length, unit: "天" },
 			{ label: "最长连续", value: longestStreak, unit: "天" },
@@ -163,12 +159,12 @@ const heat = build()
 				</div>
 			</div>
 			<div class="wh-legend" aria-hidden="true">
-				{heat.levels.map(l => (
-					<span class="wh-legend-item">
-						<span class={`wh-cell wh-l${l}`} />
-						<span>{l === 3 ? "3+" : l} 篇</span>
-					</span>
-				))}
+				<span class="wh-legend-label">少</span>
+				<span class="wh-cell wh-l0" title="0 篇" />
+				<span class="wh-cell wh-l1" title="1 篇" />
+				<span class="wh-cell wh-l2" title="2 篇" />
+				<span class="wh-cell wh-l3" title="3 篇及以上" />
+				<span class="wh-legend-label">多</span>
 			</div>
 		</section>
 	)

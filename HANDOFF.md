@@ -3,7 +3,7 @@
 > **分工**：`AGENTS.md` 存长期不变的规则与事实；本文件存**会变的状态**与**下一步该做什么**。
 > 本文件不重复 AGENTS.md 的内容，只引用。每次会话结束前必须更新本文件。
 >
-> 最后更新：**2026-12-24 15:13（当日收工：第七十三批备案全通过 + HTTPS 域名上线，第七十四批划词高亮修复已上线；线上 V0.1.128，三方一致，临时文件/进程清零，回滚资产全保留）**。
+> 最后更新：**2026-12-26 15:36（第七十五批已上线：依赖安全小版本升级 `markdown-remark` 7.4 / `mdx` 8.2.1 / `svelte` 5.63 / `katex` 0.19.2 等 + `minimatch` 11.0.27 / `fast-xml-parser` 5.12.2 修漏洞，线上 V0.1.129；全面巡检全绿，优化建议见对话与快照）**。
 >
 > **📌 炫酷化候选清单（2026-11-13 搜 3 轮后定案，用户「记住这个列表」→ 常驻这里，别弄丢）**
 > 来源：现代博客动效 / Astro 生态 / 性能与无障碍三方向，已对照本站「已实现 / 已否决」去重。
@@ -3667,6 +3667,36 @@ about 死链、邮箱 mailto 与文本不一致、空 h1 兜底、`/about/` 重�
 - **仍等用户本人/源仓库处理（不属于本仓库）**：① CCNewTools 源手册自身 5 处 `v1.9.3` 旧版本号和概览表「小工具（6 个）」计数错误，源仓库未改（站内已修正并提醒过用户）；② 安全评估报告里承诺的「日志定期切割与限权、投诉举报渠道」仍是后续计划（HTTPS 已兑现），动服务器相关配置需用户当次点头；③ 面板 IP 白名单未开（需用户拍板）。
 - **前端候选待挑（用户没点别擅动）**：炫酷候选只剩 #6 逐字解码 / #7 渐变呼吸 / #8 命令面板。由于已上 HTTPS（安全上下文），原先 `execCommand` 降级（meCard / CopyShare / SelectionToolbar / SectionCopyLink）后续可在用户点头后单独一批收敛，但当前有 clipboard 优先 + 降级兜底，线上正常、非缺陷。
 
+## 二·补3 第七十五批：依赖小版本升级 + 全面检查（2026-12-26，V0.1.129）
+
+- **升级明细**（走 `npm update --package-lock-only` + 干净 `npm ci` 558 包，build 自动重生成 `public/vendor/katex/katex.css`）：
+  - `@astrojs/markdown-remark` 7.3.10→**7.4.0** · `@astrojs/mdx` 8.1.6→**8.2.1** · `@astrojs/rss` 4.0.19→**4.0.20** · `@astrojs/sitemap` 3.7.6→**3.7.8** · `@astrojs/svelte` 9.1.6→**9.1.7**
+  - `svelte` 5.59.2→**5.63.0** · `markdown-it` 15.0.3→**15.2.1** · `sanitize-html` 2.18.2→**2.19.0** · `katex` 0.19.1→**0.19.2**（`overrides` 同步）· `prettier` 3.10.1→**3.10.3** · `@iconify-json/material-symbols` → 1.2.103
+  - **安全补丁**：`overrides` 的 `minimatch` 11.0.9（正处于漏洞区间）升到 **11.0.27**；新增 `overrides.fast-xml-parser = "5.12.2"` 修 `@astrojs/rss` 的 ReDoS（包内声明 `^5.12.1` 允许）。
+  - `npm audit` 从 **13 条 → 11 条**。剩下 11 条（`css-what`/`domutils`/`css-select`/`svgo` 关联）**只在构建期打包我们自己的 SVG 时运行**，不进浏览器运行时，无外部输入；上游 `svgo@4.1.0`（最新版）仍锁 `css-select ^6` / `css-what ^7`，强插 override 跨大版本风险大于收益，**保持不动**。`typescript` 守天花板 **6.0.3**（`^6.0.3` 不会跳 7）；Twikoo 冻结。
+- **🔴 踩坑记录（npm 12 新坑，下次必查）**：本机 npm **12.2.3** 默认 `allow-remote=none`，执行 `npm update --package-lock-only` 时会报 `EALLOWREMOTE: Fetching packages of type "remote" have been disabled`（即便 `resolved` 指向 npmmirror 官方 tarball），导致 lock 没更新，紧接着 `npm ci` 报 `Invalid: lock file ... does not satisfy` exit 1。
+  → **本机解法（不改全局配置）**：命令行临时带 `--allow-remote=all` 跑 `npm update --package-lock-only`；跑 `npm ci` 时用临时环境变量 `$env:npm_config_allow_remote="all"`（跑完 `Remove-Item Env:npm_config_allow_remote` 复原）。`npm ci` 校验失败发生在写盘前，不会把原 `node_modules` 删掉。
+- **顺手修掉一个真遗漏（手册 25 图没跑 thumbs）**：全面检查发现 `public/images/ccnewtools-v1110/thumbs/` **不存在** → 第七十二批换图目录后漏跑 `npm run thumbs`，手册 24 张 1600px 图在手机端原样下载（850KB 原图）。
+  - 跑 `npm run thumbs` 补齐（只新增 `ccnewtools-v1110/thumbs/`，已有其他目录重跑字节不变、脚本幂等）；**第一次 build 后 HTML 的 srcset 仍是 0** —— 因 `rehypeProseThumbs` 靠 `fs.statSync` 判断文件存在，而 Astro **内容缓存 `node_modules/.astro/data-store.json` 只认 Markdown 文件哈希**，给已有目录加新文件不会触发 Markdown 重渲染（五-21 的同族坑）！删 `node_modules/.astro/data-store.json` 后重新 build，24 张图全部挂上 `srcset`（392px 窄图 `04` 按设计不放大不挂）。
+  - 线上重部署实测（Playwright 375px@2x 触发全图加载）：24/25 命中 `/thumbs/`，25 张合计 **232KB**（原 850KB，**−73%**），0 坏图。第二次部署备份 `dist_backup_20261226_153533`（第一次 V0.1.129 备份 `dist_backup_20261226_152825`）。
+
+- **门禁与线上巡检（全部实测通过）**：`build` exit 0（56 page(s) / 55 index.html / 504 文件 / Pagefind 33 页 12207 词）；`check` 0 error / 0 warning / 8 hint（112 文件）；`tsc` exit 0；`docs:check` exit 0。31 篇正文文本未渲染粗体标记 0。
+  - Playwright（msedge 真 HTTPS）测线上 13 个路由：全 200、每页唯一 h1、`isSecureContext=true`、双备案号齐、版本 **V0.1.129**、可见图零坏图、零横向溢出；搜索快捷键 `/` 正常聚焦并搜出真实文章、主题切换正常、Swup 软导航正常、划词跨粗体高亮命中 4 处正常。
+  - 手机 375px 测 6 页全部 `docW=375` 零溢出、手册 6 张宽表全包滚动容器且可横滚、自绘选区条按设计不在触屏弹出。consoleErrors=0、非 twikoo 请求 failedRequests=0。
+
+### 待用户拍板的优化候选（2026-12-26 已向用户推荐，尚未动手，按优先级排序）
+
+> 详细实测数字在对话回复里，这里存索引与判据，避免下次重测或重推已做项。
+
+1. **🔴 A 级 · 修首页轮播壁纸把 LCP 拖垮（零依赖纯代码改动，最高优先）**：首页首屏第 1 张壁纸 **1.74s** 就渲染完成（LCP 本应是 1.74s 优秀），但轮播间隔 **5000ms** 触发 `innerHTML` 换入第 2 张壁纸（`Cover.astro` 里模板帧还带 `loading="eager" fetchpriority="high"`），第 2 张在 **6.73s** 完成绘制，**LCP 被拉到 6.73s（Core Web Vitals「差」>4s）**。修法：轮播切换超过 2.5s 后才允许的大图改成非 LCP 可忽略元素（如 CSS `background-image` 或 `fetchpriority="low"` / `content-visibility` 边界，或轮播前预解码不触发新 LCP、轮播首跳延至用户交互后），需实测 LCP 从 6.73s 降回 ~1.7s。
+2. **🟠 B 级 · 给内链开启 hover 预取 + 收敛首屏 eager 非首屏封面**：
+   - 首页内 10 篇列表卡封面**全部 `loading="eager"`**（连首屏视口外的卡也在首屏下载，移动端图片传输 87KB 里大半是屏幕外封面 + 首屏头像 34KB），第 3 张起改 lazy；
+   - Swup 本体**未内置 preload/prefetch**（已核 `Swup.module.js` 0 命中），零依赖加「鼠标悬停站内文章链接 60ms 或视口内闲时 `fetch` 预取 HTML 进缓存」可让点文章接近秒开。
+3. **🟡 C 级 · 内容结构与元信息小补齐**：
+   - **分类失衡**：「设计灵感」占 **27/31**（87%），「工具」3、「方法」1。CSS100Day 25 篇其实更适合单独归「CSS 实验」或在分类卡展示系列入口，分类栏才真有筛选意义（改 frontmatter 分类属内容建模，须用户先拍板）；
+   - **README 与 AGENTS 个别旧数字**：AGENTS 常驻层「技术栈」表仍写 Astro 7.3.5 / Svelte 5.57.1 等旧值（受注入余量仅 ~225B 限制，若要改须等字节腾挪），README 已于本批同步。
+4. **已核查但「不建议做 / 做了没用」清单（别再重推）**：相册列表已用 `thumbs/*-640.webp` 缩略图（原图 6.59MB 未直接进列表）；壁纸已有 `srcset` + `fetchpriority="high"` + preload；非首页横幅第 2/3 张壁纸在 `<template>` 里不提前下载；JSON-LD 已在首页/文章/about 存在；`_astro` 资源已带 `immutable` 一年缓存；博客文章页 HTML 已 `no-cache`。
+
 ## 三、当前状态快照（**2026-12-24 15:13 收工：备案三项全通过 + HTTPS 域名 `https://devchentop.cn/` 正式运行；页脚双备案号与划词高亮修复均已上线；线上 V0.1.128**）
 
 > ⚠️ 本节每次只保留**最新一批**那一张表；旧批的表已合并进第二节。查哪个数字都**现跑命令**，别信文档里的 SHA / 资产个数。
@@ -3680,7 +3710,7 @@ about 死链、邮箱 mailto 与文本不一致、空 h1 兜底、`/about/` 重�
 | 其他排查（**均无问题**） | **SVG 架构正确**：66 个 `<symbol>` 定义、**重复 id 0 个**，其余全走 `<use href="#id">`（此前"重复定义"是误报——哈希把 `class`/`data-astro-cid` 属性也算进去了）。**最大页 `css100天-第9天` 496KB 无框架浪费**：多出的 127KB 全是文章正文自带的 CSS100Day 演示 CSS（内联 style 10.31KB，对比第16天 4.09KB、第7天 2.88KB），head 侧与常规页一致。**`define:vars` 剩 7 处**（CopyShare/BackToHome×2/Calender/Category/Twikoo）**各只出现一次、非同页重复** → 纯 style 违规，改动风险 > 收益。**head 干净**：1 个样式表 + 1 个 image preload + 带内容哈希的 `reinit.js`；28 张图全带 `loading`，唯一缺宽高的是链接预览卡占位图（src 由 JS 设、尺寸由 CSS 定） |
 | 本批修的缺陷（**1 个**） | **SiteStatus 双份内联**（十-3 违规）：用 `define:vars` 传配置，而该组件在 `Layout.astro:182` 与 `RightSideBar.astro:24` **各挂一次** → 脚本体每页内联两遍（实测两份 1523B、哈希相同）。修法：配置改走根节点 `data-*`（`data-site-status`/`data-start-date`/`data-last-post`/`data-today-text`），脚本去 `is:inline` 去 `define:vars`，`querySelectorAll("[data-site-status]")` 逐实例读 dataset。**效果：首页内联块 34→33、77.0KB→74.8KB、`siteStartDate` 残留 0、54 页页内重复内联块归零**。⚠️ 踩坑：模板注释里写了字面的 script 开标签，Astro 当真标签解析、吞掉后续模板内容（内联量暴涨到 94.7KB）→ 改写措辞后恢复 |
 | 浏览器回归 | `astro preview`（真实非安全上下文 `isSecureContext:false / clipboard:false`）**13 路由全绿**：每页恰 1 个非空 h1、两处 `[data-site-status]` 均更新为 `332/16`、图片零坏图、**零 JS 错误**（`/friend-links/` 404 是预期的未建页）。软导航链 `/archive/ → /posts/chen-knowledge-base/ → /`：`reinitRuns("site-status")` **1→2→3→4 每次 +1 无累加**，两实例值恒 `["332","332"]`，无残留 `.is-animating/.is-changing/.is-rendering`。Pagefind 搜 `CSS` 返回 **12 条真实 /posts/ 结果**；划词工具条三按钮 `copy/search/highlight` 正常弹出 |
-| 线上站点 | **V0.1.128**（2026-12-24 14:48 切换完成），正式地址 **`https://devchentop.cn/`**（Let's Encrypt ECDSA 证书，有效期至 2027-03-24，自动续期 dry-run 通过）。HTTP 裸 IP / www / 域名、HTTPS www 全部 **301 → `https://devchentop.cn` 对应路径**。页脚双备案号 `蜀ICP备2026081854号` + `川公网安备51015602002565号`（图标在编号前）全站正常显示（用户 14:36 亲测确认）。第七十四批划词高亮修复已上线：跨标签词（如 `平台：Wind`）命中 4 处荧光黄、胶囊/按钮/Esc 三种取消正常、线上零 JS 报错。Twikoo `https://devchentop.cn/twikoo` 反代正常（`tkserver` 1.7.7 冻结，库内 0 条评论）。 |
+| 线上站点 | **V0.1.129**（2026-12-26 第七十五批依赖升级已上线）。正式地址 **`https://devchentop.cn/`**（Let's Encrypt ECDSA 证书至 2027-03-24，自动续期 timer 正常，12-25~26 自动跑过 3 次检查 0 失败）。HTTP 裸 IP / www / 域名、HTTPS www 全部 **301 → 主域对应路径**。页脚双备案号 `蜀ICP备2026081854号` + `川公网安备51015602002565号`（图标在编号前）正常。第七十四批划词高亮修复在线。Twikoo `https://devchentop.cn/twikoo` 反代正常（`tkserver` 1.7.7 冻结）。近 2000 条访问日志 **0 个 5xx**，公网扫描 `.env`/`.git` 全部被 404 拦截。 |
 | 公安联网备案 / 安全评估 / ICP | **三项全部通过并已挂页脚（2026-12-24）**。ICP `蜀ICP备2026081854号`（12-17 通过）；安全评估（12-17 16:11:04 通过）；公安联网备案 `川公网安备51015602002565号`（2026-12-24 11:11:23 通过，官方 HTML 与图标已按平台要求挂页脚：图标在编号前、30 个工作日内悬挂已满足）。安全评估报告承诺的 HTTPS 已上线；定期日志切割与投诉举报渠道仍按实际情况后续落实 |
 | 服务器配置 | **Nginx vhost（`html_chenblog.com.conf`）已于 2026-12-24 获用户授权更新**：80 的域名/www/裸 IP 301 到主域（保留独立 `acme-webroot` 的 ACME 路径），443 主域 SSL + `/twikoo` 反代（`no-store`），www HTTPS 301 到主域。Nginx 备份 `/root/html_chenblog.com.conf.bak-20261224-stage1`、`-stage3`。certbot 2.9.0 已装、`certbot.timer` enabled/active、续期 hook `reload-nginx.sh` 就位。同机 `cdtestplant`（443）与 `testplantAI`（8081）未动且正常。服务器 git 仓库未做 pull（不用于部署），Twikoo 版本冻结。 |
 | dev / preview server | 复验用 `npm run preview -- --port 4331 --host 127.0.0.1`（⚠️ **不能**用 `Start-Process node node_modules\astro\astro.js preview` —— `astro.js` 不是入口、进程会静默死掉、报连接被拒；入口是 `node_modules\.bin\astro`）。Astro 7.4.13 **新增重复启动保护**：`Another astro preview server is already running.` 的 exit 1 **不是失败**。收尾时按 `ExecutablePath` + `CommandLine -like '*astro*preview*4331*'` 精确杀、复查计数 = 0 |

@@ -225,6 +225,7 @@
        ⚠️ 重拍后 `04-全局参数.png` 是 **392×906**（竖窄图，比 640 档还窄）→ `npm run thumbs`
        按"原图比目标档窄就整档跳过"的规矩**不给它生成缩略图**，srcset 直接指向原图。
        这与 `jessica-potter.jpg` 同族，**别当"漏了 1 张缩略图"的缺陷**。
+       🔴 **换新图目录后必跑 `npm run thumbs` 并删 `node_modules/.astro/data-store.json` 再 build**（2026-12-26 实测：v1110 目录漏跑 thumbs 致手机下 850KB 原图；跑完 thumbs 不删 `data-store.json` 则 Astro 内容缓存认 md 哈希不认 public 新文件，产物 srcset 仍为空）。删缓存重 build 后 24 张挂缩略图，手机 25 张 850KB → 232KB（−73%）。
      · 图片落 `public/images/ccnewtools-v181/`（**版本进目录名**，与旧篇的 `ccnewtools/` 并存不冲突）；
        16 张 PNG **6.5MB → webp 412KB（−94%）**（`resize(1600, withoutEnlargement)` + `webp(88, effort:6)`）。
      · 站内只留**顶部 1 条 `---`**（滤掉 9 条）；连同 frontmatter 两条，全页共 3 条 `^---$`。

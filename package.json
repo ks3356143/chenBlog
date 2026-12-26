@@ -1,7 +1,7 @@
 {
   "name": "chenblog",
   "type": "module",
-  "version": "0.1.128",
+  "version": "0.1.129",
   "scripts": {
     "dev": "astro dev",
     "build": "node scripts/build-katex-assets.mjs && astro build && node scripts/inject-preload.mjs && node scripts/inject-modulepreload.mjs && pagefind --site dist",
@@ -46,7 +46,7 @@
     "@tailwindcss/typography": "^0.5.20",
     "expressive-code-collapsible": "^1.0.0",
     "expressive-code-language-badge": "^2.0.0",
-    "katex": "0.19.1",
+    "katex": "0.19.2",
     "mdast-util-to-string": "^4.0.0",
     "pagefind": "^1.5.2",
     "prettier": "^3.10.1",
@@ -74,6 +74,7 @@
       "postcss-selector-parser": "6.1.6"
     },
     "glob": "14.0.6",
-    "minimatch": "11.0.9"
+    "minimatch": "11.0.27",
+    "fast-xml-parser": "5.12.2"
   }
 }

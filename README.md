@@ -6,7 +6,7 @@
 
 ## 关于这个项目
 
-一个用来长期记录前端学习与生活的个人站，内容规模：**27 篇文章**（其中 25 篇属于 `CSS100Day` 系列）、
+一个用来长期记录前端学习与生活的个人站，内容规模：**31 篇文章**（其中 25 篇属于 `CSS100Day` 系列）、
 **5 个相册图集**、**2 条动态**。整站没有后端、没有数据库、没有运行时 API——
 所有页面、搜索索引、动态数据端点都在 `npm run build` 时生成为静态文件，产物 `dist/` 可直接用任意静态服务器托管。
 
@@ -18,21 +18,21 @@
 
 | 层 | 选型 | 版本 | 说明 |
 | --- | --- | --- | --- |
-| 站点框架 | [Astro](https://astro.build) | **7.3.4** | `output` 为静态 SSG（非 SSR），零服务端运行时 |
-| 交互组件 | [Svelte](https://svelte.dev) | **5.57.1** | runes 语法；仅搜索框、动态流等少数岛 |
-| ├ Astro 集成 | `@astrojs/svelte` | 9.0.1 | |
-| 样式 | [Tailwind CSS](https://tailwindcss.com) | **4.3.3** | v4，经 `@tailwindcss/vite` 接入；**没有 `tailwind.config.js`**，主题与断点写在 CSS 里 |
+| 站点框架 | [Astro](https://astro.build) | **7.5.3** | `output` 为静态 SSG（非 SSR），零服务端运行时 |
+| 交互组件 | [Svelte](https://svelte.dev) | **5.63.0** | runes 语法；仅搜索框、动态流等少数岛 |
+| ├ Astro 集成 | `@astrojs/svelte` | 9.1.7 | |
+| 样式 | [Tailwind CSS](https://tailwindcss.com) | **4.3.5** | v4，经 `@tailwindcss/vite` 接入；**没有 `tailwind.config.js`**，主题与断点写在 CSS 里 |
 | 语言 | TypeScript | **6.0.3** | ⚠️ 有版本天花板，见下文「已知约束」 |
-| 内容 | MDX + Content Collections | `@astrojs/mdx` **8.0.2** | schema 在 `src/content.config.ts`，字段与集合校验在构建期完成 |
-| Markdown 处理 | `@astrojs/markdown-remark` | **7.3.1** | ⚠️ 必须显式声明为直接依赖（`astro.config.mjs` 直接 import 它，而 astro 与 mdx 都只把它列为 peer） |
-| 代码高亮 | [astro-expressive-code](https://expressive-code.com) | 0.44.2 | one-light / one-dark-pro；超 15 行的代码块自动折叠、预览前 8 行；带语言徽章与行号插件 |
-| 图表 / 公式 | KaTeX **0.18.7** | — | `remark-math` + `rehype-katex`；**CSS 按需加载**（`src/utils/math-utils.ts` 判正文有无公式 → 有才挂 `/vendor/katex/katex.css`）。Mermaid 已于 2026-11-11 整包卸载（33 篇零使用），要画图见 `astro.config.mjs` 的说明 |
+| 内容 | MDX + Content Collections | `@astrojs/mdx` **8.2.1** | schema 在 `src/content.config.ts`，字段与集合校验在构建期完成 |
+| Markdown 处理 | `@astrojs/markdown-remark` | **7.4.0** | ⚠️ 必须显式声明为直接依赖（`astro.config.mjs` 直接 import 它，而 astro 与 mdx 都只把它列为 peer） |
+| 代码高亮 | [astro-expressive-code](https://expressive-code.com) | 0.44.4 | one-light / one-dark-pro；超 15 行的代码块自动折叠、预览前 8 行；带语言徽章与行号插件 |
+| 图表 / 公式 | KaTeX **0.19.2** | — | `remark-math` + `rehype-katex`；**CSS 按需加载**（`src/utils/math-utils.ts` 判正文有无公式 → 有才挂 `/vendor/katex/katex.css`）。Mermaid 已于 2026-11-11 整包卸载（33 篇零使用），要画图见 `astro.config.mjs` 的说明 |
 | 页面过渡 | [Swup](https://swup.js.org) | **4.10.0** | 只替换 `#swup-container`；容器内脚本由自写的 `content:replace` 钩子重执行 |
-| 站内搜索 | [Pagefind](https://pagefind.app) | **1.5.2** | 构建后生成静态索引到 `dist/pagefind/`，随产物一起部署，零后端 |
+| 站内搜索 | [Pagefind](https://pagefind.app) | **1.6.0** | 构建后生成静态索引到 `dist/pagefind/`，随产物一起部署，零后端 |
 | 图库 | `@fancyapps/ui`（Fancybox） | 6.1.15 | 相册灯箱，点击时才动态 `import` |
 | 图标 | `astro-icon` 1.2.0 + Iconify | — | 已装的集合：`material-symbols` / `fa7-solid` / `mingcute` + `src/icons/` 本地图标（`fa-solid` / `fa6-solid` 于 2026-11-11 卸载：全站零引用） |
-| RSS / sitemap | `@astrojs/rss` 4.0.19 / `@astrojs/sitemap` 3.7.4 | — | |
-| 图片处理 | `sharp` 0.35.5 | — | 全站统一输出 webp（质量 80）；图标与封面由脚本从 SVG 生成 |
+| RSS / sitemap | `@astrojs/rss` 4.0.20 / `@astrojs/sitemap` 3.7.8 | — | |
+| 图片处理 | `sharp` 0.35.6 | — | 全站统一输出 webp（质量 80）；图标与封面由脚本从 SVG 生成 |
 | Markdown 工具链 | `markdown-it` / `sanitize-html` / `remark-directive` / `rehype-callouts` / `remark-sectionize` / `reading-time` 等 | — | RSS 正文净化、`:::` 提示框、阅读时长等 |
 
 ## 功能

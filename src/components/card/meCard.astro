@@ -21,7 +21,8 @@ const wechatQr = "/assets/wechat-qr.webp"
 		<ImageWrapper
 			src={isDev ? "assets/touxiangDev.png" : "assets/touxiang.jpeg"}
 			loading="eager"
-			sizes="(min-width: 768px) 254px, 100vw"
+			widths={[256, 384, 512, 640, 750]}
+			sizes="(min-width: 768px) 254px, 72vw"
 		/>
 	</a>
 	<div class="px-2">
@@ -58,7 +59,7 @@ const wechatQr = "/assets/wechat-qr.webp"
 <!-- 本组件在 #swup-container 外面（左栏 + 移动端底部堆各一份），脚本每文档只跑一次，
 	 所以用普通监听、不走 onReinit（同 Header 系），但必须逐节点绑定，见 AGENTS 五-29 -->
 <script>
-	// 站点走裸 IP + 纯 HTTP，非安全上下文里 navigator.clipboard 直接不存在，必须留 execCommand 退路
+	// 正式站已上 HTTPS，优先走 navigator.clipboard；在非安全上下文（如本地 HTTP 预览）退回 execCommand
 	async function copyText(text: string): Promise<boolean> {
 		try {
 			if (navigator.clipboard && window.isSecureContext) {
@@ -75,7 +76,7 @@ const wechatQr = "/assets/wechat-qr.webp"
 			ta.style.cssText = "position:fixed;top:-9999px;opacity:0"
 			document.body.appendChild(ta)
 			ta.select()
-			// 纯 HTTP 下这是唯一退路，故意用被废弃的 API（deprecated hint 已登记在 AGENTS 三节）
+			// 非安全上下文兜底分支（保留以兼容本地 HTTP 预览）
 			const ok = document.execCommand("copy")
 			document.body.removeChild(ta)
 			return ok

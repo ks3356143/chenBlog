@@ -15,7 +15,7 @@
  *
  * 🔴 五条实现约束（照既有组件抄的）：
  * ① 按钮**运行时注入**，构建期 HTML 里没有 → Pagefind 不会索引到「复制本节链接」几个字（第一批 #6 的教训）。
- * ② 复制走 execCommand 回退：本站裸 IP + 纯 HTTP，非安全上下文里 navigator.clipboard 根本不存在（五-38）。
+ * ② 复制优先 navigator.clipboard（HTTPS 安全上下文），非安全上下文退回 execCommand（五-38）。
  *    本脚本是 is:inline，不能写 TS 断言（五-39）。
  * ③ document 级点击委托只挂一次（window.reinitOnce，十-14）；Swup 换容器不影响。
  *    按钮本身每次进文章页要重新注入（onReinit，fn 里重新查 DOM，不抓旧节点闭包）。
@@ -72,7 +72,7 @@
 			setTimeout(function () { btn.classList.remove("is-error"); }, 1600);
 		}
 
-		/* 🔴 纯 HTTP 裸 IP 下 navigator.clipboard 不存在（五-38）→ 走 execCommand。
+		/* HTTPS 安全上下文走 navigator.clipboard；非安全上下文（如本地 HTTP）退回 execCommand。
 		   但 localhost / HTTPS 下走的是 Promise 版 writeText：同步 try/catch 抓不到它的 reject，
 		   未处理的 NotAllowedError 会污染控制台（实测 preview 下必现）。
 		   所以两条路径都要「失败可观测」：Promise 用 .catch，execCommand 用同步 try。 */

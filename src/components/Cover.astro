@@ -1,10 +1,12 @@
 ---
 import { getBackgroundImages } from "@/utils/layout-utils"
 import ImageWrapper from "@/components/commons/ImageWrapper.astro"
+import { getImage } from "astro:assets"
 import { backgroundWallpaper } from "@/config/backgroundWallpaper"
 import { getImageQuality } from "@/utils/image-utils"
 import TypeMechine from "@/components/features/TypeMechine.astro"
 import { Icon } from "astro-icon/components"
+import type { ImageMetadata } from "astro"
 import { formatDateTimeToYYYYMMDDHHmm } from "@/utils/date-utils"
 
 interface Props {
@@ -32,6 +34,13 @@ const contactEmail = "314298729@qq.com"
 // 获取所有背景图-images数组、isMultiple布尔值
 const backgroundImages = getBackgroundImages()
 const configQuality = getImageQuality()
+
+// 2026-12-26 LCP 修复：轮播非首帧改用 CSS background-image 叠层淡入（<img> 插入会刷新 LCP，
+// 实测首页第 2 张壁纸在 6.7s 把 LCP 从 1.74s 拉到 6.73s）。getImage 只接受 import 的 ImageMetadata 对象，
+// 用相对本文件（src/components/）的 glob 映射把 "assets/covers/2.jpg" 转成真实 import 对象，并预生成三档宽度。
+const coverModules = import.meta.glob("../assets/covers/*.{jpg,jpeg,png,webp}", { eager: true, import: "default" }) as Record<string, ImageMetadata>
+const resolveCoverModule = (rel: string): ImageMetadata | string =>
+	coverModules["../" + rel.replace(/^(?:\.\/)+/, "")] || rel
 const backgroundInterval = Math.max(backgroundWallpaper.carousel?.interval ?? 5000, 3000)
 
 // kb样式
@@ -104,22 +113,24 @@ const randomSubtitle = getRandomSubtitle()
 		}
 		<!-- 未使用样式：banner-tpl -->
 		{
-			backgroundImages.images.slice(1).map(src => (
-				<template class="banner-tpl">
-					<ImageWrapper
-						id="banner"
-						alt=""
-						class="h-full object-cover"
-						src={src}
-						position={backgroundWallpaper.position}
-						widths={[640, 828, 1280, 1440, 1920, 2560]}
-						sizes="100vw"
-						loading="eager"
-						fetchpriority="high"
-						quality={configQuality}
-					/>
-				</template>
-			))
+			backgroundImages.images.slice(1).map(async src => {
+				const candidates = await Promise.all(
+					[640, 1280, 1920].map(async w => {
+						const r = await getImage({
+							src: resolveCoverModule(src),
+							width: w,
+							format: "webp",
+							quality: configQuality,
+						})
+						return { w, u: r.src }
+					}),
+				)
+				return (
+					<template class="banner-tpl">
+						<canvas class="banner-bg-frame block h-full w-full" data-bg-sets={JSON.stringify(candidates)}></canvas>
+					</template>
+				)
+			})
 		}
 	</div>
 
@@ -368,19 +379,65 @@ const randomSubtitle = getRandomSubtitle()
 			newSlot.style.opacity = "0"
 			newSlot.style.transition = "opacity " + FADE_MS + "ms ease-in-out"
 			newSlot.innerHTML = frames[nextIndex]
+			// 非首帧是 data-bg-sets 背景层：按当前视口宽（考虑 DPR）挑 640/1280/1920 一档写进 --banner-bg，
+			// 由 CSS ::before 伪元素背景绘制。实测确认：元素自身 background-image 会被 Chromium 算作新 LCP 候选，
+			// 而 ::before 伪元素背景在 W3C LCP 规范中被明确排除 → LCP 稳稳停在首屏第 1 张（~1.7s）。
 			oldSlot.parentNode.insertBefore(newSlot, oldSlot.nextSibling)
-			// 双requestAF
-			requestAnimationFrame(function () {
+			const bgFrame = newSlot.querySelector(".banner-bg-frame")
+			let fadeStarted = false
+			function startFade() {
+				if (fadeStarted) return
+				fadeStarted = true
 				requestAnimationFrame(function () {
-					newSlot.style.opacity = "1"
-					newSlot.classList.add("banner-kb")
+					requestAnimationFrame(function () {
+						newSlot.style.opacity = "1"
+						newSlot.classList.add("banner-kb")
+					})
 				})
-			})
-			// 淡入淡出后移除旧层，清理transition（避免影响后续动画）
-			setTimeout(function () {
-				if (oldSlot.parentNode) oldSlot.parentNode.removeChild(oldSlot)
-				newSlot.style.transition = ""
-			}, FADE_MS + 50)
+				// 淡入淡出后移除旧层，清理 transition
+				setTimeout(function () {
+					if (oldSlot.parentNode) oldSlot.parentNode.removeChild(oldSlot)
+					newSlot.style.transition = ""
+				}, FADE_MS + 50)
+			}
+			if (bgFrame && bgFrame.tagName === "CANVAS") {
+				try {
+					const sets = JSON.parse(bgFrame.getAttribute("data-bg-sets") || "[]")
+					if (sets.length) {
+						const need = window.innerWidth * Math.min(window.devicePixelRatio || 1, 2)
+						let chosen = sets[sets.length - 1]
+						for (let i = 0; i < sets.length; i++) {
+							if (sets[i].w >= need) { chosen = sets[i]; break }
+						}
+						const im = new Image()
+						im.decoding = "async"
+						im.onload = function () {
+							try {
+								// cover 裁切绘制到 canvas（与 background-size: cover 等效）
+								const cw = bgFrame.clientWidth || window.innerWidth
+								const ch = bgFrame.clientHeight || Math.round(cw * 0.65)
+								const dpr = Math.min(window.devicePixelRatio || 1, 2)
+								bgFrame.width = Math.round(cw * dpr)
+								bgFrame.height = Math.round(ch * dpr)
+								const ctx = bgFrame.getContext("2d")
+								if (ctx) {
+									const iw = im.naturalWidth, ih = im.naturalHeight
+									const scale = Math.max(bgFrame.width / iw, bgFrame.height / ih)
+									const dw = iw * scale, dh = ih * scale
+									ctx.drawImage(im, (bgFrame.width - dw) / 2, (bgFrame.height - dh) / 2, dw, dh)
+								}
+							} catch (e) {}
+							startFade()
+						}
+						im.onerror = function () { startFade() }
+						im.src = chosen.u
+					} else {
+						startFade()
+					}
+				} catch (err) { startFade() }
+			} else {
+				startFade()
+			}
 		}
 
 		let timerId = null

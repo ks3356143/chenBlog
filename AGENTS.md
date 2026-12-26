@@ -74,13 +74,13 @@ harness 注入链 = `~/.dsh/AGENTS.md` → `AGENTS.md` → `AGENTS.local.md`，*
 | 层 | 选型 |
 |---|---|
 | 框架 | Astro **7.5.3**（SSG，非 SSR）— **每次会话查更新并升级**，见第九节 |
-| 交互组件 | Svelte 5.57.1（runes 语法）+ `@astrojs/svelte` 9.0.1 |
-| 样式 | Tailwind CSS **4.3.3**（`@tailwindcss/vite`，**v4 无 tailwind.config.js**，配置写在 CSS 里） |
+| 交互组件 | Svelte 5.63.0（runes）+ `@astrojs/svelte` 9.1.7 |
+| 样式 | Tailwind CSS **4.3.5**（`@tailwindcss/vite`，v4 配置在 CSS 里） |
 | 语言 | TypeScript **6.0.3**（⚠️ 不能升 7，见第九节） |
-| 内容 | MDX（`@astrojs/mdx` **8.0.2**）+ Content Collections |
-| Markdown 处理 | `@astrojs/markdown-remark` **7.3.1**（⚠️ 必须显式声明，见第五节）|
-| 代码高亮 | astro-expressive-code **0.44.2**（one-light / one-dark-pro，内部重命名为 `light` / `dark`） |
-| 图表 / 公式 | Mermaid **11.17.2**（⚠️ 不能升 12）、KaTeX **0.18.7** |
+| 内容 | MDX（`@astrojs/mdx` **8.2.1**）+ Content Collections |
+| Markdown 处理 | `@astrojs/markdown-remark` **7.4.0**（须显式声明，见五-10）|
+| 代码高亮 | astro-expressive-code **0.44.4**（内部主题名 `light`/`dark`） |
+| 公式 | KaTeX **0.19.2**（Mermaid 已于 11-11 卸载，勿加回） |
 | 页面过渡 | Swup **4.10.0**（脚本重执行改为自己写容器作用域钩子，**2026-09-30 弃用 `@swup/scripts-plugin`**，原因见第十节 11） |
 | 其他 | Fancybox 图库、astro-icon 1.2.0 + Iconify |
 
@@ -283,7 +283,7 @@ Nginx 根直接指向 `<NGINX_ROOT>` = `<REPO_DIR>/dist` → **build 完成即�
 > 🔴 改到任何文章 / 手册内容前先 Read `writing.md`：**八-9 的同步自检标准与「站内故意加」清单只能从那里读。**
 
 - 他说"发文章"时 **不要发前置问卷** —— 唯一必须问的是**归位（永久 URL）**。语法特性、摘要、分类、标签、日期一律自己定并事后说明。
-- **现状**：**31 个源文件 = 31 篇在线**（29 `.md` + 2 `.mdx`）。`category` 三个值（**设计灵感 27 / 工具 3 / 方法 1**）→ **再新增分类值先确认**（新值会立刻进分类栏 `/categories/` / 归档筛选）。
+- **现状**：**31 篇**。`category` 四个值（**CSS 实验 25 / 工具 3 / 设计灵感 2 / 方法 1**，2026-12-26 把 25 篇 CSS100Day 从设计灵感拆出）→ **再新增分类值先确认**。
   ⚠️ `draft: true` 在 PROD 下由 `content-utils.ts` 过滤 → 不生成页面、不进列表/搜索/RSS/sitemap，**改回 `false` 即恢复**（`scripts/generate-og.mjs` 自第六十八批起也跳过 draft，不会再生成孤立 og 图）。
 - **分工**：他给 MD 正文 → 特殊语法（Mermaid / `$$` / `:::` / 图片网格 / `<github>` / 外链图）**我自己扫**，扫到就逐项验，**不许"配置装了就当它能用"**；`description` 没给就提草稿；tag「CSS100天」vs series「CSS100Day」两套写法别混。
 - ⚠️ **图片路径已在 2026-10-10 更正**（writing.md 原文还写着"本地路径我读不到"，**以这里为准**）：**会话附件发来的图，消息里那个绝对路径能直接读**（哪怕是微信/电脑管家临时目录）→ **别再让他"先放 `public/` 或改成 URL"**。只有他**口头写一个路径**时才受跨工具路径限制（`D:/xxx` vs `/d/xxx`，见 harness.md）。

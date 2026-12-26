@@ -269,6 +269,95 @@
             fire("astro:page-load")
             fire("astro:after-swap")
         })
+
+        // ── 站内链接悬停/触碰预取（2026-12-26，零依赖）──
+        // Swup 本体不带预取（dist 内无 prefetch 逻辑），而内建内存缓存 `swup.cache` 命中时
+        // performNavigation 直接读缓存、0 网络往返。这里在悬停 60ms（或触屏 touchstart）
+        // 后台 fetch 页面 HTML 写入 `swup.cache`，同时维护 20 条 LRU 上限防内存膨胀。
+        // 排除：外链/非 http / 带 target / download / data-no-swup / 带查询参数的筛选链接（避免预取无意义状态）。
+        const PREFETCH_MAX = 20
+        const inflight = new Set<string>()
+        const prefetchedUrls: string[] = []
+        const canPrefetch = (rawHref: string | null): string | null => {
+            if (!rawHref || rawHref.startsWith("#") || rawHref.startsWith("mailto:") || rawHref.startsWith("tel:")) return null
+            try {
+                const u = new URL(rawHref, location.href)
+                if (u.origin !== location.origin) return null
+                if (u.hash && u.pathname === location.pathname) return null
+                if (u.pathname.endsWith(".xml") || u.pathname.endsWith(".json") || u.pathname.endsWith(".txt")) return null
+                // 只预取干净路径（不带 search 参数），避免归档筛选链接预取一堆无用组合。
+                // 键名必须与 Swup 原生 cache.resolve 规则逐字一致：pathname + search（不自动补尾斜杠），
+                // 否则 href="/about" 与缓存键 "/about/" 对不上会导致缓存 miss。
+                if (u.search) return null
+                if (/\.(xml|json|txt|pdf|zip)$/i.test(u.pathname)) return null
+                return u.pathname
+            } catch {
+                return null
+            }
+        }
+        const doPrefetch = (key: string) => {
+            if (inflight.has(key)) return
+            const existing = swup.cache.get(key)
+            if (existing) return
+            // 最多保留 PREFETCH_MAX 条预取缓存，满了清掉最老的一条
+            if (prefetchedUrls.length >= PREFETCH_MAX) {
+                const oldest = prefetchedUrls.shift()
+                if (oldest) swup.cache.delete(oldest)
+            }
+            inflight.add(key)
+            fetch(key, { headers: { Accept: "text/html, application/xhtml+xml", "X-Requested-With": "swup" }, credentials: "same-origin" })
+                .then(r => (r.ok ? r.text() : null))
+                .then(html => {
+                    if (html && html.includes("<html")) {
+                        swup.cache.set(key, { url: key, html })
+                        prefetchedUrls.push(key)
+                        document.documentElement.dataset.lastPrefetched = key
+                    }
+                })
+                .catch(() => { /* 预取失败静默忽略，真点击时 Swup 会自己正常拉取 */ })
+                .finally(() => { inflight.delete(key) })
+        }
+
+        let hoverTimer = 0
+        let lastHoverEl: Element | null = null
+        document.addEventListener(
+            "pointerover",
+            e => {
+                if (e.pointerType === "touch") return
+                const a = (e.target as Element)?.closest?.("a[href]") as HTMLAnchorElement | null
+                if (!a || a === lastHoverEl) return
+                lastHoverEl = a
+                window.clearTimeout(hoverTimer)
+                if (a.target && a.target !== "_self") return
+                if (a.hasAttribute("download") || a.closest("[data-no-swup]")) return
+                const key = canPrefetch(a.getAttribute("href"))
+                if (!key) return
+                hoverTimer = window.setTimeout(() => doPrefetch(key), 60)
+            },
+            { passive: true },
+        )
+        document.addEventListener(
+            "pointerout",
+            e => {
+                const a = (e.target as Element)?.closest?.("a[href]")
+                if (a && a === lastHoverEl) {
+                    window.clearTimeout(hoverTimer)
+                    lastHoverEl = null
+                }
+            },
+            { passive: true },
+        )
+        // 触屏没有 hover，在手指刚落下（touchstart）时立即预取，趁手指抬起前的 ~100ms 把页面拉回来
+        document.addEventListener(
+            "touchstart",
+            e => {
+                const a = (e.target as Element)?.closest?.("a[href]") as HTMLAnchorElement | null
+                if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return
+                const key = canPrefetch(a.getAttribute("href"))
+                if (key) doPrefetch(key)
+            },
+            { passive: true },
+        )
     }
 
     if (effectsConfig.windowResize && !reduced) {

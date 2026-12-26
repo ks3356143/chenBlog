@@ -20,7 +20,7 @@
 
 ## 🛠️ 关于本站
 
-**亦林** 用 [Astro](https://astro.build/) 构建，基于 [Firefly](https://github.com/CuteLeaf/Firefly) 模板裁剪改造——请尊重开源项目。站内文章按 **设计灵感 / 工具 / 方法** 三类归档，带站内搜索、深浅色主题和页面过渡。
+**亦林** 用 [Astro](https://astro.build/) 构建，基于 [Firefly](https://github.com/CuteLeaf/Firefly) 模板裁剪改造——请尊重开源项目。站内文章按 **CSS 实验 / 工具 / 设计灵感 / 方法** 四类归档，带站内搜索、深浅色主题和页面过渡。
 
 ::github{repo="ks3356143/chenBlog"}
 

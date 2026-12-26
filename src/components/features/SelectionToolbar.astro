@@ -3,7 +3,7 @@
  * B1 划词工具条 + B2 命中高亮（2026-11-24 第五十八批；2026-12-24 第七十四批修「高亮点了像没反应」）。
  *
  * 做什么：在正文里选中一段文字 → 选区上方浮出一条直角小工具条，三个动作：
- *   ① 复制      复制选中文字（navigator.clipboard 优先，失败退回 execCommand，五-38）
+ *   ① 复制      复制选中文字（HTTPS 下走 navigator.clipboard，非安全上下文退回 execCommand，五-38）
  *   ② 搜索      把选中文字直接灌进顶栏搜索框并聚焦（派发 blog:search-with，Search.svelte 收口）
  *   ③ 高亮/取消  用 **CSS Custom Highlight API** 把「选中词」在全文里的每一处命中都标出来，
  *                不插 DOM 节点、不改 innerHTML → 不会被 Swup 冲掉、也不会污染 Pagefind 索引。

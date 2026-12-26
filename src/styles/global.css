@@ -541,6 +541,7 @@ html {
    本站面板一律直角，无 border-radius。 */
 .dynamic-filter-search,
 .dynamic-filter-year {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -549,11 +550,83 @@ html {
     padding: 0 0.75rem;
     height: 2.25rem;
     color: var(--btn-content);
+    transition:
+        border-color 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+        background-color 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+        box-shadow 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+        translate 0.22s cubic-bezier(0.4, 0, 0.2, 1);
 }
+
+/* 底部渐变流光条：focus-within 时从左向右展开（与顶栏 .search-shell::after 同一套配方） */
+.dynamic-filter-search::after,
+.dynamic-filter-year::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: linear-gradient(
+        90deg,
+        color-mix(in oklch, var(--primary) 0%, transparent) 0%,
+        var(--primary) 45%,
+        color-mix(in oklch, var(--primary) 60%, transparent) 100%
+    );
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
+}
+
+/* 左侧放大镜 / 日历图标：hover 轻微着色，focus 时品牌色点亮并微放大 */
+.dynamic-filter-search > svg,
+.dynamic-filter-year > .dynamic-year-trigger > svg:first-child {
+    flex-shrink: 0;
+    color: var(--btn-content);
+    transition:
+        color 0.2s ease,
+        scale 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.dynamic-filter-search:hover,
+.dynamic-filter-year:hover {
+    border-color: color-mix(in oklch, var(--primary) 38%, var(--line-divider));
+    background: color-mix(in oklch, var(--primary) 3%, var(--card-bg));
+    box-shadow: 0 2px 10px -4px color-mix(in oklch, var(--primary) 28%, transparent);
+}
+
+.dynamic-filter-search:focus-within,
+.dynamic-filter-year:focus-within,
+.dynamic-filter-year:has(.dynamic-year-trigger[aria-expanded="true"]) {
+    border-color: color-mix(in oklch, var(--primary) 55%, transparent);
+    background: var(--card-bg);
+    box-shadow:
+        0 0 0 3px color-mix(in oklch, var(--primary) 14%, transparent),
+        0 6px 18px -8px color-mix(in oklch, var(--primary) 38%, transparent);
+    translate: 0 -1px;
+}
+
+.dynamic-filter-search:focus-within::after,
+.dynamic-filter-year:focus-within::after {
+    transform: scaleX(1);
+}
+
+.dynamic-filter-search:focus-within > svg,
+.dynamic-filter-search:hover > svg,
+.dynamic-filter-year:focus-within > .dynamic-year-trigger > svg:first-child,
+.dynamic-filter-year:hover > .dynamic-year-trigger > svg:first-child {
+    color: var(--primary);
+}
+
+.dynamic-filter-search:focus-within > svg {
+    scale: 1.1;
+}
+
 .dynamic-filter-search {
     flex: 1 1 12rem;
     min-width: 0;
 }
+
 .dynamic-filter-search input {
     flex: 1;
     min-width: 0;
@@ -565,9 +638,34 @@ html {
 }
 .dynamic-filter-search input::placeholder {
     color: oklch(0.6 0 0);
+    transition: color 0.2s ease;
 }
-.dynamic-filter-year {
-    position: relative;
+.dynamic-filter-search:focus-within input::placeholder {
+    color: color-mix(in oklch, var(--primary) 55%, oklch(0.6 0 0));
+}
+/* 键盘 Tab 到年份触发按钮时也给明确焦点反馈（鼠标点击走外层 :focus-within） */
+.dynamic-year-trigger:focus-visible {
+    outline: 2px solid color-mix(in oklch, var(--primary) 60%, transparent);
+    outline-offset: 3px;
+}
+/* 减少动态效果：关闭位移/流光过渡，保留品牌色边框与光晕静态反馈 */
+@media (prefers-reduced-motion: reduce) {
+    .dynamic-filter-search,
+    .dynamic-filter-year,
+    .dynamic-filter-search::after,
+    .dynamic-filter-year::after,
+    .dynamic-filter-search > svg,
+    .dynamic-filter-year > .dynamic-year-trigger > svg:first-child,
+    .dynamic-filter-search input::placeholder {
+        transition: none;
+    }
+    .dynamic-filter-search:focus-within,
+    .dynamic-filter-year:focus-within {
+        translate: 0 0;
+    }
+    .dynamic-filter-search:focus-within > svg {
+        scale: 1;
+    }
 }
 /* 年份下拉触发器（自定义，替代原生 <select>：OS 画的展开列表改不了样式与动画） */
 .dynamic-year-trigger {

@@ -11,7 +11,7 @@ const tags = await getTagList()
 	<div id="cardTags" class="flex flex-wrap gap-2 px-4 py-2">
 		{
 			tags.map(t => (
-				<ButtonTag href={getTagUrl(t.name)} label={`View all posts with the ${t.name.trim()} tag`}>
+				<ButtonTag href={getTagUrl(t.name)} label={`查看标签「${t.name.trim()}」下的文章`}>
 					{t.name.trim()}
 				</ButtonTag>
 			))

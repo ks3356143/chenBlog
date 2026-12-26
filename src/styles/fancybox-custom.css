@@ -1,121 +1,159 @@
-/* Fancybox 自定义样式 */
+/* Fancybox v6 自定义样式（2026-12-26 全站体检修：旧选择器 .fancybox__* 全是 v4/v5 命名，
+   对当前 @fancyapps/ui 6.1.15 的 .f-carousel__toolbar / .f-button 等完全不生效） */
 .fancybox__container {
-    --fancybox-bg: rgba(0, 0, 0, 0.9);
-    --fancybox-thumbs-width: 64px;
-    --fancybox-thumbs-ratio: 1;
-    --fancybox-thumbs-border-radius: 4px;
+    --fancybox-bg: rgba(0, 0, 0, 0.92);
+    --f-button-color: #f4f4f5;
+    --f-button-hover-color: #ffffff;
+    --f-carousel-button-width: 42px;
+    --f-carousel-button-height: 42px;
 }
 
-.fancybox__toolbar {
-    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.7), transparent);
-    padding: 8px;
-    backdrop-filter: blur(4px);
+/* 顶部工具栏容器（v6 类名为 .f-carousel__toolbar，子列为 .f-carousel__toolbar__column） */
+.f-carousel__toolbar {
+    background: rgba(18, 18, 22, 0.72);
+    backdrop-filter: blur(10px);
+    padding: 6px 10px;
+    gap: 8px;
 }
 
-.fancybox__caption {
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
-    color: white;
-    font-size: 1rem;
-    padding: 1rem;
-    text-align: center;
-    backdrop-filter: blur(4px);
+.f-carousel__toolbar__column {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* 工具栏与左右切换箭头统一按钮外观：半透明深底 + 细白边 + 圆角，图标明亮 */
+.fancybox__container .f-button {
+    background: rgba(0, 0, 0, 0.5);
+    color: #f4f4f5;
+    border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 8px;
-    margin: 0 1rem 1rem 1rem;
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    backdrop-filter: blur(6px);
 }
 
-.fancybox__nav {
-    --carousel-button-svg-width: 24px;
-    --carousel-button-svg-height: 24px;
+.fancybox__container .f-button:hover {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.35);
+    color: #ffffff;
 }
 
-.fancybox__thumbs {
-    background: rgba(0, 0, 0, 0.7);
-    padding: 2px;
+.fancybox__container .f-button:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.75);
+    outline-offset: 2px;
+}
+
+.fancybox__container .f-button svg {
+    color: inherit;
+    stroke: currentColor;
+    fill: none;
+    width: 22px;
+    height: 22px;
+}
+
+/* 左右切换大按钮保持圆形 */
+.fancybox__container .f-button.is-arrow {
+    border-radius: 50%;
+    width: 46px;
+    height: 46px;
+    background: rgba(0, 0, 0, 0.55);
+}
+
+.fancybox__container .f-button[disabled],
+.fancybox__container .f-button[aria-disabled="true"] {
+    opacity: 0.4;
+}
+
+/* 左上角计数器（如 1 / 2） */
+.f-counter {
+    color: #f4f4f5;
+    font-size: 0.95rem;
+    font-weight: 600;
+    padding: 0 10px;
+    background: rgba(0, 0, 0, 0.5);
     border-radius: 8px;
-    backdrop-filter: blur(4px);
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    letter-spacing: 0.03em;
 }
 
-.fancybox__thumb {
-    border-radius: 4px;
+/* 底部缩略图条（v6 类名 .f-thumbs__slide） */
+.fancybox__container .f-thumbs {
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(8px);
+}
+
+.fancybox__container .f-thumbs__slide {
+    border-radius: 6px;
     overflow: hidden;
     border: 2px solid transparent;
-    transition: all 0.2s ease;
+    transition: border-color 0.18s ease, transform 0.18s ease;
 }
 
-.fancybox__thumb.is-loading {
-    background: rgba(255, 255, 255, 0.1);
+.fancybox__container .f-thumbs__slide:hover {
+    border-color: rgba(255, 255, 255, 0.55);
 }
 
-.fancybox__thumb:hover {
-    border-color: rgba(255, 255, 255, 0.5);
-    transform: scale(1.05);
+.fancybox__container .f-thumbs__slide.is-current,
+.fancybox__container .f-thumbs__slide[aria-current="true"] {
+    border-color: #ffffff;
 }
 
-.fancybox__thumb.is-active {
-    border-color: #fff;
-}
-
-/* 按钮样式 */
-.fancybox__button {
-    background: rgba(0, 0, 0, 0.5);
-    border-radius: 50%;
-    width: 44px;
-    height: 44px;
-    transition: all 0.2s ease;
-    backdrop-filter: blur(4px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.fancybox__button:hover {
-    background: rgba(0, 0, 0, 0.7);
-    transform: scale(1.1);
-    border-color: rgba(255, 255, 255, 0.3);
-}
-
-.fancybox__button svg {
-    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
-}
-
-.fancybox__infobar {
-    color: white;
+.fancybox__container .f-caption {
+    background: rgba(0, 0, 0, 0.65);
+    color: #f4f4f5;
     font-size: 0.9rem;
-    padding: 0 8px;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    backdrop-filter: blur(6px);
 }
 
-/* 响应式设计 */
+/* 错误提示中文化可读性 */
+.fancybox__container .f-html.is-error {
+    color: #f4f4f5;
+    background: rgba(0, 0, 0, 0.6);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+}
+
 @media (max-width: 768px) {
-    .fancybox__toolbar {
-        padding: 4px;
+    .f-carousel__toolbar {
+        padding: 4px 6px;
+        gap: 6px;
+        flex-wrap: nowrap;
+        overflow: hidden;
     }
 
-    .fancybox__button {
-        width: 36px;
-        height: 36px;
+    .f-carousel__toolbar__column {
+        gap: 4px;
+        flex-shrink: 0;
     }
 
-    .fancybox__caption {
-        font-size: 0.9rem;
-        padding: 0.5rem;
-        margin: 0 0.5rem 0.5rem 0.5rem;
-    }
-
-    .fancybox__thumbs {
-        --fancybox-thumbs-width: 48px;
-    }
-}
-
-@media (max-width: 480px) {
-    .fancybox__button {
+    .fancybox__container .f-button {
         width: 32px;
         height: 32px;
+        border-radius: 6px;
     }
 
-    .fancybox__caption {
+    .fancybox__container .f-button svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .f-counter {
+        height: 32px;
         font-size: 0.8rem;
-        padding: 0.4rem;
+        padding: 0 6px;
     }
 
-    .fancybox__thumbs {
-        --fancybox-thumbs-width: 40px;
+    .fancybox__container .f-button.is-arrow {
+        width: 38px;
+        height: 38px;
     }
 }

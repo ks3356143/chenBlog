@@ -76,7 +76,7 @@ const className = Astro.props.className
 		<a
 			href={getCategoryUrl(category || "")}
 			class="btn-plain text-50 p-1.5 text-sm font-medium! whitespace-nowrap"
-			aria-label={`View all posts in the ${category} category`}
+			aria-label={`查看「${category}」分类下的全部文章`}
 		>
 			{category}
 		</a>
@@ -97,7 +97,7 @@ const className = Astro.props.className
 								<div class:list={[{ hidden: i == 0 }, "mx-0.5 text-sm text-(--meta-divider)"]}>/</div>
 								<a
 									href={getTagUrl(tag)}
-									aria-label={`View all posts with the ${tag.trim()} tag`}
+									aria-label={`查看标签「${tag.trim()}」下的文章`}
 									class="btn-plain text-50 p-1.5 text-sm font-medium! whitespace-nowrap"
 								>
 									{tag.trim()}

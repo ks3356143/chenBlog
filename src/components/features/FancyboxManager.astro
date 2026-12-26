@@ -5,6 +5,7 @@ import "@/styles/fancybox-custom.css"
 ---
 
 <script>
+    import { zh_CN } from "@fancyapps/ui/dist/fancybox/l10n/zh_CN.js"
     let Fancybox: any
 
     // 通用配置提到模块作用域：setup() 的 bind 与下面「查看大图」的 show 都要用（原先是 setup 内的局部量）
@@ -13,11 +14,20 @@ import "@/styles/fancybox-custom.css"
             autoStart: true,
             showOnStart: "yes",
         },
-        Toolbar: {
-            display: {
-                left: ["infobar"],
-                middle: ["zoomIn", "zoomOut", "toggle1to1", "rotateCCW", "rotateCW", "flipX", "flipY"],
-                right: ["slideshow", "thumbs", "close"],
+        // 2026-12-26 修：Fancybox v6 的 Toolbar 插件挂在**内层 Carousel**上，必须写在 Carousel.Toolbar 下
+        // 顶层写 Toolbar 会被忽略、用默认配置（这就是之前旋转/翻转按钮不出现的原因）。
+        // 键名按 carousel.toolbar.js 的按钮表：counter/autoplay/thumbs/zoomIn/zoomOut/toggle1to1/rotateCCW/rotateCW/fullscreen/download/close
+        l10n: zh_CN,
+        Carousel: {
+            transition: "slide",
+            l10n: zh_CN,
+            Toolbar: {
+                absolute: true,
+                display: {
+                    left: ["counter"],
+                    middle: ["zoomIn", "zoomOut", "rotateCW"],
+                    right: ["autoplay", "fullscreen", "thumbs", "download", "close"],
+                },
             },
         },
         animated: true,
@@ -64,7 +74,7 @@ import "@/styles/fancybox-custom.css"
         Fancybox.bind(IMG_SELECTOR, {
             ...commonOptions,
             groupAll: true,
-            Carousel: { transition: "slide", preload: 2 },
+            Carousel: { ...commonOptions.Carousel, preload: 2 },
         })
         Fancybox.bind(LINK_SELECTOR, {
             ...commonOptions,

@@ -3,7 +3,7 @@
 > **分工**：`AGENTS.md` 存长期不变的规则与事实；本文件存**会变的状态**与**下一步该做什么**。
 > 本文件不重复 AGENTS.md 的内容，只引用。每次会话结束前必须更新本文件。
 >
-> 最后更新：**2026-12-26 16:32（第七十七批复查修复已上线：修轮播多轮循环/软导航切换节点残留与缩放重绘、补齐 25 张「CSS 实验」分类 OG 图；线上 V0.1.131，固定 3 常驻图层只切 opacity）**。
+> 最后更新：**2026-12-26 16:58（第七十八批全站全面测试与优化：修 Fancybox v6 灯箱工具栏/中文 l10n、界面残留英文 aria-label 中文化、非首帧壁纸闲时预载；线上 V0.1.132）**。
 >
 > **📌 炫酷化候选清单（2026-11-13 搜 3 轮后定案，用户「记住这个列表」→ 常驻这里，别弄丢）**
 > 来源：现代博客动效 / Astro 生态 / 性能与无障碍三方向，已对照本站「已实现 / 已否决」去重。
@@ -3704,6 +3704,18 @@ about 死链、邮箱 mailto 与文本不一致、空 h1 兜底、`/about/` 重�
   2. **改分类后漏重生成 OG 图**：分类从「设计灵感」拆出「CSS 实验」后，25 篇 CSS100Day 的分享卡片底部仍写旧分类「设计灵感」。已重跑 `npm run og` 更新 **25 张 JPG + manifest**（另 1 张字节微调），人工目检 `css100天-第28天.jpg` 已显示 `CSS 实验 · CSS100天 · css` + 域名 `devchentop.cn`。
 - **验证**：`build` exit 0（56 page(s)）/ `check` 0 error 0 warning 8 hint / `tsc` exit 0。Preview 多轮切换（帧 0→1→2→0）DOM 恒为 **3 个直接子 slot、1 张 img、2 张 canvas**，LCP 日志恒只有首屏 `<img>` 一条；两轮软导航来回后节点数不变、轮播正常推进；窗口缩放后 canvas 位图按新尺寸精确重绘；页面错误 0。
 
+### 第七十八批：全站全面测试（55 页 × 多断点 + 全部交互组件）与修复（2026-12-26，V0.1.132）
+
+- **全站测试覆盖与结论**（优先 agent-browser 真 Chrome，辅以 Playwright 跑 70 组断点矩阵）：
+  - **可达性爬测**：55 页全 **200**；**105 个内链 0 死链**、**104 张本地图片 0 坏链**、页内 hash 锚点 **0 失效**；25 个外链中仅 feedly/inoreader 因对方反爬/超时连接失败（非站内内容）。HTTP/2（ALPN h2）+ TLS1.3 正常，gzip 生效。
+  - **多断点矩阵**：14 个代表路由 × 5 种宽度（**320 / 375 / 768 / 1024 / 1440px**）= **70 个组合，全部零横向溢出、每页恰 1 个非空 h1**。
+  - **交互组件实测通过**：顶栏搜索（快捷键 `/` 聚焦、输入出结果、Esc 关闭）、移动菜单开合与点击跳页、显示设置（切换布局/字号/色相滑块/重置）、主题明暗切换、分页（`/` `/2/` `/3/` 正常、`/99/` 回 404）、分类/标签/归档/系列手风琴筛选、动态搜索与年份下拉筛选、相册灯箱（开/翻页/Esc 关）、关于页 GitHub 卡片、404 页导航、留言板 Twikoo 加载、代码块折叠展开与复制（复制后按钮显示「复制成功」）、侧栏 TOC 点击滚动定位、沉浸阅读开关、回顶按钮、划词工具条、微信二维码懒加载、快捷键帮助弹层 `?`。`prefers-reduced-motion` 下 Swup 不启用、Ken Burns 动画自动关闭（符合设计）。零未捕获 JS 报错。
+- **本批修掉的 3 个真实问题 / 优化**：
+  1. **Fancybox v6 灯箱样式与工具栏配置失配（真缺陷）**：旧 `fancybox-custom.css` 全写 v4/v5 类名（`.fancybox__button` `.fancybox__thumb`），对 v6 的 `.f-carousel__toolbar` / `.f-button` / `.f-thumbs__slide` **完全不生效**；且 `FancyboxManager.astro` 把 `Toolbar` 写在顶层而非 `Carousel.Toolbar` 下（v6 工具栏插件挂在 Carousel 上），导致配置的旋转等按钮不出现、按钮提示全英文。
+     **修法**：`Toolbar` 移进 `Carousel.Toolbar` 并配置左列 `counter`、中列 `zoomIn/zoomOut/rotateCW`、右列 `autoplay/fullscreen/thumbs/download/close`；引入官方语言包 `@fancyapps/ui/dist/fancybox/l10n/zh_CN.js`（顶层与 Carousel 同时传 `l10n: zh_CN`）；重写 `fancybox-custom.css` 为 v6 选择器（清晰白图标 + 深色半透明底 + 细白边圆角 + 焦点描边）。实测桌面整齐三列一排、**手机 375px 恰好 1 行放下不折行**（`toolbarRows: 1`、`docW: 375`），提示全中文。
+  2. **界面残留英文 aria-label 中文化**：日历 `Previous Month / Next Month / Back to Today` → `上个月 / 下个月 / 回到本月`；文章卡片/正文分类标签链接 `View all posts in...` → `查看「X」分类/标签下的文章`；侧栏分类卡 `posts in ...` → 中文。注：设置面板 19 个图标按钮曾被测试脚本误报「无名称」，复核 `textContent` 均有中文文字（关闭态 `innerText` 为空属浏览器规范），**未改动**。
+  3. **非首帧壁纸预载改浏览器闲时**：轮播第 2/3 张壁纸原图原先进页面立即下载（实测重文章页首屏后白拉 ~127KB），现改为 `requestIdleCallback`（超时兜底 3s）闲时再预载，把带宽优先让给首屏 LCP 图和正文首图。
+
 ## 三、当前状态快照（**2026-12-24 15:13 收工：备案三项全通过 + HTTPS 域名 `https://devchentop.cn/` 正式运行；页脚双备案号与划词高亮修复均已上线；线上 V0.1.128**）
 
 > ⚠️ 本节每次只保留**最新一批**那一张表；旧批的表已合并进第二节。查哪个数字都**现跑命令**，别信文档里的 SHA / 资产个数。
@@ -3717,7 +3729,7 @@ about 死链、邮箱 mailto 与文本不一致、空 h1 兜底、`/about/` 重�
 | 其他排查（**均无问题**） | **SVG 架构正确**：66 个 `<symbol>` 定义、**重复 id 0 个**，其余全走 `<use href="#id">`（此前"重复定义"是误报——哈希把 `class`/`data-astro-cid` 属性也算进去了）。**最大页 `css100天-第9天` 496KB 无框架浪费**：多出的 127KB 全是文章正文自带的 CSS100Day 演示 CSS（内联 style 10.31KB，对比第16天 4.09KB、第7天 2.88KB），head 侧与常规页一致。**`define:vars` 剩 7 处**（CopyShare/BackToHome×2/Calender/Category/Twikoo）**各只出现一次、非同页重复** → 纯 style 违规，改动风险 > 收益。**head 干净**：1 个样式表 + 1 个 image preload + 带内容哈希的 `reinit.js`；28 张图全带 `loading`，唯一缺宽高的是链接预览卡占位图（src 由 JS 设、尺寸由 CSS 定） |
 | 本批修的缺陷（**1 个**） | **SiteStatus 双份内联**（十-3 违规）：用 `define:vars` 传配置，而该组件在 `Layout.astro:182` 与 `RightSideBar.astro:24` **各挂一次** → 脚本体每页内联两遍（实测两份 1523B、哈希相同）。修法：配置改走根节点 `data-*`（`data-site-status`/`data-start-date`/`data-last-post`/`data-today-text`），脚本去 `is:inline` 去 `define:vars`，`querySelectorAll("[data-site-status]")` 逐实例读 dataset。**效果：首页内联块 34→33、77.0KB→74.8KB、`siteStartDate` 残留 0、54 页页内重复内联块归零**。⚠️ 踩坑：模板注释里写了字面的 script 开标签，Astro 当真标签解析、吞掉后续模板内容（内联量暴涨到 94.7KB）→ 改写措辞后恢复 |
 | 浏览器回归 | `astro preview`（真实非安全上下文 `isSecureContext:false / clipboard:false`）**13 路由全绿**：每页恰 1 个非空 h1、两处 `[data-site-status]` 均更新为 `332/16`、图片零坏图、**零 JS 错误**（`/friend-links/` 404 是预期的未建页）。软导航链 `/archive/ → /posts/chen-knowledge-base/ → /`：`reinitRuns("site-status")` **1→2→3→4 每次 +1 无累加**，两实例值恒 `["332","332"]`，无残留 `.is-animating/.is-changing/.is-rendering`。Pagefind 搜 `CSS` 返回 **12 条真实 /posts/ 结果**；划词工具条三按钮 `copy/search/highlight` 正常弹出 |
-| 线上站点 | **V0.1.131**（2026-12-26 第七十六批 LCP/预取/分类优化已上线）。正式地址 **`https://devchentop.cn/`**（Let's Encrypt ECDSA 证书至 2027-03-24，自动续期 timer 正常，12-25~26 自动跑过 3 次检查 0 失败）。HTTP 裸 IP / www / 域名、HTTPS www 全部 **301 → 主域对应路径**。页脚双备案号 `蜀ICP备2026081854号` + `川公网安备51015602002565号`（图标在编号前）正常。第七十四批划词高亮修复在线。Twikoo `https://devchentop.cn/twikoo` 反代正常（`tkserver` 1.7.7 冻结）。近 2000 条访问日志 **0 个 5xx**，公网扫描 `.env`/`.git` 全部被 404 拦截。 |
+| 线上站点 | **V0.1.132**（2026-12-26 第七十六批 LCP/预取/分类优化已上线）。正式地址 **`https://devchentop.cn/`**（Let's Encrypt ECDSA 证书至 2027-03-24，自动续期 timer 正常，12-25~26 自动跑过 3 次检查 0 失败）。HTTP 裸 IP / www / 域名、HTTPS www 全部 **301 → 主域对应路径**。页脚双备案号 `蜀ICP备2026081854号` + `川公网安备51015602002565号`（图标在编号前）正常。第七十四批划词高亮修复在线。Twikoo `https://devchentop.cn/twikoo` 反代正常（`tkserver` 1.7.7 冻结）。近 2000 条访问日志 **0 个 5xx**，公网扫描 `.env`/`.git` 全部被 404 拦截。 |
 | 公安联网备案 / 安全评估 / ICP | **三项全部通过并已挂页脚（2026-12-24）**。ICP `蜀ICP备2026081854号`（12-17 通过）；安全评估（12-17 16:11:04 通过）；公安联网备案 `川公网安备51015602002565号`（2026-12-24 11:11:23 通过，官方 HTML 与图标已按平台要求挂页脚：图标在编号前、30 个工作日内悬挂已满足）。安全评估报告承诺的 HTTPS 已上线；定期日志切割与投诉举报渠道仍按实际情况后续落实 |
 | 服务器配置 | **Nginx vhost（`html_chenblog.com.conf`）已于 2026-12-24 获用户授权更新**：80 的域名/www/裸 IP 301 到主域（保留独立 `acme-webroot` 的 ACME 路径），443 主域 SSL + `/twikoo` 反代（`no-store`），www HTTPS 301 到主域。Nginx 备份 `/root/html_chenblog.com.conf.bak-20261224-stage1`、`-stage3`。certbot 2.9.0 已装、`certbot.timer` enabled/active、续期 hook `reload-nginx.sh` 就位。同机 `cdtestplant`（443）与 `testplantAI`（8081）未动且正常。服务器 git 仓库未做 pull（不用于部署），Twikoo 版本冻结。 |
 | dev / preview server | 复验用 `npm run preview -- --port 4331 --host 127.0.0.1`（⚠️ **不能**用 `Start-Process node node_modules\astro\astro.js preview` —— `astro.js` 不是入口、进程会静默死掉、报连接被拒；入口是 `node_modules\.bin\astro`）。Astro 7.4.13 **新增重复启动保护**：`Another astro preview server is already running.` 的 exit 1 **不是失败**。收尾时按 `ExecutablePath` + `CommandLine -like '*astro*preview*4331*'` 精确杀、复查计数 = 0 |

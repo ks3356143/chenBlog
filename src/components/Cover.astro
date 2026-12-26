@@ -282,7 +282,6 @@ const randomSubtitle = getRandomSubtitle()
 		if (container.dataset.carouselInit === "1") return
 		container.dataset.carouselInit = "1"
 
-		const totalCount = parseInt(container.dataset.count || "0", 10)
 		const defaultEnabled = container.dataset.carouselEnable === "true"
 		const interval = Math.max(parseInt(container.dataset.carouselInterval || "5000", 10) || 5000, 3000)
 		const FADE_MS = 1500
@@ -355,9 +354,17 @@ const randomSubtitle = getRandomSubtitle()
 			}
 			im.src = chosen.u
 		}
-		for (let i = 1; i < layers.length; i++) preloadCanvas(i)
+		// 2026-12-26 全站体检优化：非首帧 canvas 壁纸原图不在首屏立即拉（实测在重文章页首屏后白拉 ~127KB），
+		// 改为浏览器闲时（requestIdleCallback）再预载；首屏 LCP 图与首屏正文图先跑完，互不抢带宽。
+		function scheduleCanvasPreload() {
+			for (let i = 1; i < layers.length; i++) preloadCanvas(i)
+		}
+		if (typeof window.requestIdleCallback === "function") {
+			window.requestIdleCallback(scheduleCanvasPreload, { timeout: 3000 })
+		} else {
+			setTimeout(scheduleCanvasPreload, 1200)
+		}
 
-		let currentIdx = 0
 		let firstHopUsed = false
 		const firstHop = (window.__bannerRandomIndex || 1) % layers.length || 1
 		let animating = false

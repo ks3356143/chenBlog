@@ -273,197 +273,178 @@ const randomSubtitle = getRandomSubtitle()
 	</div>
 </div>
 
-<!-- 随机图片脚本，利用template元素content属性渲染 -->
-<script is:inline data-swup-ignore-script>
-	;(function randomizeBannerImage() {
-		const container = document.querySelector("#banner-images-container")
-		if (!container) return
-		const count = parseInt(container.dataset.count || "0", 10)
-		if (count <= 1) return
-		// 保存 SSR 初始第一张图的 HTML，供后续轮播收集完整帧序列使用
-		if (typeof window.__bannerInitialFrameHtml === "undefined") {
-			window.__bannerInitialFrameHtml = {}
-		}
-		function rememberInitialFrame(slotClass) {
-			var slot = container.querySelector("." + slotClass)
-			if (!slot) return
-			if (!window.__bannerInitialFrameHtml[slotClass]) {
-				window.__bannerInitialFrameHtml[slotClass] = slot.innerHTML
-			}
-		}
-		rememberInitialFrame("banner-image-slot")
-		// F5刷新重置，Swup切换保留。
-		// 🔴 性能优化（第五十八批）：**首屏恒定显示 SSR 的第 1 张**，不再用 template 替换。
-		//   原因：inject-preload.mjs 在 head 里 preload 的永远是第 1 张（170644B, fetchpriority=high）；
-		//   旧逻辑随机把首屏换成第 2/3 张时，那张 preload 图根本不显示却已高优先级下载
-		//   —— 实测 index=1 白下 131.7KB、index=2 白下 23.9KB，期望浪费 51.9KB/首屏，还抢 LCP 带宽。
-		//   随机性改由「第一次 crossfade 随机跳到非首帧」承担（见下面 initBannerCarousel）。
-		//   回退：恢复 applyRandom(...) 调用 + 把 __bannerCarouselIndex 初值改回 __bannerRandomIndex。
-		if (typeof window.__bannerRandomIndex === "undefined") {
-			window.__bannerRandomIndex = count > 1 ? 1 + Math.floor(Math.random() * (count - 1)) : 0
-		}
-	})()
-</script>
-
-<!-- 横幅图片轮播脚本 -->
+<!-- 横幅轮播脚本（2026-12-26 重写：固定 3 常驻图层切 opacity，不增删 DOM） -->
 <script is:inline data-swup-ignore-script>
 	;(function initBannerCarousel() {
 		const container = document.getElementById("banner-images-container")
 		if (!container) return
+		// 幂等防重：脚本只在容器上初始化一次（含 HMR / 异常重复注入）
+		if (container.dataset.carouselInit === "1") return
+		container.dataset.carouselInit = "1"
 
-		const count = parseInt(container.dataset.count || "0", 10)
-		if (count <= 1) return
-
-		const interval = parseInt(container.dataset.carouselInterval || "8000", 10)
+		const totalCount = parseInt(container.dataset.count || "0", 10)
 		const defaultEnabled = container.dataset.carouselEnable === "true"
+		const interval = Math.max(parseInt(container.dataset.carouselInterval || "5000", 10) || 5000, 3000)
 		const FADE_MS = 1500
 
-		// 收集所有帧内容
-		if (!window.__bannerCarouselFrames) window.__bannerCarouselFrames = {}
+		// 首屏 SSR 第 1 张 <img> 图层：永远留在 DOM 里，切回第 1 张时直接露出它，零新绘制零新 LCP
+		const firstSlot = container.querySelector(".banner-image-slot")
+		if (firstSlot && !firstSlot.dataset.layerIdx) firstSlot.dataset.layerIdx = "0"
 
-		function collectFrames(slotClass, tplClass) {
-			if (window.__bannerCarouselFrames[slotClass]) return
-			const frames = []
-			const initialFrame = window.__bannerInitialFrameHtml && window.__bannerInitialFrameHtml[slotClass]
-			const slot = container.querySelector("." + slotClass)
-			if (initialFrame) {
-				frames.push(initialFrame)
-			} else if (slot) {
-				frames.push(slot.innerHTML)
-			}
-			const tpls = container.querySelectorAll("." + tplClass)
-			for (let i = 0; i < tpls.length; i++) {
-				frames.push(tpls[i].innerHTML)
-			}
-			window.__bannerCarouselFrames[slotClass] = frames
+		// 其余图层直接取 <template class="banner-tpl"> 里的 <canvas> 一次性实例化（不再读 innerHTML 重建节点）
+		const layers = firstSlot ? [firstSlot] : []
+		const tpls = Array.from(container.querySelectorAll(".banner-tpl"))
+		for (let i = 0; i < tpls.length; i++) {
+			const cv = tpls[i].content.querySelector("canvas")
+			if (!cv) continue
+			const layer = document.createElement("div")
+			layer.className = "banner-image-slot absolute inset-0"
+			layer.dataset.layerIdx = String(layers.length)
+			layer.style.opacity = "0"
+			layer.style.transition = "opacity " + FADE_MS + "ms ease-in-out"
+			layer.style.pointerEvents = "none"
+			layer.appendChild(cv.cloneNode(true))
+			container.insertBefore(layer, tpls[i])
+			layers.push(layer)
 		}
-		collectFrames("banner-image-slot", "banner-tpl")
-		// 首屏是帧 0（preload 的那张），所以轮播指针从 0 起；
-		// __bannerRandomIndex ∈ [1, count-1] 只决定「第一次切到哪张」，之后照常顺序轮播。
-		if (typeof window.__bannerCarouselIndex === "undefined") {
-			window.__bannerCarouselIndex = 0
+
+		// 预解码每张非首帧原图缓存到内存（只存 Image 对象，切换/resize 重绘 canvas 时直接 drawImage）
+		const decodedImgs = new Array(layers.length).fill(null)
+		const drawCanvasLayer = (idx) => {
+			const im = decodedImgs[idx]
+			const layer = layers[idx]
+			const cv = layer ? layer.querySelector("canvas") : null
+			if (!im || !cv) return false
+			const cw = container.clientWidth || window.innerWidth
+			const ch = container.clientHeight || Math.round(cw * 0.65)
+			const dpr = Math.min(window.devicePixelRatio || 1, 2)
+			const targetW = Math.max(1, Math.round(cw * dpr))
+			const targetH = Math.max(1, Math.round(ch * dpr))
+			if (cv.width !== targetW || cv.height !== targetH) {
+				cv.width = targetW
+				cv.height = targetH
+			}
+			const ctx = cv.getContext("2d")
+			if (!ctx) return false
+			const iw = im.naturalWidth, ih = im.naturalHeight
+			if (!iw || !ih) return false
+			const scale = Math.max(targetW / iw, targetH / ih)
+			const dw = iw * scale, dh = ih * scale
+			ctx.drawImage(im, (targetW - dw) / 2, (targetH - dh) / 2, dw, dh)
+			return true
 		}
-		const firstHop = window.__bannerRandomIndex || 1
+
+		// 后台闲时预加载并绘制非首帧 canvas
+		const preloadCanvas = idx => {
+			const layer = layers[idx]
+			const cv = layer ? layer.querySelector("canvas") : null
+			if (!cv || decodedImgs[idx]) return
+			let sets = []
+			try { sets = JSON.parse(cv.getAttribute("data-bg-sets") || "[]") } catch (e) {}
+			if (!sets.length) return
+			const need = window.innerWidth * Math.min(window.devicePixelRatio || 1, 2)
+			let chosen = sets[sets.length - 1]
+			for (let k = 0; k < sets.length; k++) {
+				if (sets[k].w >= need) { chosen = sets[k]; break }
+			}
+			const im = new Image()
+			im.decoding = "async"
+			im.onload = function () {
+				decodedImgs[idx] = im
+				drawCanvasLayer(idx)
+			}
+			im.src = chosen.u
+		}
+		for (let i = 1; i < layers.length; i++) preloadCanvas(i)
+
+		let currentIdx = 0
 		let firstHopUsed = false
-		// 给首张图启动kenburns
-		function applyInitialKB(slotClass) {
-			const slot = container.querySelector("." + slotClass)
-			if (!slot) return
-			// 移除可能残留的旧class，重新触发动画
-			slot.classList.remove("banner-kb")
-			void slot.offsetWidth // 强制回流
-			slot.classList.add("banner-kb")
-		}
-		function crossfade(slotClass, totalCount) {
-			if (totalCount <= 1) return
-			const frames = window.__bannerCarouselFrames[slotClass] // 取出帧
-			if (!frames || frames.length === 0) return
-
-			const oldSlot = container.querySelector("." + slotClass)
-			if (!oldSlot) return
-			// 计算下一个index：首帧(0) 之后先随机跳一次，之后严格顺序轮播
-			const currentIndex = window.__bannerCarouselIndex || 0
-			let nextIndex
-			if (!firstHopUsed) {
-				nextIndex = firstHop % frames.length
-				firstHopUsed = true
-			} else {
-				nextIndex = (currentIndex + 1) % frames.length
-			}
-			window.__bannerCarouselIndex = nextIndex
-			// 新层：叠在旧的上方
-			const newSlot = document.createElement("div")
-			// 复制基础class，去掉banner-kb避免继承旧动画状态
-			const baseClass = oldSlot.className.replace(/\bbanner-kb\b/g, "").trim()
-			newSlot.className = baseClass
-			newSlot.style.opacity = "0"
-			newSlot.style.transition = "opacity " + FADE_MS + "ms ease-in-out"
-			newSlot.innerHTML = frames[nextIndex]
-			// 非首帧是 data-bg-sets 背景层：按当前视口宽（考虑 DPR）挑 640/1280/1920 一档写进 --banner-bg，
-			// 由 CSS ::before 伪元素背景绘制。实测确认：元素自身 background-image 会被 Chromium 算作新 LCP 候选，
-			// 而 ::before 伪元素背景在 W3C LCP 规范中被明确排除 → LCP 稳稳停在首屏第 1 张（~1.7s）。
-			oldSlot.parentNode.insertBefore(newSlot, oldSlot.nextSibling)
-			const bgFrame = newSlot.querySelector(".banner-bg-frame")
-			let fadeStarted = false
-			function startFade() {
-				if (fadeStarted) return
-				fadeStarted = true
-				requestAnimationFrame(function () {
-					requestAnimationFrame(function () {
-						newSlot.style.opacity = "1"
-						newSlot.classList.add("banner-kb")
-					})
-				})
-				// 淡入淡出后移除旧层，清理 transition
-				setTimeout(function () {
-					if (oldSlot.parentNode) oldSlot.parentNode.removeChild(oldSlot)
-					newSlot.style.transition = ""
-				}, FADE_MS + 50)
-			}
-			if (bgFrame && bgFrame.tagName === "CANVAS") {
-				try {
-					const sets = JSON.parse(bgFrame.getAttribute("data-bg-sets") || "[]")
-					if (sets.length) {
-						const need = window.innerWidth * Math.min(window.devicePixelRatio || 1, 2)
-						let chosen = sets[sets.length - 1]
-						for (let i = 0; i < sets.length; i++) {
-							if (sets[i].w >= need) { chosen = sets[i]; break }
-						}
-						const im = new Image()
-						im.decoding = "async"
-						im.onload = function () {
-							try {
-								// cover 裁切绘制到 canvas（与 background-size: cover 等效）
-								const cw = bgFrame.clientWidth || window.innerWidth
-								const ch = bgFrame.clientHeight || Math.round(cw * 0.65)
-								const dpr = Math.min(window.devicePixelRatio || 1, 2)
-								bgFrame.width = Math.round(cw * dpr)
-								bgFrame.height = Math.round(ch * dpr)
-								const ctx = bgFrame.getContext("2d")
-								if (ctx) {
-									const iw = im.naturalWidth, ih = im.naturalHeight
-									const scale = Math.max(bgFrame.width / iw, bgFrame.height / ih)
-									const dw = iw * scale, dh = ih * scale
-									ctx.drawImage(im, (bgFrame.width - dw) / 2, (bgFrame.height - dh) / 2, dw, dh)
-								}
-							} catch (e) {}
-							startFade()
-						}
-						im.onerror = function () { startFade() }
-						im.src = chosen.u
-					} else {
-						startFade()
-					}
-				} catch (err) { startFade() }
-			} else {
-				startFade()
-			}
-		}
-
+		const firstHop = (window.__bannerRandomIndex || 1) % layers.length || 1
+		let animating = false
 		let timerId = null
+		let visibleTopIdx = 0
 
-		function startCarousel() {
-			stopCarousel()
+		function restartKB(layer) {
+			if (!layer) return
+			layer.classList.remove("banner-kb")
+			void layer.offsetWidth
+			layer.classList.add("banner-kb")
+		}
+
+		function goTo(targetIdx) {
+			if (animating || targetIdx === visibleTopIdx || !layers[targetIdx]) return
+			// 若目标是 canvas 图层但还没解码完，先确保解码再切
+			if (targetIdx > 0 && !decodedImgs[targetIdx]) {
+				preloadCanvas(targetIdx)
+				return
+			}
+			animating = true
+			const prevIdx = visibleTopIdx
+			visibleTopIdx = targetIdx
+			window.__bannerCarouselIndex = targetIdx
+
+			// z-index：当前目标层放最上，上一帧放其下（叠层淡入），其余层沉底
+			layers.forEach((l, idx) => {
+				if (idx === targetIdx) { l.style.zIndex = "3" }
+				else if (idx === prevIdx) { l.style.zIndex = "2" }
+				else { l.style.zIndex = "1" }
+			})
+
+			const topLayer = layers[targetIdx]
+			// 把目标层瞬移到底（opacity 0）且不加过渡，再下一帧淡入，保证从透明开始叠在上一帧上
+			topLayer.style.transition = "none"
+			topLayer.style.opacity = "0"
+			void topLayer.offsetWidth
+			topLayer.style.transition = "opacity " + FADE_MS + "ms ease-in-out"
+
+			requestAnimationFrame(function () {
+				requestAnimationFrame(function () {
+					topLayer.style.opacity = "1"
+					restartKB(topLayer)
+					setTimeout(function () {
+						layers.forEach((l, idx) => {
+							if (idx !== visibleTopIdx) {
+								l.style.transition = "opacity " + FADE_MS + "ms ease-in-out"
+								l.style.opacity = "0"
+							}
+						})
+						animating = false
+					}, FADE_MS + 20)
+				})
+			})
+		}
+
+		function stopTimer() {
+			if (timerId !== null) { clearInterval(timerId); timerId = null }
+		}
+		function startTimer() {
+			stopTimer()
 			if (!defaultEnabled) return
-			// 首长图立即KB缩放
-			applyInitialKB("banner-image-slot")
 			timerId = setInterval(function () {
-				if (!defaultEnabled) {
-					stopCarousel()
-					return
-				}
-				crossfade("banner-image-slot", count)
+				if (document.hidden) return
+				if (!container.isConnected) { stopTimer(); return }
+				// 非首页横幅矮，依然可轮播；保持原行为
+				const next = !firstHopUsed ? (firstHop % layers.length) : ((visibleTopIdx + 1) % layers.length)
+				firstHopUsed = true
+				goTo(next)
 			}, interval)
 		}
 
-		function stopCarousel() {
-			if (timerId !== null) {
-				clearInterval(timerId)
-				timerId = null
-			}
-		}
+		// 首屏第 1 张 KB 动画启动
+		restartKB(layers[0])
 
-		startCarousel()
+		// 窗口尺寸变化时重绘当前已解码 canvas（防抖 180ms），避免 bitmap 拉伸模糊
+		let resizeTimer = null
+		window.addEventListener("resize", function () {
+			clearTimeout(resizeTimer)
+			resizeTimer = setTimeout(function () {
+				for (let i = 1; i < layers.length; i++) {
+					if (decodedImgs[i]) drawCanvasLayer(i)
+				}
+			}, 180)
+		}, { passive: true })
+
+		startTimer()
 	})()
 </script>
 

@@ -3,7 +3,7 @@
 > **分工**：`AGENTS.md` 存长期不变的规则与事实；本文件存**会变的状态**与**下一步该做什么**。
 > 本文件不重复 AGENTS.md 的内容，只引用。每次会话结束前必须更新本文件。
 >
-> 最后更新：**2026-12-26 16:16（第七十六批已推送上线：① 轮播切帧改 canvas 修 LCP ② 内链 hover/touchstart 预取写 Swup 缓存 ③ 头像小尺寸 + 分类拆出「CSS 实验」+ 清理纯 HTTP 旧注释；线上 V0.1.130，线上实测 LCP=1.28s、预取点击 0 请求）**。
+> 最后更新：**2026-12-26 16:32（第七十七批复查修复已上线：修轮播多轮循环/软导航切换节点残留与缩放重绘、补齐 25 张「CSS 实验」分类 OG 图；线上 V0.1.131，固定 3 常驻图层只切 opacity）**。
 >
 > **📌 炫酷化候选清单（2026-11-13 搜 3 轮后定案，用户「记住这个列表」→ 常驻这里，别弄丢）**
 > 来源：现代博客动效 / Astro 生态 / 性能与无障碍三方向，已对照本站「已实现 / 已否决」去重。
@@ -3696,6 +3696,14 @@ about 死链、邮箱 mailto 与文本不一致、空 h1 兜底、`/about/` 重�
   - **纯 HTTP 旧注释清理**：`meCard` / `CopyShare` / `SectionCopyLink` / `SelectionToolbar` 四处复制代码注释改为「HTTPS 走 navigator.clipboard，非安全上下文兜底 execCommand」。`execCommand` 兜底分支**保留未删**（非安全环境如本地 HTTP 预览仍有用，且失败有明确提示）。
 - **门禁**：`build` exit 0（56 page(s)，Pagefind 33 页 12207 词）/ `check` **0 error 0 warning 8 hint** / `tsc` exit 0 / `docs:check` exit 0。
 
+### 第七十七批：全面复查第七十六批优化并修掉边界问题（2026-12-26，V0.1.131）
+
+- **复查抓到并已修的 2 个真问题**：
+  1. **轮播多轮循环/软导航切换的 DOM 节点与 LCP 边界**：第七十六批每切一帧都 `createElement` + `innerHTML` 建新 `.banner-image-slot`、1.5s 后移除旧节点。实测长时间运行下：① 循环回到帧 0 时 `frames[0]` 仍是首屏 `<img>` 的 HTML → **会重新插入 `<img>` 再次制造新 LCP**；② 交叉切换窗口重叠或连续软导航时 `oldSlot` 只查第一个 `.banner-image-slot` → 出现**两个 slot 节点并存**残留；③ canvas 位图只在创建时画一次，窗口缩放后拉伸模糊。
+     **修法（重写 `Cover.astro` 轮播脚本为固定图层模型）**：启动时一次性实例化固定 **3 个 `.banner-image-slot`**（图层 0 = SSR 原生第 1 张 `<img>` 永不删；图层 1/2 = 两张 `<canvas>` 直接 `cloneNode` 自 `<template>` 并预解码原图存 `decodedImgs[]`），之后**永不增删节点、只切 `opacity/zIndex` 与 `.banner-kb` 重启动画**，带 `animating` 防重入锁、`document.hidden` 暂停、`resize` 防抖 180ms 重绘 canvas。回第 1 张直接露出原生 `<img>` 图层，**零重绘、零新 LCP**。中文 URL（`/posts/css100天-第28天/`）预取实测 **0 点击网络请求**命中缓存。
+  2. **改分类后漏重生成 OG 图**：分类从「设计灵感」拆出「CSS 实验」后，25 篇 CSS100Day 的分享卡片底部仍写旧分类「设计灵感」。已重跑 `npm run og` 更新 **25 张 JPG + manifest**（另 1 张字节微调），人工目检 `css100天-第28天.jpg` 已显示 `CSS 实验 · CSS100天 · css` + 域名 `devchentop.cn`。
+- **验证**：`build` exit 0（56 page(s)）/ `check` 0 error 0 warning 8 hint / `tsc` exit 0。Preview 多轮切换（帧 0→1→2→0）DOM 恒为 **3 个直接子 slot、1 张 img、2 张 canvas**，LCP 日志恒只有首屏 `<img>` 一条；两轮软导航来回后节点数不变、轮播正常推进；窗口缩放后 canvas 位图按新尺寸精确重绘；页面错误 0。
+
 ## 三、当前状态快照（**2026-12-24 15:13 收工：备案三项全通过 + HTTPS 域名 `https://devchentop.cn/` 正式运行；页脚双备案号与划词高亮修复均已上线；线上 V0.1.128**）
 
 > ⚠️ 本节每次只保留**最新一批**那一张表；旧批的表已合并进第二节。查哪个数字都**现跑命令**，别信文档里的 SHA / 资产个数。
@@ -3709,7 +3717,7 @@ about 死链、邮箱 mailto 与文本不一致、空 h1 兜底、`/about/` 重�
 | 其他排查（**均无问题**） | **SVG 架构正确**：66 个 `<symbol>` 定义、**重复 id 0 个**，其余全走 `<use href="#id">`（此前"重复定义"是误报——哈希把 `class`/`data-astro-cid` 属性也算进去了）。**最大页 `css100天-第9天` 496KB 无框架浪费**：多出的 127KB 全是文章正文自带的 CSS100Day 演示 CSS（内联 style 10.31KB，对比第16天 4.09KB、第7天 2.88KB），head 侧与常规页一致。**`define:vars` 剩 7 处**（CopyShare/BackToHome×2/Calender/Category/Twikoo）**各只出现一次、非同页重复** → 纯 style 违规，改动风险 > 收益。**head 干净**：1 个样式表 + 1 个 image preload + 带内容哈希的 `reinit.js`；28 张图全带 `loading`，唯一缺宽高的是链接预览卡占位图（src 由 JS 设、尺寸由 CSS 定） |
 | 本批修的缺陷（**1 个**） | **SiteStatus 双份内联**（十-3 违规）：用 `define:vars` 传配置，而该组件在 `Layout.astro:182` 与 `RightSideBar.astro:24` **各挂一次** → 脚本体每页内联两遍（实测两份 1523B、哈希相同）。修法：配置改走根节点 `data-*`（`data-site-status`/`data-start-date`/`data-last-post`/`data-today-text`），脚本去 `is:inline` 去 `define:vars`，`querySelectorAll("[data-site-status]")` 逐实例读 dataset。**效果：首页内联块 34→33、77.0KB→74.8KB、`siteStartDate` 残留 0、54 页页内重复内联块归零**。⚠️ 踩坑：模板注释里写了字面的 script 开标签，Astro 当真标签解析、吞掉后续模板内容（内联量暴涨到 94.7KB）→ 改写措辞后恢复 |
 | 浏览器回归 | `astro preview`（真实非安全上下文 `isSecureContext:false / clipboard:false`）**13 路由全绿**：每页恰 1 个非空 h1、两处 `[data-site-status]` 均更新为 `332/16`、图片零坏图、**零 JS 错误**（`/friend-links/` 404 是预期的未建页）。软导航链 `/archive/ → /posts/chen-knowledge-base/ → /`：`reinitRuns("site-status")` **1→2→3→4 每次 +1 无累加**，两实例值恒 `["332","332"]`，无残留 `.is-animating/.is-changing/.is-rendering`。Pagefind 搜 `CSS` 返回 **12 条真实 /posts/ 结果**；划词工具条三按钮 `copy/search/highlight` 正常弹出 |
-| 线上站点 | **V0.1.130**（2026-12-26 第七十六批 LCP/预取/分类优化已上线）。正式地址 **`https://devchentop.cn/`**（Let's Encrypt ECDSA 证书至 2027-03-24，自动续期 timer 正常，12-25~26 自动跑过 3 次检查 0 失败）。HTTP 裸 IP / www / 域名、HTTPS www 全部 **301 → 主域对应路径**。页脚双备案号 `蜀ICP备2026081854号` + `川公网安备51015602002565号`（图标在编号前）正常。第七十四批划词高亮修复在线。Twikoo `https://devchentop.cn/twikoo` 反代正常（`tkserver` 1.7.7 冻结）。近 2000 条访问日志 **0 个 5xx**，公网扫描 `.env`/`.git` 全部被 404 拦截。 |
+| 线上站点 | **V0.1.131**（2026-12-26 第七十六批 LCP/预取/分类优化已上线）。正式地址 **`https://devchentop.cn/`**（Let's Encrypt ECDSA 证书至 2027-03-24，自动续期 timer 正常，12-25~26 自动跑过 3 次检查 0 失败）。HTTP 裸 IP / www / 域名、HTTPS www 全部 **301 → 主域对应路径**。页脚双备案号 `蜀ICP备2026081854号` + `川公网安备51015602002565号`（图标在编号前）正常。第七十四批划词高亮修复在线。Twikoo `https://devchentop.cn/twikoo` 反代正常（`tkserver` 1.7.7 冻结）。近 2000 条访问日志 **0 个 5xx**，公网扫描 `.env`/`.git` 全部被 404 拦截。 |
 | 公安联网备案 / 安全评估 / ICP | **三项全部通过并已挂页脚（2026-12-24）**。ICP `蜀ICP备2026081854号`（12-17 通过）；安全评估（12-17 16:11:04 通过）；公安联网备案 `川公网安备51015602002565号`（2026-12-24 11:11:23 通过，官方 HTML 与图标已按平台要求挂页脚：图标在编号前、30 个工作日内悬挂已满足）。安全评估报告承诺的 HTTPS 已上线；定期日志切割与投诉举报渠道仍按实际情况后续落实 |
 | 服务器配置 | **Nginx vhost（`html_chenblog.com.conf`）已于 2026-12-24 获用户授权更新**：80 的域名/www/裸 IP 301 到主域（保留独立 `acme-webroot` 的 ACME 路径），443 主域 SSL + `/twikoo` 反代（`no-store`），www HTTPS 301 到主域。Nginx 备份 `/root/html_chenblog.com.conf.bak-20261224-stage1`、`-stage3`。certbot 2.9.0 已装、`certbot.timer` enabled/active、续期 hook `reload-nginx.sh` 就位。同机 `cdtestplant`（443）与 `testplantAI`（8081）未动且正常。服务器 git 仓库未做 pull（不用于部署），Twikoo 版本冻结。 |
 | dev / preview server | 复验用 `npm run preview -- --port 4331 --host 127.0.0.1`（⚠️ **不能**用 `Start-Process node node_modules\astro\astro.js preview` —— `astro.js` 不是入口、进程会静默死掉、报连接被拒；入口是 `node_modules\.bin\astro`）。Astro 7.4.13 **新增重复启动保护**：`Another astro preview server is already running.` 的 exit 1 **不是失败**。收尾时按 `ExecutablePath` + `CommandLine -like '*astro*preview*4331*'` 精确杀、复查计数 = 0 |

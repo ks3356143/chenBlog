@@ -3863,6 +3863,7 @@ about 死链、邮箱 mailto 与文本不一致、空 h1 兜底、`/about/` 重�
 - **编辑小插曲**：第一次写入 `src/content/spec/about.md` 报 `ReplaceFileW EIO (Win32 32)`（文件被短暂占用）；确认文件未变后重试成功，`git diff` 仅 3 增 4 删，无行尾整片翻转。
 - **版本**：`package.json` / `package-lock.json` 0.1.143 → **0.1.144**。
 - **门禁与验证**：`build` exit 0（57 page(s)，Pagefind 33 页 12812 词）；`check` 0 error / 0 warning / 8 hint；`tsc` exit 0；`docs:check` exit 0。dist `about/index.html`：「现在在做什么」节 `<li>` 恰 3 条、4 条旧说法全部 0 残留、含 `V0.1.144`。
+- **部署与线上复验**：`dist` tar 19052776 B、SHA256 `e3fc3e3ef9e0485b2130881a9a66ed6c688c43e3ba317d217865a50fb5d30166`（本机/远端一致）；备份 `dist_backup_20261230_160002` 后原子切换，时间戳备份共 **26 个**、盘 35%，删 `/tmp` 上传包与脚本。公网 `https://devchentop.cn/about/` 200 / 202750 B，三条新内容在、4 条旧说法 0 残留、含 `V0.1.144`；线上真实 Chrome 读到三条新内容，版本 V0.1.144。
 
 ### 下次开工先看这里（2026-12-30 第九十批 About 修改中）
 

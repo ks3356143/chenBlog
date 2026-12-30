@@ -2049,11 +2049,11 @@
 
 | 项 | 值 |
 |---|---|
-| 本地 HEAD | **`（第八十四批发布提交，与 GitHub main 相等，工作区干净）**；精确 SHA 以现查为准 |
+| 本地 HEAD | **`403bd79`（第八十四批发布提交），与 GitHub main 相等，工作区干净**；收尾仅追加 HANDOFF 文档提交，精确 SHA 以现查为准 |
 | 线上 | **V0.1.138**（2026-12-30 第八十四批原子切换后实测），https://devchentop.cn/（**56 index.html**；文章 31 篇，手册系列只留 `/posts/ccnewtools-manual-v1117/`） |
 | 刚做完 | **第八十四批：侧栏公告换为 2027 文案「2027 已启航！愿新的一年，好奇不减、代码常新，我们一起进步；这里继续记录技术与生活，欢迎常来坐坐！」，博客 0.1.137→0.1.138。纯文案配置改动（`src/config/siteConfig.ts` 的 `announcement.text`）。** 上一批（第八十三批）：CCNewTools 手册同步 v1.11.7，新篇 `/posts/ccnewtools-manual-v1117/`，博客 0.1.136→0.1.137；25 图重拍、旧 v1.11.0 退场。 |
 | 门禁基线 | 第八十三批：`build` 0（**56 index.html / 57 page(s) 含 404 / 583 文件**，Pagefind 33 页 12788 词）/ `check` 0（**0 error 0 warning 8 hint，112 文件**，为既有 deprecation）/ `tsc` 0 / `docs:check` 0 error 1 warning（注入余量 **361 B**）。 |
-| 回滚资产 | 本次部署新增 `dist_backup_20261230_143610`（第八十三批）与第八十四批切换前时间戳备份（实际名以 `ls -d dist_backup_*` 为准）；`dist.old` 为切换前内容。**删回滚资产要用户当次点头**，全部保留。 |
+| 回滚资产 | 本次部署新增 `dist_backup_20261230_144101`（第八十四批切换前 V0.1.137）；`dist.old` 为切换前内容；时间戳备份 **20 个**、盘 35%。**删回滚资产要用户当次点头**，全部保留。 |
 
 ### ✅ 已完成（2026-12-14 起；2026-12-24 **备案三项全通过 + HTTPS 域名正式上线**）：`devchentop.cn` / 线上 V0.1.127
 
@@ -3786,7 +3786,7 @@ about 死链、邮箱 mailto 与文本不一致、空 h1 兜底、`/about/` 重�
 - **改动**：仅 `src/config/siteConfig.ts` 的 `announcement.text`：旧「欢迎来到我的博客，在这里可以一起进步，一起学习！2026年起航！」→ 新「**2027 已启航！愿新的一年，好奇不减、代码常新，我们一起进步；这里继续记录技术与生活，欢迎常来坐坐！**」。版本 `package.json` / `package-lock.json` 0.1.137 → **0.1.138**。组件 `src/components/card/Gonggao.astro` 未动（读配置渲染）。
 - **门禁**：`build` exit 0（57 page(s)，Pagefind 33 页 / 12788 词）；`check` 0 error / 0 warning / 8 hint；`tsc` exit 0；`docs:check` exit 0。dist 首页含新公告文本与 `V0.1.138`，旧「2026年起航」0 残留。
 - **预览实测（agent-browser，preview 4331）**：桌面 1280px 公告卡片 280×170、文案四行完整显示、无溢出；亮色与暗色模式均清晰可读；390px 窄屏页面 `scrollWidth=390` 无横向溢出（窄屏下该侧栏卡片随布局隐藏，属既有断点设计）。
-- **部署与线上复验**：见下方状态快照与提交记录。
+- **部署与线上复验**：`dist` tar 19048720 B、SHA256 `d4f2f5002bd1a0ac962ff3fcc2c3faad9cb3264fa7b29f91ef9ba6a68eb8216a`（本机/远端一致），备份 `dist_backup_20261230_144101` 后原子切换，时间戳备份共 **20 个**、盘 35%；公网首页 200 / 262626 B，`#announcement` 内为新公告文本、旧「2026年起航」0 残留、含 `V0.1.138`；线上真实 Chrome 读到新公告与 V0.1.138；新篇 `/posts/ccnewtools-manual-v1117/` 仍 200。
 
 ### 下次开工先看这里（2026-12-30 第八十四批公告更新后）
 

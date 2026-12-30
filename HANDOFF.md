@@ -3850,6 +3850,7 @@ about 死链、邮箱 mailto 与文本不一致、空 h1 兜底、`/about/` 重�
 - **改动**：仅 `src/content/spec/about.md` 第 5 行：`我在意的不是「能不能跑」，而是「一眼能不能看懂、点下去有没有回应」。` → `我平时在做软件测评，但同时具备 Go、Python 和前端的完整能力——测评路上用到的工具、平台和自动化，大多都是自己动手做的。`。其余未动。版本 `package.json` / `package-lock.json` 0.1.142 → **0.1.143**。
 - **状态**：用户明确「一步一步修改」；第八十八批第一句已改，本批只改第二句，后续等他逐条给。
 - **门禁与验证**：`build` exit 0（57 page(s)，Pagefind 33 页 12823 词）；`check` 0 error / 0 warning / 8 hint；`tsc` exit 0；`docs:check` exit 0。dist `about/index.html` 含新句、旧句「一眼能不能看懂」0 残留、含 `V0.1.143`。
+- **部署与线上复验**：`dist` tar 19053017 B、SHA256 `c7a5c02610b1fbab5c131977fe0e0fe72fa8a6edc96f092c1af42420626f6e75`（本机/远端一致）；备份 `dist_backup_20261230_154503` 后原子切换，时间戳备份共 **25 个**、盘 35%，删 `/tmp` 上传包与脚本。公网 `https://devchentop.cn/about/` 200 / 202813 B，含新句、旧句 0 残留、含 `V0.1.143`；线上真实 Chrome 读到两句新文案，版本 V0.1.143。
 
 ### 下次开工先看这里（2026-12-30 第八十九批 About 修改中）
 

@@ -3829,7 +3829,8 @@ about 死链、邮箱 mailto 与文本不一致、空 h1 兜底、`/about/` 重�
   - 输入框 hover/focus 边框 `--tk-accent` + `0 0 0 3px color-mix(in srgb, accent 22%, transparent)` 光晕（亮 5.84 / 暗 8.06）；禁用输入框底 `tk-bg 85% + primary 15%` 字 `--tk-muted`（亮 4.79 / 暗 6.14）；字数 `0/500` 用 muted。
   - OwO 表情面板 body、管理面板 `.tk-admin`/登录/退出/tab 也补了主题色（原暗色白字半透明黑底沿用，只补可见对比）；透明壁纸 `body.wallpaper-transparent`（模板遗留、当前无开关）保留并沿用新变量。
   - `package.json` / `package-lock.json` 0.1.140 → **0.1.141**。
-- **验证（agent-browser 真实渲染，preview 4331 + 线上 /guestbook/ 真实评论抓取到本地预览审计）**：
+- **部署与线上复验（已实测）**：`dist` tar 19052917 B、SHA256 `375eebd9bab11ae8cbc991386b60c2cbd6d0709feb87e2425d594669c44a35e3`（本机/远端一致）；备份 `dist_backup_20261230_151931` 后原子切换，时间戳备份共 **23 个**、盘 35%，删 `/tmp` 上传包与脚本。公网 `https://devchentop.cn/assets/css/twikoo-custom.css` 200 / 17211 B，SHA256 `10cb71c02c4a1d87442649289bc10fda0f4fd52f8ea1dabb49cad7eea3d98b87` 与本地 `dist` 逐字节相同；首页 `V0.1.141`。线上真实 Chrome 打开 `/guestbook/`（6 条顶层/8 条评论）：亮色与暗色 52 个文字叶节点 **badLeaves=0**（页脚 5.96/8.18、extras 5.96/8.18、博主标签 5.39/8.39、置顶 5.38/6.09、头像 7.61/6.16）；线上表单占位符亮 5.96 / 暗 8.18、前缀标签 8.71 / 8.61、输入文字 16.61 / 14.08、发送禁用 4.79 / 6.14。
+- **验证（agent-browser 真实渲染，preview 4331，CSS 清理前/后两轮一致）**：
   - 表单（新篇文章评论区）：亮色占位符 5.96、文字 16.61、前缀标签 8.71、页脚 5.96、计数 5.96、预览按钮 13.92、发送禁用 4.79、启用 6.05、Markdown 图标 5.96、focus 边框 5.84；暗色占位 8.18、文字 14.08、标签 8.61、页脚 8.18、发送禁用 6.14、启用 8.18、Markdown 8.18、focus 8.06。
   - **真实评论列表（本地 preview `/guestbook/` 已连线上后端，8 条真实评论、52 个文字叶节点）**：旧 CSS 下 1.35~2.85 的低对比元素（extras / 时间 / 点赞数 / 未激活排序 / 博主 / 置顶 / 页脚 / 头像）全部修复；新 CSS 下亮色与暗色 **52/52 全部 ≥4.5:1（badLeaves=0）**，`min` 均达标；头像图标亮 7.61 / 暗 6.16。
   - 390px 视口 `scrollWidth=390` 无横向溢出，评论表单与列表正常换行；亮色/暗色截图目检清晰可读；`agent-browser errors` 空。

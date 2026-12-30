@@ -2049,7 +2049,7 @@
 
 | 项 | 值 |
 |---|---|
-| 本地 HEAD | **（第八十六批发布提交，与 GitHub main 相等，工作区干净）**；精确 SHA 以现查为准 |
+| 本地 HEAD | **`3336925`（第八十六批发布提交），与 GitHub main 相等，工作区干净**；收尾仅追加 HANDOFF 文档提交，精确 SHA 以现查为准 |
 | 线上 | **V0.1.140**（2026-12-30 第八十六批原子切换后实测），https://devchentop.cn/（**56 index.html**；文章 31 篇，手册系列只留 `/posts/ccnewtools-manual-v1117/`） |
 | 刚做完 | **第八十六批：恢复 `WorkStationForOne`（Electron 版个人 AI 工作站）项目卡，新增项目状态 `paused`「暂时停止」，与 Rust 重写的 `WorkStationRust` 并存；`githubCards.json` 恢复其快照、关于页恢复「暂时停止」分组与 GitHub 卡片，项目总数 10。博客 0.1.139→0.1.140。** 上一批（第八十五批）：项目/关于页改 WorkStationRust，但误把旧项目整体删除，本批按用户要求恢复保留。 |
 | 门禁基线 | 第八十三批：`build` 0（**56 index.html / 57 page(s) 含 404 / 583 文件**，Pagefind 33 页 12788 词）/ `check` 0（**0 error 0 warning 8 hint，112 文件**，为既有 deprecation）/ `tsc` 0 / `docs:check` 0 error 1 warning（注入余量 **361 B**）。 |
@@ -3811,6 +3811,7 @@ about 死链、邮箱 mailto 与文本不一致、空 h1 兜底、`/about/` 重�
 - **未动**：`ProjectCard.astro` 无需改（`isActive` 只对 published/developing 用主色，paused 自动走中性色）；`projects/index.astro` 的筛选脚本按 `data-status` 通用匹配，无需改 JS。
 - **门禁与产物**：`build` exit 0（57 page(s)，Pagefind 33 页 12813 词）；`check` 0 error / 0 warning / 8 hint；`tsc` exit 0；`docs:check` exit 0。dist `projects`：10 张卡（WorkStationRust developing 置顶、ChenMeridian developing、CCNewTools published、亦林博客 developing、**WorkStationForOne paused**、5 张 archived），筛选按钮 `全部 / 已发布 / 开发中 / 暂时停止 / 已归档`，WorkStationForOne 卡片徽标「暂时停止 · 2026」、源码链接指向其 GitHub；`about`：12 张 GitHub 卡含 WorkStationForOne、「十个项目」、三个分组。
 - **预览实测（agent-browser，preview 4331）**：`/projects/` 10 卡；点「暂时停止」筛选后仅显示「WorkStationForOne 个人工作站」1 张，徽标/图标/说明/技术栈/源码链接正常（截图确认），点「全部」恢复 10 张；`/about/` 新文案与 12 张卡正确，版本 V0.1.140。
+- **部署与线上复验**：`dist` tar 19050403 B、SHA256 `c3abef5b1c94b6bc08e405bdf7ea99d36608b900ad9a9f5f095553ec46fb1f15`（本机/远端一致）；部署时 SSH 两次连接超时、重试成功，备份 `dist_backup_20261230_145336` 后原子切换，时间戳备份共 **22 个**、盘 35%，删 `/tmp` 上传包与脚本。公网 `/projects/` 200 / 228019 B（10 卡、`data-status="paused"` 1 张、含 WorkStationForOne 与 WorkStationRust、筛选含「暂时停止」）、`/about/` 200 / 202744 B（含暂时停止分组、12 张 GitHub 卡、含 `ks3356143/WorkStationForOne`、十个项目），两页均含 `V0.1.140`。线上真实 Chrome：`/projects/` 10 卡，点「暂时停止」只显示「WorkStationForOne 个人工作站」，点「全部」恢复；`/about/` 12 卡且 `ks3356143/WorkStationForOne` 卡片存在，版本 V0.1.140。
 
 ### 下次开工先看这里（2026-12-30 第八十六批恢复 WorkStationForOne 后）
 

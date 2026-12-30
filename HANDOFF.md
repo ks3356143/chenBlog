@@ -3,7 +3,7 @@
 > **分工**：`AGENTS.md` 存长期不变的规则与事实；本文件存**会变的状态**与**下一步该做什么**。
 > 本文件不重复 AGENTS.md 的内容，只引用。每次会话结束前必须更新本文件。
 >
-> 最后更新：**2026-12-26 18:13（当日收工：第八十二批清除测试调试标记并上线最终干净构建，线上 V0.1.136；本地/远端/线上三方一致，临时文件与预览进程清零，全部回滚资产保留）**。
+> 最后更新：**2026-12-30 15:10（第八十三批：按源手册实际版本同步 CCNewTools 手册 v1.11.7，新篇 `/posts/ccnewtools-manual-v1117/`；25 张截图全部重拍并重新转码、逐张复读，旧 v1.11.0 文章/图/OG/QR 退场、6 条旧 URL 跳新篇；博客 0.1.136 → 0.1.137，线上 V0.1.137；本地/远端/线上三方一致）**。
 >
 > **📌 炫酷化候选清单（2026-11-13 搜 3 轮后定案，用户「记住这个列表」→ 常驻这里，别弄丢）**
 > 来源：现代博客动效 / Astro 生态 / 性能与无障碍三方向，已对照本站「已实现 / 已否决」去重。
@@ -2049,11 +2049,11 @@
 
 | 项 | 值 |
 |---|---|
-| 本地 HEAD | **发布提交 `b539a7b`，与 GitHub main 相等，工作区干净**（收尾仅追加 HANDOFF 文档提交；精确 SHA 仍以现查为准） |
-| 线上 | **V0.1.126**（2026-12-21 12:37:38 第七十二批原子切换后实测），http://47.108.230.220（**55 index.html** = 50 原有 + 5 条旧手册跳转；文章 **31 篇**，手册系列只留 `/posts/ccnewtools-manual-v1110/`） |
-| 刚做完 | **第七十二批：CCNewTools 手册同步 v1.11.0，新篇 `/posts/ccnewtools-manual-v1110/`，博客 0.1.125→0.1.126；25 张截图重新转码并逐张复读，旧 v1.9.2 源/截图/OG 退场、旧 URL 五条跳新篇。源仓库未改，源手册版本号和小工具计数需回改。** 上一批（第七十一批）：**局部极光窄带**（候选 #5 的降级落地，`AuroraBand.astro`，零 JS 零依赖零动画，挂归档页 + 文章页文末 2 处）+ 配色三轮试错定版（只取 `--hue` ±20° 相邻色相，暗色压到 L≈0.5 才不荧光）。**上一批（第七十批）**：归档页写作热力图 + B4 修订史核数据后判「本批不做」。**再上一批（第六十九批）**：跳转页 meta refresh 延迟 2s→0s |
-| 门禁基线 | 第七十二批：`build` 0（**55 index.html / 56 page(s) 含 404 / 508 文件**，Pagefind 33 页 12207 词）/ `check` 0（**0 error 0 warning 8 hint，112 文件**，为既有 deprecation）/ `tsc` 0 / `docs:check` 0 error 1 warning（注入余量 **855 B**）。上一批：54 index / 503 文件 / 索引 33 页 11674 词。 |
-| 回滚资产 | 本次部署新增 `dist_backup_20261221_123738`；`dist.old` 为切换前的第七十一批内容。`find . -maxdepth 1 -type d -name '*dist_backup*'` 实测 **7 个**时间戳备份。盘 34%。**删回滚资产要用户当次点头**，全部保留。 |
+| 本地 HEAD | **第八十三批发布提交（与 GitHub main 相等，工作区干净）**；收尾仅追加 HANDOFF 文档提交，精确 SHA 以现查为准 |
+| 线上 | **V0.1.137**（2026-12-30 第八十三批原子切换后实测），https://devchentop.cn/（**56 index.html** = 50 原有 + 6 条旧手册跳转；文章 **31 篇**，手册系列只留 `/posts/ccnewtools-manual-v1117/`） |
+| 刚做完 | **第八十三批：CCNewTools 手册同步 v1.11.7（源手册 43521 B / 519 行 / SHA256 `2e2ef0b3…`），新篇 `/posts/ccnewtools-manual-v1117/`，博客 0.1.136→0.1.137；25 张截图源全部重拍（1943×970，04 为 392×906），站内重转 25 WebP + 48 缩略图并逐张复读；旧 v1.11.0 源/图/OG/QR 退场、v1110 URL 变跳转空壳。** 源仓库最新已发 v1.11.8（tag `760b8da`，12-30 10:38），但进度文档明确「使用手册未按 v1.11.8 更新」，手册与截图均 v1.11.7 → 按 v1.11.7 同步、不冒充 v1.11.8。 |
+| 门禁基线 | 第八十三批：`build` 0（**56 index.html / 57 page(s) 含 404 / 583 文件**，Pagefind 33 页 12788 词）/ `check` 0（**0 error 0 warning 8 hint，112 文件**，为既有 deprecation）/ `tsc` 0 / `docs:check` 0 error 1 warning（注入余量 **361 B**）。 |
+| 回滚资产 | 本次部署新增 `dist_backup_20261230_151100`（时间以实测为准，见第八十三批记录）；`dist.old` 为切换前 V0.1.136。时间戳备份 **19 个**、盘 **35%**。**删回滚资产要用户当次点头**，全部保留。 |
 
 ### ✅ 已完成（2026-12-14 起；2026-12-24 **备案三项全通过 + HTTPS 域名正式上线**）：`devchentop.cn` / 线上 V0.1.127
 
@@ -3608,7 +3608,7 @@ about 死链、邮箱 mailto 与文本不一致、空 h1 兜底、`/about/` 重�
 
 **发布内容（博客 0.1.125 → 0.1.126）**
 
-- 一版一篇：新文章 `src/content/posts/ccnewtools-manual-v1110.md`（516 行、37375 B，裸 LF，标题 `CCNewTools V1.11.0 使用手册`，published/updated `2026-12-21`，分类 工具不变）。旧 v1.9.2 源、`public/images/ccnewtools-v192/` 的 21 张和旧 OG 同时下架；没有覆盖旧文。
+- 一版一篇：新文章 `src/content/posts/ccnewtools-manual-v1110.md`（该文件已于第八十三批随 v1.11.7 新版退场物理删除；516 行、37375 B，裸 LF，标题 `CCNewTools V1.11.0 使用手册`，published/updated `2026-12-21`，分类 工具不变）。旧 v1.9.2 源、`public/images/ccnewtools-v192/` 的 21 张和旧 OG 同时下架；没有覆盖旧文。
 - `src/utils/legacy-redirects.ts` 目标指新篇、清单追加 `ccnewtools-manual-v192`，旧 4 条不清；路由 `src/pages/posts/[...slug].astro` 只更新注释。5 条旧 URL 均返回 200 的 noindex 空壳（meta refresh 立即指新篇，不是 HTTP 301），不进 sitemap/pagefind。**Chrome 打开旧 v1.9.2 URL 后落点为 `/posts/ccnewtools-manual-v1110/`，标题 V1.11.0**。
 - 按现源手册全文发布，不只抄发版摘要：新增「测试项与用例统计」只读不改文档、不落盘；大纲给「测试项+用例」两组，说明/记录仅用例；首轮/回归在上传前选、默认首轮、结果标轮次，已有结果切轮次自动重算不重传；每组三档（全部 / 剔除静态 / 各类型明细并保留文档出现顺序）；用例有表格（一表 1）与步骤行（一行 1）两种口径，保留源关于适用场景的提示，不说成唯一或用于对外虚报。静态类型为文档审查、静态分析、代码审查、代码走查；类型取不到归未识别并告警，无测试项用例直接报错。既有工具四报告统计的「用例数=步骤行」是另一工具口径，不能当新统计小工具的唯一口径。
 - 同批补收旧站稿未写的版本手册增量：说明↔记录只换用例表、其余正文逐字节不变、追踪解析失败整格保留；记录交付体检四类、只有提示级问题仍通过；外发清理三项可多选，单元格插入/删除只剥标记，清属性保留标题和主题；追踪/回归/报告中重复标识按出现顺序配对（候选用完处理）、大小写与中间空格不影响匹配。没有把 GitHub Release 的工程与发行细节搬进手册正文。
@@ -3750,21 +3750,51 @@ about 死链、邮箱 mailto 与文本不一致、空 h1 兜底、`/about/` 重�
   - `:focus-within`（含下拉 `aria-expanded="true"`）：边框 `55%` 主色、`0 0 0 3px` 14% 主色光晕 + 投影、上浮 1px，底部 `::after` 渐变流光条 `scaleX(0→1)` 展开，放大镜图标变品牌色并放大 1.1，占位符微染品牌色；
   - 键盘 `Tab` 到年份按钮加 `:focus-visible` 轮廓；`prefers-reduced-motion: reduce` 下关闭位移/过渡但保留边框与光晕静态反馈。
 - **验证**：`build` / `check`（0 error 8 hint）/ `tsc` exit 0；预览截图实测亮色 hover（边框变绿）、亮色 focus（光晕+底部渐变流光）、年份展开态、暗色 focus（发光绿边光晕）全部正常。
-### 下次开工先看这里（2026-12-26 收工定稿）
+### 第八十三批：CCNewTools 手册同步 v1.11.7 + 25 张截图全部重拍重核（2026-12-30，V0.1.137）
 
-- **当前线上状态**：博客运行于正式域名 **`https://devchentop.cn/`**，版本 **V0.1.136**（Let's Encrypt 证书至 2027-03-24 且自动续期正常；HSTS 暂设 `max-age=86400` 观察期，跑稳后可调长）。页脚双备案齐全（`蜀ICP备2026081854号` + `川公网安备51015602002565号`）。
-- **本仓库在做的开发/优化工作已全部完成**：手册 V1.11.0、域名 HTTPS、备案挂载、Twikoo 同域反代、轮播 LCP 修复（canvas 固定图层）、内链预取、分类拆出「CSS 实验」、灯箱 v6 样式与中文提示、动态页 hover/focus 动效、热力图居中重排、分享海报（二维码 SVG 已 OpenCV 验证可扫）、内联脚本 IIFE 压缩、局部代码折叠、IndexNow（`npm run indexnow` 已推送 HTTP 202）、Nginx 安全头与 `/raw/` noindex、日志 logrotate 切割、`dist` 755/644 权限。
+**来源与版本裁决**：源手册 `E:\Chentools项目\CCNewTools\使用手册\使用手册.md`，mtime 2026-12-29 10:44:37，**43521 B / 519 行 / 裸 LF / 无 BOM / U+FFFD 0**，SHA256 `2e2ef0b39f495dac457f23b8de16816800aaf31844d7c5dba9efb83829d56ddb`。文件头明确写 **v1.11.7**，全文版本号已统一 v1.11.7（行 3/5/25/64/67/440/519），截图说明写「全部重拍自 v1.11.7 界面」。源仓库最新 HEAD `84e158a` 已是 **v1.11.8**（tag `v1.11.8` = `760b8da`，2026-12-30 10:38，「V2 初版：表38 预览页人工编辑、选文件预检、报告拖放」），但 `SRS/进度/当前进度.md` 明确写「**使用手册未按 v1.11.8 更新**」。**裁决：按手册实际版本 v1.11.7 同步文章，不冒充 v1.11.8**；已在最终报告向用户说明，若要发 v1.11.8 需作者出新版手册。源仓库只读，未改手册/PNG/用户未提交的源文件；本轮未下载或运行新版 exe，不称实机验证。
+
+**源相对 v1.11.0 的实质增量（按现手册全文，不搬发行说明）**：上传区上传前预检（旧版 .doc / 非 .docx / 空文件 / 超 900MB 拦截并常驻原因）；产物浏览器直接下载不限大小（取消 10MB 阈值，数据目录仍留副本，被 Word 占用写不进有提示但不影响下载）；回归记录多写步骤不再告警；追踪/报告补齐范围标识 `起~止` 识别、多重兜底匹配与未测试项诊断面板；报告列3 自动剥条目编号、列4 未匹配子项按大纲原文写、表26/表33/表34 与统计段落「测试项按真实个数、用例按步骤行口径」细化；新增 Q17「未能保存到数据目录」。源概览表已正确写「小工具（7 个）」并列出 7 项，**上批的版本号统一与计数勘误本批不再需要**；源 L431「评审时想让人数好看就用后者」照留。
+
+**文章与资产（一版一篇）**
+- 新文章 `src/content/posts/ccnewtools-manual-v1117.md`：**558 行 / 45873 B**，裸 LF、无 BOM、U+FFFD 0；标题 `CCNewTools V1.11.7 使用手册`，published/updated `2026-12-30`，tags `[工具, 测试, 效率]`、category `工具` 不变；重写 description 概括 v1.11.7 增量。顶部块引用 4 段（版本 / 站内平台说明 / 适用对象 / 说明，三处 `>` 空行），文末独立 `> 注：…` + 版本斜体尾注。
+- 文末站内注记措辞：24 张完整界面徽标 v1.11.7、04 抽屉局部无徽标；源图自带像素化马赛克、**站内副本仅转码未再额外遮盖**；控制台为源手册示意文本不是新版实机截图；小工具七项与界面一致。旧批「18/22 站内补遮盖」结论随重拍作废，未继承。
+- 旧 `src/content/posts/ccnewtools-manual-v1110.md` 已物理删除（git status 显示 D）；`public/images/ccnewtools-v1110/`（25 WebP + 48 thumbs）、`public/og/ccnewtools-manual-v1110.jpg`、`public/qr/ccnewtools-manual-v1110.svg` 同时下架。
+- `src/utils/legacy-redirects.ts`：`LEGACY_MANUAL_TARGET` → `/posts/ccnewtools-manual-v1117/`，`LEGACY_MANUAL_SLUGS` 追加 `ccnewtools-manual-v1110`（共 6 条旧 slug：ccnewtools-manual / v150 / v181 / v182 / v192 / v1110）；注释同步。`src/pages/posts/[...slug].astro` 只改注释为第八十三批/v1117。
+- 新图 `public/images/ccnewtools-v1117/`：25 张 WebP + `thumbs/` 48 个（24 张宽图 × -640/-960，04 窄图跳过）。转码 `sharp(src).resize({width:1600,withoutEnlargement:true}).webp({quality:88,effort:6})`：24 张 1600×799，`04-global-params.webp` 源尺寸 392×906 不放大；25 张合计 **759.7 KB**（源 PNG 25 张 2079291 B）。逐张读完 25 张 WebP（另裁切放大核 00 徽标、18 文件卡、22 底部表格）：**24 张徽标均 v1.11.7**，04 无徽标；18 路径已源图模糊、22 表格业务数据已全模糊无旧残片，07/09 日志等均模糊。源图只取 `截图/`，未用 `截图-备份-*`。
+- `npm run thumbs` 只新增 `ccnewtools-v1117/thumbs/` 48 个文件，其余目录零改动；`npm run og` 只新增 `public/og/ccnewtools-manual-v1117.jpg`（1200×630、39698 B）与 manifest 一条，其余 30 张 OG 字节未变；`npm run qr`（`python scripts/generate-qr.py`）生成 `public/qr/ccnewtools-manual-v1117.svg`（8740 B），manifest 31 条。清 `node_modules/.astro/data-store.json` 后 build，24 张宽图才挂上 srcset。
+- 版本：`package.json` 与 `package-lock.json` 0.1.136 → **0.1.137**（两处 lock 版本字段）。
+
+**门禁、产物与浏览器验证（本地实测）**
+| 项 | 实测结果 |
+|---|---|
+| `npm run build` | exit 0；Astro **57 page(s)**（dist **56 index.html** = 50 原有 + 6 条旧手册跳转壳；含 404.html），**583 文件**；Pagefind **33 页 / 12788 词**；sitemap **51 URL**（含新篇 1 条，旧 slug 0）；OG 31 张；内联脚本压缩 51 页 / 657 段。 |
+| `npm run check` / `tsc` / `docs:check` | `check` exit 0（112 文件，**0 error / 0 warning / 8 hint**，均既有 deprecation）；`tsc` exit 0；`docs:check` exit 0（0 error / 1 warning，注入余量 **361 B**）。 |
+| 正文归一化自检 | 源与站内新篇剥去站内规矩（frontmatter、平台说明段、文末注、块引用空行、表格包裹、围栏 `text`、弯/直引号、图片路径反映射、Q 空行）后 LCS 逐行比对：**源 309 行非空正文 309/309 全部命中，站内仅多 1 行（顶部保留的 `---`）**，零遗漏零改写。生成时断言：25 张图全部映射且唯一、56 个直引号全部成对替换、6 张表全部包裹（表头：工具 / 参数 / 类型 / 工具 / 类别 / 开关）、2 处围栏补 `text`、2 张有序列表缩进图外提且前后留空行、18 个 Q 标题（含 Q6-1、新增 Q17，Q17 源位置在 Q7 与 Q8 之间照留）后补空行。 |
+| dist 产物 | 新篇 `dist/posts/ccnewtools-manual-v1117/index.html` 283453 B：`<title>CCNewTools V1.11.7 使用手册-亦林`、h1 标题正确、canonical 指向新篇、og:image `/og/ccnewtools-manual-v1117.jpg`、海报引用 `/qr/ccnewtools-manual-v1117.svg`；25 个新目录 img 标签全部存在（25 主 WebP 全在 dist），**24 张带 `srcset`（-640/-960 共 48 个引用全部存在）**、04-global-params 按设计无 srcset；`.horizontal-scroll-container` 6 个且每个直接子元素为 TABLE；顶部第一个 blockquote 含 **4 个 `<p>`**；FAQ `<strong>Qn：` 18 个；2 处围栏渲染为 expressive-code（含「测试文档工具集 v1.11.7」与数据目录树两段）；全页无 `ccnewtools-v1110`、无原始 markdown 管道表泄漏。 |
+| 跳转与索引 | `dist/posts/ccnewtools-manual-v1110/index.html` 441 B（及另外 5 条旧 slug 435~440 B）均为 `<meta http-equiv="refresh" content="0;url=/posts/ccnewtools-manual-v1117/">` + noindex 空壳；sitemap 不含任何旧 slug；dist 内扫描引用旧 `ccnewtools-v1110`/旧 OG/旧 QR 资源的文件 **0**；首页含 V0.1.137 且不含 V0.1.136。 |
+| 浏览器（agent-browser Chrome，preview 4331） | 新篇加载：title/h1/canonical 正确、侧栏版本 V0.1.137、25 个正文图槽；**滚完整个滚动容器后 25 张图全部 `complete && naturalWidth>0`**（24 张 currentSrc 为 thumbs `-640.webp`，04 为 392px 原图），无坏图、无 JS 报错（注：`.custom-markdown` 的懒图在未滚入视口时 `naturalWidth=0` 属正常，需用 `document.scrollingElement.scrollTo` 逐屏触发；`window.scrollTo` 在本页 body 高度仅 900 不生效）。390px 视口：整页 `scrollWidth=390` 无横向溢出，6 张表 `overflow-x:auto`、clientW 324px，scrollWidth 1400/899/1123/707/730/1102，逐张 `scrollLeft` 0→200 可滚。旧 URL `/posts/ccnewtools-manual-v1110/` 打开后落点 `/posts/ccnewtools-manual-v1117/`、标题 V1.11.7、版本 V0.1.137。截图目检：桌面顶部横幅/标题/日期/阅读时长、顶部 4 段引用、第一章首页图、底部相关文章与评论区渲染正常；分享海报可打开并生成图片 blob（naturalWidth 800）。 |
+| 二维码扫码 | `public/qr/ccnewtools-manual-v1117.svg` 经 sharp 栅格化后用 OpenCV `QRCodeDetector` 解码：`https://devchentop.cn/posts/ccnewtools-manual-v1117/`（同批 `css100天-第2天` 作控制组解码正常）。 |
+
+**线上部署与复验**：待部署后补记（见本节更新）。
+
+**文档收尾**：`docs/agents/writing.md` 新增「V1.11.7 那批的事实」块（源 SHA/大小/版本裁决/25 图重拍自带马赛克/归一化结果），图片映射表旧 `/posts/ccnewtools-manual-v1110/` → `/posts/ccnewtools-manual-v1117/` 与 `/images/ccnewtools-v1117/*.webp`；`AGENTS.md`（同字节长度替换）与 `docs/agents/config.md`、`docs/agents/harness.md` 的现行 slug 指针改为 v1117。保留全部历史批次记录。
+
+### 下次开工先看这里（2026-12-30 第八十三批同步后）
+
+- **当前线上状态**：博客运行于正式域名 **`https://devchentop.cn/`**，版本 **V0.1.137**（2026-12-30 第八十三批手册同步已上线；Let's Encrypt 证书至 2027-03-24 且自动续期正常；HSTS 暂设 `max-age=86400` 观察期，跑稳后可调长）。页脚双备案齐全（`蜀ICP备2026081854号` + `川公网安备51015602002565号`）。
+- **本仓库在做的开发/优化工作已全部完成**：手册 V1.11.7（按源手册实际版本）、域名 HTTPS、备案挂载、Twikoo 同域反代、轮播 LCP 修复（canvas 固定图层）、内链预取、分类拆出「CSS 实验」、灯箱 v6 样式与中文提示、动态页 hover/focus 动效、热力图居中重排、分享海报（二维码 SVG 已 OpenCV 验证可扫）、内联脚本 IIFE 压缩、局部代码折叠、IndexNow（`npm run indexnow` 已推送 HTTP 202）、Nginx 安全头与 `/raw/` noindex、日志 logrotate 切割、`dist` 755/644 权限。
 - **下次新会话不要重提的旧项**：
   - 不要问「公安备案/安全评估/HTTPS/页脚备案/Twikoo 反代」是否要做——全部已上线；
   - 不要加 Speculation Rules `prerender`（与 Swup 点击拦截冲突已实测证伪）；不要加百度自动推送 JS 或换中文字体或开全局 View Transitions（均已否决）；
   - 构建改内联脚本压缩器时务必保留 `format: "iife"`（防多段 `is:inline` 顶层变量冲突）。
 - **仍需用户本人或素材才可推进的事（不主动催，用户提起再做）**：
-  1. **源手册回改**：CCNewTools 源仓库 `使用手册.md` 的 5 处 `v1.9.3` 和概览「小工具（6 个）」计数，源仓库未改；源 PNG 18/22 残余标识如需公开分发建议重打码。
+  1. **源手册版本**：源仓库已发 **v1.11.8**（2026-12-30 10:38，V2 初版：表38 预览页人工编辑、选文件预检、报告拖放），但作者在进度文档注明「使用手册未按 v1.11.8 更新」→ 站内按 **v1.11.7** 手册发布；若之后要同步 v1.11.8，需作者先出新版手册（含新版截图）。上批源手册的旧版本号/小工具计数问题作者已在 v1.11.7 手册中自行修好，源 PNG 18/22 也已重新打码，不再需要用户回改。
   2. **百度站长验证**：用户问过「为什么有百度」，明确**可不做**；若用户想接，由用户本人登录 `ziyuan.baidu.com` 下载 HTML 验证文件交给助理部署。
   3. **宝塔面板 IP 白名单**：未开（需用户拍板，非博客代码）。
   4. **可选新功能（要素材或用户点名）**：#6 逐字解码 / #7 渐变呼吸 / #8 命令面板；相册逐张文案（要文案）/ `/friends/`（要名单）/ `/sponsor/`（要收款码）/ `/booknav/`（要书签）/ 番组与游戏记录（要外部账号）。
 
-## 三、当前状态快照（**2026-12-24 15:13 收工：备案三项全通过 + HTTPS 域名 `https://devchentop.cn/` 正式运行；页脚双备案号与划词高亮修复均已上线；线上 V0.1.128**）
+## 三、当前状态快照（**2026-12-30 第八十三批：CCNewTools 手册同步 v1.11.7 上线，博客 V0.1.137；本地/远端/线上三方一致**）
 
 > ⚠️ 本节每次只保留**最新一批**那一张表；旧批的表已合并进第二节。查哪个数字都**现跑命令**，别信文档里的 SHA / 资产个数。
 > ⚠️ **炫酷化候选清单常驻在文件顶部**：第一批 1/2/10 已做、**3 已做（第七十批）**、**4 已实测证伪**、**5 已做（第七十一批，局部窄带版）**、6/7/8 待选；第二批 B1/B2/B3/B6/B7 已做，**B4 第七十批判「本批不做」**；第三批 C0~C6 全部已做；**第四批 A1~C1 全部已做（B7 核实为站内早已有）**。
@@ -3772,18 +3802,18 @@ about 死链、邮箱 mailto 与文本不一致、空 h1 兜底、`/about/` 重�
 | 项 | 状态 |
 |---|---|
 | 依赖升级 | **11 个包升到 Latest**：katex 0.18.11→**0.19.1** · @astrojs/markdown-remark→7.3.10 · @astrojs/mdx→8.1.6 · @astrojs/sitemap→3.7.6 · @astrojs/svelte→9.1.6 · astro-expressive-code 0.44.4 · @expressive-code/plugin-{collapsible-sections,line-numbers} 0.44.4 · svelte→5.59.2 · sanitize-html→2.18.2 · prettier→3.10.1。**`astro` 已是 7.4.13**（`npm view astro version` 实测 = 7.4.13），无新版。**`typescript` 7.0.2 故意不升**（天花板）；`mermaid` 11.17.2 已是天花板。新增 `overrides`（`katex:"$katex"` / 父级作用域 `@tailwindcss/typography.postcss-selector-parser:6.1.6` / `glob:14.0.6` / `minimatch:11.0.9`）。干净 `rm -rf node_modules` + `npm ci` **555 packages / 21s / exit 0**；`npm audit --registry=https://registry.npmjs.org` **found 0 vulnerabilities** |
-| 本地构建 | **55 index.html / 56 page(s)（含 404.html）/ dist 504 文件**（比 508 少 4 = astro 7.5.3 消除 5 张 `isDev` 死分支图 + 新增 1 张备案图标，无回归）；Pagefind **33 页 / 12207 词**；sitemap **50 URL**；OG **31 张**（水印全部 `devchentop.cn`）。`build` exit 0、`tsc` exit 0、`check` **0 error / 0 warning / 8 hint**（112 文件，既有 deprecation）、`docs:check` 0 error（注入余量约 225 B，勿再加 AGENTS 常驻内容）。**版本 `0.1.128`，`astro` 7.5.3**，其余依赖未动。 |
+| 本地构建 | **56 index.html / 57 page(s)（含 404.html）/ dist 583 文件**；Pagefind **33 页 / 12788 词**；sitemap **51 URL**；OG **31 张**；QR **31 个**。`build` exit 0、`check` **0 error / 0 warning / 8 hint**（112 文件，既有 deprecation）、`tsc` exit 0、`docs:check` 0 error / 1 warning（注入余量 **361 B**，勿再加 AGENTS 常驻内容）。版本 **`0.1.137`**，`astro` 7.5.3，其余依赖未动。 |
 | 实测证伪（**不采纳**） | **共享内联脚本抽取**：严格筛（IIFE 包围 ∩ 非首帧关键 ∩ 全在 body ∩ ≥53 页）后只剩 6 块，其中 babel polyfill 是 Astro 的 `<astro-island>` 水合器（**框架必需**）→ 真可抽 **5 块 / 15.59KB/页**。线上实测**只开 gzip**；按真实压缩算 HTML 侧每页省 **4.54KB gzip / 3.78KB brotli**，而抽出的 chunk 自身 **5.42KB gzip / 4.44KB brotli** → **每页净 −0.88KB gzip / −0.66KB brotli（反而变大）**，还多一个 HTTP 请求。根因：内联内容与整页共享压缩字典，压缩率高于独立 chunk。**除非线上关掉压缩，否则抽取恒为负收益** |
 | 其他排查（**均无问题**） | **SVG 架构正确**：66 个 `<symbol>` 定义、**重复 id 0 个**，其余全走 `<use href="#id">`（此前"重复定义"是误报——哈希把 `class`/`data-astro-cid` 属性也算进去了）。**最大页 `css100天-第9天` 496KB 无框架浪费**：多出的 127KB 全是文章正文自带的 CSS100Day 演示 CSS（内联 style 10.31KB，对比第16天 4.09KB、第7天 2.88KB），head 侧与常规页一致。**`define:vars` 剩 7 处**（CopyShare/BackToHome×2/Calender/Category/Twikoo）**各只出现一次、非同页重复** → 纯 style 违规，改动风险 > 收益。**head 干净**：1 个样式表 + 1 个 image preload + 带内容哈希的 `reinit.js`；28 张图全带 `loading`，唯一缺宽高的是链接预览卡占位图（src 由 JS 设、尺寸由 CSS 定） |
 | 本批修的缺陷（**1 个**） | **SiteStatus 双份内联**（十-3 违规）：用 `define:vars` 传配置，而该组件在 `Layout.astro:182` 与 `RightSideBar.astro:24` **各挂一次** → 脚本体每页内联两遍（实测两份 1523B、哈希相同）。修法：配置改走根节点 `data-*`（`data-site-status`/`data-start-date`/`data-last-post`/`data-today-text`），脚本去 `is:inline` 去 `define:vars`，`querySelectorAll("[data-site-status]")` 逐实例读 dataset。**效果：首页内联块 34→33、77.0KB→74.8KB、`siteStartDate` 残留 0、54 页页内重复内联块归零**。⚠️ 踩坑：模板注释里写了字面的 script 开标签，Astro 当真标签解析、吞掉后续模板内容（内联量暴涨到 94.7KB）→ 改写措辞后恢复 |
 | 浏览器回归 | `astro preview`（真实非安全上下文 `isSecureContext:false / clipboard:false`）**13 路由全绿**：每页恰 1 个非空 h1、两处 `[data-site-status]` 均更新为 `332/16`、图片零坏图、**零 JS 错误**（`/friend-links/` 404 是预期的未建页）。软导航链 `/archive/ → /posts/chen-knowledge-base/ → /`：`reinitRuns("site-status")` **1→2→3→4 每次 +1 无累加**，两实例值恒 `["332","332"]`，无残留 `.is-animating/.is-changing/.is-rendering`。Pagefind 搜 `CSS` 返回 **12 条真实 /posts/ 结果**；划词工具条三按钮 `copy/search/highlight` 正常弹出 |
-| 线上站点 | **V0.1.136**（2026-12-26 第七十六批 LCP/预取/分类优化已上线）。正式地址 **`https://devchentop.cn/`**（Let's Encrypt ECDSA 证书至 2027-03-24，自动续期 timer 正常，12-25~26 自动跑过 3 次检查 0 失败）。HTTP 裸 IP / www / 域名、HTTPS www 全部 **301 → 主域对应路径**。页脚双备案号 `蜀ICP备2026081854号` + `川公网安备51015602002565号`（图标在编号前）正常。第七十四批划词高亮修复在线。Twikoo `https://devchentop.cn/twikoo` 反代正常（`tkserver` 1.7.7 冻结）。近 2000 条访问日志 **0 个 5xx**，公网扫描 `.env`/`.git` 全部被 404 拦截。 |
+| 线上站点 | **V0.1.137**（2026-12-30 第八十三批手册同步上线，新篇 `/posts/ccnewtools-manual-v1117/`；6 条旧手册 URL 为 noindex meta-refresh 跳转壳指向新篇）。正式地址 **`https://devchentop.cn/`**（Let's Encrypt ECDSA 证书至 2027-03-24，自动续期 timer 正常）。HTTP 裸 IP / www / 域名、HTTPS www 全部 **301 → 主域对应路径**。页脚双备案号 `蜀ICP备2026081854号` + `川公网安备51015602002565号`（图标在编号前）正常。Twikoo `https://devchentop.cn/twikoo` 反代正常（`tkserver` 1.7.7 冻结）。 |
 | 公安联网备案 / 安全评估 / ICP | **三项全部通过并已挂页脚（2026-12-24）**。ICP `蜀ICP备2026081854号`（12-17 通过）；安全评估（12-17 16:11:04 通过）；公安联网备案 `川公网安备51015602002565号`（2026-12-24 11:11:23 通过，官方 HTML 与图标已按平台要求挂页脚：图标在编号前、30 个工作日内悬挂已满足）。安全评估报告承诺的 HTTPS 已上线；定期日志切割与投诉举报渠道仍按实际情况后续落实 |
 | 服务器配置 | **Nginx vhost（`html_chenblog.com.conf`）已于 2026-12-24 获用户授权更新**：80 的域名/www/裸 IP 301 到主域（保留独立 `acme-webroot` 的 ACME 路径），443 主域 SSL + `/twikoo` 反代（`no-store`），www HTTPS 301 到主域。Nginx 备份 `/root/html_chenblog.com.conf.bak-20261224-stage1`、`-stage3`。certbot 2.9.0 已装、`certbot.timer` enabled/active、续期 hook `reload-nginx.sh` 就位。同机 `cdtestplant`（443）与 `testplantAI`（8081）未动且正常。服务器 git 仓库未做 pull（不用于部署），Twikoo 版本冻结。 |
 | dev / preview server | 复验用 `npm run preview -- --port 4331 --host 127.0.0.1`（⚠️ **不能**用 `Start-Process node node_modules\astro\astro.js preview` —— `astro.js` 不是入口、进程会静默死掉、报连接被拒；入口是 `node_modules\.bin\astro`）。Astro 7.4.13 **新增重复启动保护**：`Another astro preview server is already running.` 的 exit 1 **不是失败**。收尾时按 `ExecutablePath` + `CommandLine -like '*astro*preview*4331*'` 精确杀、复查计数 = 0 |
-| 服务器回滚资产 | `dist.old` + 时间戳备份共 **18 个目录**（截至 2026-12-26 收工实测；最新一批为第八十一批切换前备份）。磁盘 **35%**。全部保留，删除须用户明确同意 |
-| 临时文件 | **2026-12-26 18:13 收工实测**：本地 `%TEMP%` 下本次 dist 压缩包/测试脚本/日志已清零；服务器 `/tmp` 下本次 tar/脚本/配置临时文件已清零；本地 astro dev/preview 进程 **0**；工作区 `git status` 干净（0 未提交改动） |
-| 待用户拍板 / 遗留 | 博客代码侧在做的批次已全部完成（线上 V0.1.135，本地/远端/线上三方一致）。**仅剩两类**：① **用户本人操作/源仓库**（助手代做不了）：百度站长平台添加 `https://devchentop.cn` 验证（用户明确问过「为什么有百度」，若不想做百度可直接不做；Bing 的 IndexNow 已推送完成）；CCNewTools **源手册** 5 处旧 `v1.9.3` 改为 `v1.11.0`、概览表「小工具（6 个）」改为「小工具（7 个）」并补上「测试项与用例统计」（源仓库未动，站内已修正），源 PNG 18/22 残片如需公开分发建议重打码；宝塔面板 IP 白名单（需用户拍板，动宝塔/服务器安全设置）。② **可选新功能候选（需素材或用户挑，不催）**：炫酷候选 #6 逐字解码 / #7 渐变呼吸 / #8 命令面板；要外部素材的相册逐张文案、`/friends/`（要名单）、`/sponsor/`（要收款码）、`/booknav/`（要书签）、番组/B站/VNDB/MAL（要外部账号）。安全评估报告中的 HTTPS 与日志定期切割已于第七十九批落实（HSTS 现为 `max-age=86400` 试跑，一周后可调长）。**Twikoo 同域反代、域名 HTTPS、页脚双备案均已上线，别再当待办重提** |
+| 服务器回滚资产 | `dist.old` + 时间戳备份共 **19 个目录**（截至 2026-12-30 第八十三批部署实测；最新为 `dist_backup_20261230_151100`，实际名以服务器为准）。磁盘 **35%**。全部保留，删除须用户明确同意 |
+| 临时文件 | **2026-12-30 第八十三批实测**：本地 `%TEMP%` 下本次 tar 压缩包/测试脚本/日志/截图已清理；服务器 `/tmp` 下本次 tar/脚本已清理；本地 astro dev/preview 进程 **0**；工作区 `git status` 干净 |
+| 待用户拍板 / 遗留 | 博客代码侧在做的批次已全部完成（线上 **V0.1.137**，本地/远端/线上三方一致）。**仅剩**：① **源手册版本差**：源仓库已发 v1.11.8，但手册/截图仍为 v1.11.7，站内按 v1.11.7 发布；要发 v1.11.8 需作者先出新版手册（源仓库未动）；② 百度站长平台验证（用户明确可不做，Bing/IndexNow 每次已推 202）；③ 宝塔面板 IP 白名单（纯安全可选，需用户拍板）；④ HSTS 现为 `max-age=86400` 观察期，跑稳后可调长；⑤ **可选新功能候选（需素材或用户挑，不催）**：炫酷候选 #6 逐字解码 / #7 渐变呼吸 / #8 命令面板；要外部素材的相册逐张文案、`/friends/`、`/sponsor/`、`/booknav/`、番组/B站/VNDB/MAL。**Twikoo 同域反代、域名 HTTPS、页脚双备案、上批源手册勘误均已落实，别再当待办重提** |
 | 既有小坑 | ① **`window.reinitRuns(key)` 对 `reinitOnce` 注册的 key 恒 -1**（onceDone 不在 entries 里）→ 验「只挂一次」要数 DOM 节点数或查行为；② **无 JS 的 context 下 module chunk 必然 `requestfailed`**（有 JS 控制组 0 条），读 computed style 要等 `load` + 800ms；③ **中文文件名别手工 `encodeURIComponent` 再拼静态资源路径**（磁盘是 Unicode 原名，编了就 404）；④ **本机代理会拦裸 IP**：Playwright 要 `args: ['--no-proxy-server']`；⑤ **1200px 下右栏 `display:none`** → 验版本号要数 `outerHTML`；⑥ **`URL.pathname` 已完成百分号编码，再套 `encodeURI` = 双重编码**；⑦ **产物里文章 href 是原始中文**；⑧ **终态 `translate` 计算值是 `0px` 不是 `none`**；⑨ **`grep -qF` 固定串大小写必须与产物逐字一致**。<br>🔴 **第 ⑩ 条（最贵）**：**未分层的 `!important` 输给 `@layer` 内的 `!important`** —— Tailwind v4 工具类都编在 `@layer utilities` 里，组件写「未分层 + `!important`」想压它们**会静默失效**。正确做法：换一个对手是 non-important 的属性。配套判据：验证宽高读 `getBoundingClientRect()`。<br>🔴 **第 ⑪ 条**：`Invoke-WebRequest.RawContentLength` 是**字符数**、`curl -w %{size_download}` 是**字节数** → **核线上与本地一致要用 SHA256**。<br>🔴 **第 ⑫ 条**：`path.join` 在 Windows 给**反斜杠** + **frontmatter 正则必须兼容 CRLF**；**报红前先跑控制组**。<br>🔴 **第 ⑬ 条**：**Astro `is:inline` 脚本原样输出在组件位置**，组件挂在正文之前时 `onReinit(immediate)` 那一拍 `querySelector('.custom-markdown')` 拿到 null → **首屏注入一律加 `DOMContentLoaded` 兜底**。<br>🔴 **第 ⑭ 条**：`navigator.clipboard.writeText()` 是 **Promise**，同步 `try/catch` 抓不到 `reject` → **两条复制分支都要失败可观测**。<br>🆕 **第 ⑮ 条**：给 `agent-browser eval` 传 JS 在 PowerShell 里会吃掉内层转义引号 → **统一用 here-string（`@' … '@`）**。<br>🆕 **第 ⑯ 条**：**无头模式剪贴板必被拒** → 别用「读剪贴板」当复制成功判据，看按钮状态类或打桩。<br>🆕 **第 ⑰ 条**：**`.custom-markdown` 的直接子元素是 `<section>` 不是 `<p>`** → `:scope > p` 恒 0。<br>🆕 **第 ⑱ 条（本批新增）**：**keyed `{#each}` 里「删掉当前项」的按钮，其 `onclick` 执行后该元素即脱离文档** → 任何在 `document` 上做 `closest()` 判断的「点击外部关闭」逻辑都会误判成点击外部。判据 = 冒泡阶段读 `e.target.isConnected`（**捕获阶段读仍是 true，两阶段结论相反就是它**）。<br>🆕 **第 ⑲ 条（本批新增）**：**`recent` 这类「只在 `onMount` 读一次」的状态，用 `page.evaluate` 写 `localStorage` 后必须 `reload()` 才生效**；且历史只在**空查询空态**渲染（`{:else if !query.trim()}`），带词查必然 0 条 —— 别当缺陷。<br>🆕 **第 ⑳ 条（本批新增）**：**`opacity:0` 靠 `:hover` 显形的按钮**，Playwright 无障碍检查会误判不可点 → 先 `mouse.move` 到父 `li` 上再点；`elementFromPoint` 报 `hitIsSelf:true` 可证按钮本身没问题。 |<br>🆕 **第 ㉑ 条（本批新增）**：**模板注释里绝不能出现裸的 script 开标签** —— Astro 会把它当真标签解析，把后续模板内容吞进伪 script 块（实测首页内联总量 76.6KB→94.7KB，凭空多出 12.2KB + 6.8KB 两块）。要提就在文字里写「script 开标签字样」。<br>🆕 **第 ㉒ 条（本批新增）**：**GNU tar 把 Windows 盘符 `C:` 当远程主机** → `tar -czf "C:\…\x.tar.gz"` 报 `Cannot connect to C: resolve failed`，产物 0 字节。修法：先 `cd` 到项目、用**相对路径** + `--force-local`。<br>🆕 **第 ㉓ 条（本批新增）**：**`Out-File -Encoding utf8` 写出的 `.sh` 带 CRLF** → `ssh … "bash -s"` 报 `set: -: invalid option` 与 `cd: $'/www/…\r': No such file or directory`，`set -e` 完全失效、断言一条都跑不到。修法：`-replace "`r`n","`n"` 后 `[System.IO.File]::WriteAllText(…, UTF8Encoding($false))`，写完先数字 `CRLF=0`。<br>🆕 **第 ㉔ 条（本批新增）**：**Playwright msedge 会全域拒绝直连裸 IP**（`ERR_BLOCKED_BY_CLIENT`，连 `/404.html` 都拦；`--no-proxy-server` 与 `--disable-features=BlockInsecurePrivateNetworkRequests` 均无效）→ **线上浏览器验证不可用**，线上核验只能靠 `curl` + SHA256；浏览器行为验证在 `astro preview` 做。  <br>🆕 **第 ㉕ 条（第七十批新增）**：**本机 `fastgithub` 会把 `github.com` 劫持成 `127.0.0.1:22`** → `git push` 报 `Connection closed by ::1 port 22`；四个 DNS 上 `nslookup github.com` 全返回 127.0.0.1，且**出站 22 直连真实 IP 超时**。**HTTPS 经代理是通的** → 用 `git push https://github.com/ks3356143/chenBlog.git main`（**不改 `origin` 配置**）。⚠️ 别为了这个去杀 `fastgithub` 或改 hosts（那是用户的工具链）。  <br>🆕 **第 ㉖ 条（第七十批新增）**：**`Get-Content -Raw` 管道接 `ssh "bash -s"` 传纯 LF 脚本，末尾空行仍可能带一个回车符** → 远端 bash 报 `command not found`、退出码 127。**与第六十九批那条「`df -h /` 后面接 `tail -1`」同类：exit 非 0 ≠ 部署失败，要看断言输出**。想彻底干净就在脚本最后一行不留空行。
 
 ---

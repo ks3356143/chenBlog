@@ -42,7 +42,7 @@ harness 注入链 = `~/.dsh/AGENTS.md` → `AGENTS.md` → `AGENTS.local.md`，*
 
 - 线上地址：**https://devchentop.cn/**（2026-12-24 起正式域名 + HTTPS；裸 IP 与 www 301 到主域）
 - 文章 **31 篇**（26 篇中文 URL 的 CSS100Day/CodePen + 4 篇 ASCII slug 的技术文 + 1 篇 `/posts/chen-knowledge-base/`）；
-  手册系列**同一产品一版一篇、只留最新版**（现为 `/posts/ccnewtools-manual-v1110/`；5 篇旧版源文件已**物理删除**，旧 URL 留 meta-refresh 跳转页指向 v1110），
+  手册系列**同一产品一版一篇、只留最新版**（现为 `/posts/ccnewtools-manual-v1117/`；6 篇旧版源文件已**物理删除**，旧 URL 留 meta-refresh 跳转页指向 v1117），
   UI 和提交信息全部为中文
 
 ### 参考源（用户说"参考"时，默认指这两个）

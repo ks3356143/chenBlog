@@ -3,7 +3,7 @@
 > **分工**：`AGENTS.md` 存长期不变的规则与事实；本文件存**会变的状态**与**下一步该做什么**。
 > 本文件不重复 AGENTS.md 的内容，只引用。每次会话结束前必须更新本文件。
 >
-> 最后更新：**2026-12-30 16:12（第九十一批：About Me 其余全部章节整体优化润色——知识库 / 关于本站 / 项目 / 联系方式 / 结尾；用户已定稿的开头两句与「现在在做什么」三条保持不动；博客 0.1.144 → 0.1.145，线上 V0.1.145）**。
+> 最后更新：**2026-12-30 16:55（第九十二批：跨年加固——页脚版权年份按站点时区 + 客户端每年自动翻转（并修 `©2026ChenBlog` 缺空格）；动态年份筛选、归档分组/日期、日历、文章日期展示统一按 Asia/Shanghai 取年月日，消除跨年凌晨与海外访客的年份/日期错位；博客 0.1.145 → 0.1.146，线上 V0.1.146）**。
 >
 > **📌 炫酷化候选清单（2026-11-13 搜 3 轮后定案，用户「记住这个列表」→ 常驻这里，别弄丢）**
 > 来源：现代博客动效 / Astro 生态 / 性能与无障碍三方向，已对照本站「已实现 / 已否决」去重。
@@ -2050,8 +2050,8 @@
 | 项 | 值 |
 |---|---|
 | 本地 HEAD | **`3336925`（第八十六批发布提交），与 GitHub main 相等，工作区干净**；收尾仅追加 HANDOFF 文档提交，精确 SHA 以现查为准 |
-| 线上 | **V0.1.145**（2026-12-30 第九十一批原子切换后实测），https://devchentop.cn/（**56 index.html**；文章 31 篇，手册系列只留 `/posts/ccnewtools-manual-v1117/`） |
-| 刚做完 | **第九十一批：About Me 其余章节整体优化（用户「其他关于我部分全部优化和修改吧」）——📚 我的个人知识库（重新开头、22 篇正文写实）、🛠️ 关于本站（第一人称、补「写代码踩的坑/小工具/生活碎片」）、⭐ 项目（三组文案理顺、blockquote 合并）、📫 联系方式（更口语 + 加 [留言板](/guestbook/) 链接）、结尾（更利落）；开头两句与「现在在做什么」三条未动。博客 0.1.144→0.1.145。** 上一批（第九十批）：「现在在做什么」重写三条。 |
+| 线上 | **V0.1.146**（2026-12-30 第九十二批原子切换后实测），https://devchentop.cn/（**56 index.html**；文章 31 篇，手册系列只留 `/posts/ccnewtools-manual-v1117/`） |
+| 刚做完 | **第九十二批：跨年加固（用户「全面检查下，马上2027了」）。① 页脚版权年份改按站点时区输出 + 新客户端脚本每分钟/导航后同步（跨年不重新部署也会翻到 2027），并修 `©️ 2026ChenBlog` 缺空格；② 动态页年份筛选/`data-year` 原用 `getUTCFullYear()`，2027-01-01 00:30（+08:00）会被分进 2026 → 改按 `timezone`；③ 归档页年分组与 `月-日` 原用访客本机日期的 `getFullYear/getMonth/getDate` → 改站点时区；④ 日历整段 inline 脚本同样改为站点时区（格子、今天高亮、月份/年份视图、文章列表）；⑤ PostMeta/Cover/RecommendedPost/RSS 页文章日期显式传 `siteConfig.timezone`；新增 `getDatePartsInTimeZone` / `getYearInTimeZone`（date-utils.ts）。博客 0.1.145→0.1.146。** 上一批（第九十一批）：About 其余章节整体优化。 |
 | 门禁基线 | 第八十三批：`build` 0（**56 index.html / 57 page(s) 含 404 / 583 文件**，Pagefind 33 页 12788 词）/ `check` 0（**0 error 0 warning 8 hint，112 文件**，为既有 deprecation）/ `tsc` 0 / `docs:check` 0 error 1 warning（注入余量 **361 B**）。 |
 | 回滚资产 | 本次部署新增 `dist_backup_20261230_144101`（第八十四批切换前 V0.1.137）；`dist.old` 为切换前内容；时间戳备份 **20 个**、盘 35%。**删回滚资产要用户当次点头**，全部保留。 |
 
@@ -3879,9 +3879,25 @@ about 死链、邮箱 mailto 与文本不一致、空 h1 兜底、`/about/` 重�
 - **门禁与验证**：`build` exit 0（57 page(s)，Pagefind 33 页 12822 词）；`check` 0 error / 0 warning / 8 hint；`tsc` exit 0；`docs:check` exit 0。dist `about/index.html`：h2「🎨 现在在做什么/📚 我的个人知识库/🛠️ 关于本站/⭐ 项目/📫 联系方式」、h3「在做的/暂时停止/早期与归档/最早的两个（2022）」、12 张 GitHub 卡片全在、Now 节 3 个 li、留言板链接在、新文案全在、旧措辞 0 残留、无原始 markdown 泄漏、V0.1.145。preview 截图目检顶部/知识库/项目/联系方式渲染正常。
 - **部署与线上复验**：`dist` tar 19053303 B、SHA256 `8774d49de17418ab9c01766b509d54f4eb88a254313b47c8eb9fdcf0f4ef7261`（本机/远端一致）；备份 `dist_backup_20261230_161350` 后原子切换，时间戳备份共 **27 个**、盘 35%，删 `/tmp` 上传包与脚本。公网 `https://devchentop.cn/about/` 200 / 202885 B：V0.1.145、开头两句与 Now 三条保留、KB/Site/Projects/Contact/Ending 新文案全在、旧措辞 0 残留、12 张 GitHub 卡片；线上真实 Chrome 读到六节标题、新文案、版本 V0.1.145。
 
-### 下次开工先看这里（2026-12-30 第九十一批 About 整体优化后）
+### 第九十二批：跨年加固（2027 就绪）+ 全站日期时区统一（2026-12-30，V0.1.146）
 
-- **当前线上状态**：博客运行于正式域名 **`https://devchentop.cn/`**，版本 **V0.1.145**（2026-12-30；Let's Encrypt 证书至 2027-03-24 且自动续期正常；HSTS 暂设 `max-age=86400` 观察期，跑稳后可调长）。页脚双备案齐全（`蜀ICP备2026081854号` + `川公网安备51015602002565号`）。About 页已全部优化（开头两句 + 现在三条 + 其余章节润色）。
+- **用户需求**：「全面检查下，马上2027了，你看还有什么修改的吗（全栈）」。
+- **全站扫查结论**：写死的「2026」只剩历史内容（2026 年发表的文章/动态/相册/projectsConfig 年份/githubCards 快照），均不该改；版权页是唯一的「当前年份」静态输出点；与跨年相关的日期逻辑分布见下。
+- **发现并修复的问题**：
+  1. **页脚版权年份是构建期写死的**：`Footer.astro` 原 `new Date().getFullYear()` 只在构建时算一次、页面无任何客户端更新 → 不重新部署的话 2027 年仍显示 2026。改为服务端按 `siteConfig.timezone` 输出 + 新增 `<script>`（打包为 `Footer.astro_astro_type_script_index_0_lang.*.js`，全站加载）：`syncCopyrightYear()` 用 `Intl.DateTimeFormat("en-US", {year:"numeric", timeZone:"Asia/Shanghai"})` 取当前年，首屏后立即同步、`onReinit("copyright-year")` 导航后再同步、`setInterval` 每分钟同步（页面长开跨年也翻）。
+  2. **版权行缺空格**：原输出 `©️ <span>2026</span>ChenBlog. All Rights Reserved.`（`</span>` 后直接接文字）→ 补一个空格为 `</span> ChenBlog`。构建产物 50 个正常页已核 `</span> ChenBlog` 且无 `</span>ChenBlog`。
+  3. **动态页年份筛选按 UTC 取年**：`DynamicFeed.svelte` 三处 `getUTCFullYear()`（years 派生、filtered 派生、`entry.dataset.year`）。2027-01-01 00:30（+08:00）= 2026-12-31T16:30Z → 会归进 2026 组，而显示时间是 2027-01-01 00:30（`timezone` 渲染），分组与显示矛盾。改 `getYearInTimeZone(it.published, timezone)`。
+  4. **归档页按访客本机时区取年月日**：`ArchivePannel.svelte` 是 `client:load` 组件、客户端水合时重算，`published.getFullYear()/getMonth()/getDate()` 对海外访客（如 UTC-5）会把 2026-12-30T00:00Z 的文章显示成 12-29、跨年文章分错年。改 `getDatePartsInTimeZone(date, siteConfig.timezone)`（年分组 + `月-日` 显示）。
+  5. **日历整段 inline 脚本用访客本机时区**：`Calender.astro` 的 `postDateMap`、`availableYears`、今天高亮、月份/年份视图的有文章圆点、月文章列表全部用 `getFullYear/getMonth/getDate`。在 inline 脚本内加 `partsInTZ` / `nowParts`（`Intl.DateTimeFormat(..., {timeZone: siteTimeZone})`，`siteTimeZone` 由 frontmatter 的 `siteConfig.timezone` 经 `define:vars` 传入）；所有取年月日处改用它。仅 `new Date(currentYear, currentMonth + 1, 0).getDate()` 这个求当月天数的日历算术保留本地运算（无时区语义）。
+  6. **文章日期展示未显式传时区**：`PostMeta.astro`、`Cover.astro`、`RecommendedPost.astro`（SSR + 客户端兜底 `data-timezone`）、`rss/index.astro`（保持原 `zh-CN` 的 `12/30` 格式，只加 `timeZone`）全部传 `siteConfig.timezone`；`RecommendedPost` 客户端原 `toISOString().substring(0,10)` 改为 `Intl.DateTimeFormat("en-CA", {..., timeZone})`。
+  7. **新增工具**：`src/utils/date-utils.ts` 导出 `DateParts`、`getDatePartsInTimeZone(dateInput, timeZone?)`（返回 `{year, month(0-11), day, hour, minute}`）、`getYearInTimeZone`。
+- **核过、不动**：`WritingHeatmap.astro` 用 UTC 访问器是刻意设计（published 裸日期 = UTC 零点，构建期算好静态输出）；`api/linkPreview.json.ts`、`llms.txt.ts`、`sitemap`、`SEO.astro` JSON-LD（`toISOString`）、`rss.xml.js`/`atom.xml.js`（RFC 822/RFC3339）均正确；`SiteStatus.astro` 的运行天数/最后活动用 `new Date()` 客户端实时算，2027 自动递增；`SiteInfo.astro` 构建时间已带 `timeZone`；`siteStartDate: "2026-01-01"` 是站点诞生日不能改；`projects/gallery/dynamic` 等 2026 是历史年份内容；备案号 `蜀ICP备2026081854号` 是编号不能改。
+- **版本**：`package.json` / `package-lock.json` 0.1.145 → **0.1.146**。
+- **门禁与验证**：`build` exit 0（57 page(s)，Pagefind 33 页 12822 词）；`check` 0 error / 0 warning / 8 hint；`tsc` exit 0；`docs:check` exit 0。dist 巡检：50 个正常页均含 `copyright-year` 与 `Footer` 同步脚本（另 6 个旧手册跳转空壳无页脚属预期）、无 `</span>ChenBlog` 旧空格缺失、无异常年份；页脚输出 `©️ 2026 ChenBlog. All Rights Reserved.`；日历 inline 脚本含 `partsInTZ`/`siteTimeZone`；归档年分组 `2026`、日期 `12-30`；动态页年份选项（全部年份 / 2026）、筛选 2026 正常；日历 2026-12-30 今日高亮、文章点选正常；RSS 说明页保持 `12/30` 格式；预览无 JS 错误。时区边界用 Node 验：`2027-01-01T00:30+08:00` 在 Asia/Shanghai → 2027-01-01 00:30（UTC → 2026-12-31 16:30）；`Intl ... Asia/Shanghai` 对 2027-01-01 00:01 CST 给 `2027`、对 2026-12-31 23:59 CST 给 `2026`。
+
+### 下次开工先看这里（2026-12-30 第九十二批跨年加固后）
+
+- **当前线上状态**：博客运行于正式域名 **`https://devchentop.cn/`**，版本 **V0.1.146**（2026-12-30；已做 2027 跨年加固：页脚版权年份自动翻年、动态/归档/日历/文章日期统一站点时区；Let's Encrypt 证书至 2027-03-24 且自动续期正常；HSTS 暂设 `max-age=86400` 观察期，跑稳后可调长）。页脚双备案齐全（`蜀ICP备2026081854号` + `川公网安备51015602002565号`）。About 页已全部优化。
 - **本仓库在做的开发/优化工作已全部完成**：手册 V1.11.7（按源手册实际版本）、域名 HTTPS、备案挂载、Twikoo 同域反代与评论区配色 AA、轮播 LCP 修复（canvas 固定图层）、内链预取、分类拆出「CSS 实验」、灯箱 v6 样式与中文提示、动态页 hover/focus 动效、热力图居中重排、分享海报（二维码 SVG 已 OpenCV 验证可扫）、内联脚本 IIFE 压缩、局部代码折叠、IndexNow、Nginx 安全头与 `/raw/` noindex、日志 logrotate 切割、`dist` 755/644 权限、2027 公告、项目页 WorkStationRust。
 - **下次新会话不要重提的旧项**：
   - 不要问「公安备案/安全评估/HTTPS/页脚备案/Twikoo 反代」是否要做——全部已上线；
@@ -3901,12 +3917,12 @@ about 死链、邮箱 mailto 与文本不一致、空 h1 兜底、`/about/` 重�
 | 项 | 状态 |
 |---|---|
 | 依赖升级 | **11 个包升到 Latest**：katex 0.18.11→**0.19.1** · @astrojs/markdown-remark→7.3.10 · @astrojs/mdx→8.1.6 · @astrojs/sitemap→3.7.6 · @astrojs/svelte→9.1.6 · astro-expressive-code 0.44.4 · @expressive-code/plugin-{collapsible-sections,line-numbers} 0.44.4 · svelte→5.59.2 · sanitize-html→2.18.2 · prettier→3.10.1。**`astro` 已是 7.4.13**（`npm view astro version` 实测 = 7.4.13），无新版。**`typescript` 7.0.2 故意不升**（天花板）；`mermaid` 11.17.2 已是天花板。新增 `overrides`（`katex:"$katex"` / 父级作用域 `@tailwindcss/typography.postcss-selector-parser:6.1.6` / `glob:14.0.6` / `minimatch:11.0.9`）。干净 `rm -rf node_modules` + `npm ci` **555 packages / 21s / exit 0**；`npm audit --registry=https://registry.npmjs.org` **found 0 vulnerabilities** |
-| 本地构建 | **56 index.html / 57 page(s)（含 404.html）/ dist 583 文件**；Pagefind **33 页 / 12822 词**；sitemap **51 URL**；OG **31 张**；QR **31 个**。`build` exit 0、`check` **0 error / 0 warning / 8 hint**（112 文件，既有 deprecation）、`tsc` exit 0、`docs:check` 0 error / 1 warning（注入余量 **361 B**）。版本 **`0.1.145`**，`astro` 7.5.3。 |
+| 本地构建 | **56 index.html / 57 page(s)（含 404.html）/ dist 583 文件**；Pagefind **33 页 / 12822 词**；sitemap **51 URL**；OG **31 张**；QR **31 个**。`build` exit 0、`check` **0 error / 0 warning / 8 hint**（112 文件，既有 deprecation）、`tsc` exit 0、`docs:check` 0 error / 1 warning（注入余量 **361 B**）。版本 **`0.1.146`**，`astro` 7.5.3。 |
 | 实测证伪（**不采纳**） | **共享内联脚本抽取**：严格筛（IIFE 包围 ∩ 非首帧关键 ∩ 全在 body ∩ ≥53 页）后只剩 6 块，其中 babel polyfill 是 Astro 的 `<astro-island>` 水合器（**框架必需**）→ 真可抽 **5 块 / 15.59KB/页**。线上实测**只开 gzip**；按真实压缩算 HTML 侧每页省 **4.54KB gzip / 3.78KB brotli**，而抽出的 chunk 自身 **5.42KB gzip / 4.44KB brotli** → **每页净 −0.88KB gzip / −0.66KB brotli（反而变大）**，还多一个 HTTP 请求。根因：内联内容与整页共享压缩字典，压缩率高于独立 chunk。**除非线上关掉压缩，否则抽取恒为负收益** |
 | 其他排查（**均无问题**） | **SVG 架构正确**：66 个 `<symbol>` 定义、**重复 id 0 个**，其余全走 `<use href="#id">`（此前"重复定义"是误报——哈希把 `class`/`data-astro-cid` 属性也算进去了）。**最大页 `css100天-第9天` 496KB 无框架浪费**：多出的 127KB 全是文章正文自带的 CSS100Day 演示 CSS（内联 style 10.31KB，对比第16天 4.09KB、第7天 2.88KB），head 侧与常规页一致。**`define:vars` 剩 7 处**（CopyShare/BackToHome×2/Calender/Category/Twikoo）**各只出现一次、非同页重复** → 纯 style 违规，改动风险 > 收益。**head 干净**：1 个样式表 + 1 个 image preload + 带内容哈希的 `reinit.js`；28 张图全带 `loading`，唯一缺宽高的是链接预览卡占位图（src 由 JS 设、尺寸由 CSS 定） |
 | 本批修的缺陷（**1 个**） | **SiteStatus 双份内联**（十-3 违规）：用 `define:vars` 传配置，而该组件在 `Layout.astro:182` 与 `RightSideBar.astro:24` **各挂一次** → 脚本体每页内联两遍（实测两份 1523B、哈希相同）。修法：配置改走根节点 `data-*`（`data-site-status`/`data-start-date`/`data-last-post`/`data-today-text`），脚本去 `is:inline` 去 `define:vars`，`querySelectorAll("[data-site-status]")` 逐实例读 dataset。**效果：首页内联块 34→33、77.0KB→74.8KB、`siteStartDate` 残留 0、54 页页内重复内联块归零**。⚠️ 踩坑：模板注释里写了字面的 script 开标签，Astro 当真标签解析、吞掉后续模板内容（内联量暴涨到 94.7KB）→ 改写措辞后恢复 |
 | 浏览器回归 | `astro preview`（真实非安全上下文 `isSecureContext:false / clipboard:false`）**13 路由全绿**：每页恰 1 个非空 h1、两处 `[data-site-status]` 均更新为 `332/16`、图片零坏图、**零 JS 错误**（`/friend-links/` 404 是预期的未建页）。软导航链 `/archive/ → /posts/chen-knowledge-base/ → /`：`reinitRuns("site-status")` **1→2→3→4 每次 +1 无累加**，两实例值恒 `["332","332"]`，无残留 `.is-animating/.is-changing/.is-rendering`。Pagefind 搜 `CSS` 返回 **12 条真实 /posts/ 结果**；划词工具条三按钮 `copy/search/highlight` 正常弹出 |
-| 线上站点 | **V0.1.145**（2026-12-30 第九十一批 About 其余章节整体优化上线）。正式地址 **`https://devchentop.cn/`**（Let's Encrypt ECDSA 证书至 2027-03-24，自动续期 timer 正常）。HTTP 裸 IP / www / 域名、HTTPS www 全部 **301 → 主域对应路径**。页脚双备案号 `蜀ICP备2026081854号` + `川公网安备51015602002565号` 正常。Twikoo `https://devchentop.cn/twikoo` 反代正常（`tkserver` 1.7.7 冻结）。 |
+| 线上站点 | **V0.1.146**（2026-12-30 第九十二批跨年加固上线）。正式地址 **`https://devchentop.cn/`**（Let's Encrypt ECDSA 证书至 2027-03-24，自动续期 timer 正常）。HTTP 裸 IP / www / 域名、HTTPS www 全部 **301 → 主域对应路径**。页脚双备案号 `蜀ICP备2026081854号` + `川公网安备51015602002565号` 正常。Twikoo `https://devchentop.cn/twikoo` 反代正常（`tkserver` 1.7.7 冻结）。 |
 | 公安联网备案 / 安全评估 / ICP | **三项全部通过并已挂页脚（2026-12-24）**。ICP `蜀ICP备2026081854号`（12-17 通过）；安全评估（12-17 16:11:04 通过）；公安联网备案 `川公网安备51015602002565号`（2026-12-24 11:11:23 通过，官方 HTML 与图标已按平台要求挂页脚：图标在编号前、30 个工作日内悬挂已满足）。安全评估报告承诺的 HTTPS 已上线；定期日志切割与投诉举报渠道仍按实际情况后续落实 |
 | 服务器配置 | **Nginx vhost（`html_chenblog.com.conf`）已于 2026-12-24 获用户授权更新**：80 的域名/www/裸 IP 301 到主域（保留独立 `acme-webroot` 的 ACME 路径），443 主域 SSL + `/twikoo` 反代（`no-store`），www HTTPS 301 到主域。Nginx 备份 `/root/html_chenblog.com.conf.bak-20261224-stage1`、`-stage3`。certbot 2.9.0 已装、`certbot.timer` enabled/active、续期 hook `reload-nginx.sh` 就位。同机 `cdtestplant`（443）与 `testplantAI`（8081）未动且正常。服务器 git 仓库未做 pull（不用于部署），Twikoo 版本冻结。 |
 | dev / preview server | 复验用 `npm run preview -- --port 4331 --host 127.0.0.1`（⚠️ **不能**用 `Start-Process node node_modules\astro\astro.js preview` —— `astro.js` 不是入口、进程会静默死掉、报连接被拒；入口是 `node_modules\.bin\astro`）。Astro 7.4.13 **新增重复启动保护**：`Another astro preview server is already running.` 的 exit 1 **不是失败**。收尾时按 `ExecutablePath` + `CommandLine -like '*astro*preview*4331*'` 精确杀、复查计数 = 0 |

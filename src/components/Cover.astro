@@ -8,6 +8,7 @@ import TypeMechine from "@/components/features/TypeMechine.astro"
 import { Icon } from "astro-icon/components"
 import type { ImageMetadata } from "astro"
 import { formatDateTimeToYYYYMMDDHHmm } from "@/utils/date-utils"
+import { siteConfig } from "@/config/siteConfig"
 
 interface Props {
 	isPostPage?: boolean
@@ -241,14 +242,14 @@ const randomSubtitle = getRandomSubtitle()
 							<div class="banner-post-meta-list flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-white/90 md:text-base">
 								<span class="inline-flex items-center gap-1.5">
 									<Icon name="material-symbols:calendar-month-outline-rounded" class="text-[1.05em]" />
-									<span>发布于 {formatDateTimeToYYYYMMDDHHmm(bannerPostMeta.published, "date")}</span>
+									<span>发布于 {formatDateTimeToYYYYMMDDHHmm(bannerPostMeta.published, "date", siteConfig.timezone)}</span>
 								</span>
 								{bannerPostMeta.updated &&
 									bannerPostMeta.updated.getTime() !== bannerPostMeta.published.getTime() && (
 										<span class="inline-flex items-center gap-1.5">
 											<Icon name="material-symbols:update-rounded" class="text-[1.05em]" />
 											<span>
-												更新于 {formatDateTimeToYYYYMMDDHHmm(bannerPostMeta.updated, "date")}
+												更新于 {formatDateTimeToYYYYMMDDHHmm(bannerPostMeta.updated, "date", siteConfig.timezone)}
 											</span>
 										</span>
 									)}

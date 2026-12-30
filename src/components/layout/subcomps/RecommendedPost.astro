@@ -2,6 +2,7 @@
 import { Icon } from "astro-icon/components"
 import type { PostForList } from "@/utils/content-utils"
 import { formatDateTimeToYYYYMMDDHHmm } from "@/utils/date-utils"
+import { siteConfig } from "@/config/siteConfig"
 import { getPostUrlBySlug, url } from "@/utils/url-utils"
 
 interface Props {
@@ -88,7 +89,7 @@ const reasonOf = (post: PostForList): { label: string; title: string } => {
 									</span>
 								)}
 								<span class="min-w-0 flex-1 truncate">
-									{post.data.description || formatDateTimeToYYYYMMDDHHmm(post.data.published, "date")}
+									{post.data.description || formatDateTimeToYYYYMMDDHHmm(post.data.published, "date", siteConfig.timezone)}
 								</span>
 							</div>
 						</div>
@@ -114,7 +115,7 @@ const reasonOf = (post: PostForList): { label: string; title: string } => {
 				随机推荐
 			</span>
 		</div>
-		<div id="random-posts-list" data-api-url={apiUrl} data-current-id={currentPostId} data-related-ids={relatedIds}>
+		<div id="random-posts-list" data-api-url={apiUrl} data-current-id={currentPostId} data-related-ids={relatedIds} data-timezone={siteConfig.timezone}>
 		</div>
 	</div>
 </div>
@@ -126,6 +127,7 @@ const reasonOf = (post: PostForList): { label: string; title: string } => {
 
 		var apiUrl = container.dataset.apiUrl
 		var currentId = container.dataset.currentId
+		var timezone = container.dataset.timezone || undefined
 		var relatedIds = JSON.parse(container.dataset.relatedIds || "[]")
 		var excludeSet = {}
 		excludeSet[currentId] = true
@@ -184,7 +186,7 @@ const reasonOf = (post: PostForList): { label: string; title: string } => {
 
 				var desc = document.createElement("span")
 				desc.className = "truncate"
-				desc.textContent = post.description || new Date(post.published).toISOString().substring(0, 10)
+				desc.textContent = post.description || new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: timezone }).format(new Date(post.published))
 				meta.appendChild(desc)
 
 				content.appendChild(title)

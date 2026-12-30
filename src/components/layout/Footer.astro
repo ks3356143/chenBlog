@@ -1,8 +1,12 @@
 ---
 import { url } from "@/utils/url-utils"
+import { siteConfig } from "@/config/siteConfig"
 
 // 主页页脚
-const currentYear = new Date().getFullYear()
+// 页脚在 #swup-container 之外（软导航不会替换它），年份必须：
+// ① 构建期按站点时区（Asia/Shanghai）输出当前年，保证无 JS 与首屏正确；
+// ② 客户端脚本每年 1 月 1 日自动刷新 #copyright-year —— 否则纯静态页跨年后仍停在构建那年的年份，要等下次部署。
+const currentYear = new Intl.DateTimeFormat("en-US", { year: "numeric", timeZone: siteConfig.timezone }).format(new Date())
 // 备案信息（2026-12-24 上线 HTTPS 域名时挂载）
 // 公安备案图标必须放在备案编号前面（平台「联网备案信息」红字要求，30 个工作日内悬挂）。
 const icp = {
@@ -26,8 +30,7 @@ const police = {
 				<!-- 自定义Footer -->
 			</div>
 			<div class="m-0.5">
-				©️ <span id="copyright-year">{currentYear}</span>
-				ChenBlog. All Rights Reserved. /
+				©️ <span id="copyright-year">{currentYear}</span> ChenBlog. All Rights Reserved. /
 				<!-- 「订阅」指到说明页 /rss/（人读），「RSS」指到源 /rss.xml（机器读）。
 				     参考站也是这么分工的，别把两个都指到 xml —— 访客点开只会看到一串 XML。 -->
 				<a class="link font-medium text-(--primary) transition" href={url("/rss/")}>订阅</a> /
@@ -67,3 +70,21 @@ const police = {
 		</div>
 	</div>
 </div>
+
+<script>
+	// 版权年份跨年自动更新（页脚在 Swup 容器外、纯静态页面不会在跨年后自动变年份）。
+	// 按站点时区算年，与构建期 currentYear 同口径；不依赖重新部署。
+	import { siteConfig } from "@/config/siteConfig"
+	const siteTimezone = siteConfig.timezone
+	function syncCopyrightYear() {
+		const el = document.getElementById("copyright-year")
+		if (!el) return
+		const y = new Intl.DateTimeFormat("en-US", { year: "numeric", timeZone: siteTimezone }).format(new Date())
+		if (el.textContent !== y) el.textContent = y
+	}
+	syncCopyrightYear()
+	// 每次导航（页脚不换，但防脚本被重新求值）都同步一次
+	window.onReinit("copyright-year", syncCopyrightYear, { delay: 50 })
+	// 页面长时间开着跨年：每分钟查一次（廉价，只比字符串）
+	window.setInterval(syncCopyrightYear, 60_000)
+</script>

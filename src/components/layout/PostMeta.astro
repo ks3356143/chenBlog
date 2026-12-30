@@ -1,6 +1,7 @@
 ---
 import { Icon } from "astro-icon/components"
 import { formatDateTimeToYYYYMMDDHHmm } from "@/utils/date-utils"
+import { siteConfig } from "@/config/siteConfig"
 import { getCategoryUrl, getTagUrl } from "@/utils/url-utils"
 
 // 该组件是展示卡片里面的时间、归属分类信息
@@ -53,7 +54,7 @@ const className = Astro.props.className
 		<div class="meta-icon-regular meta-icon">
 			<Icon name="material-symbols:calendar-today-outline-rounded" class="text-xl" />
 		</div>
-		<span class="px-1.5 text-50 text-sm font-medium">{formatDateTimeToYYYYMMDDHHmm(published, "date")}</span>
+		<span class="px-1.5 text-50 text-sm font-medium">{formatDateTimeToYYYYMMDDHHmm(published, "date", siteConfig.timezone)}</span>
 	</div>
 
 	<!-- 更新时间 -->
@@ -63,7 +64,7 @@ const className = Astro.props.className
 				<div class="meta-icon-regular meta-icon">
 					<Icon name="material-symbols:edit-calendar-outline-rounded" class="text-xl" />
 				</div>
-				<span class="px-1.5 text-50 text-sm font-medium">{formatDateTimeToYYYYMMDDHHmm(updated, "date")}</span>
+				<span class="px-1.5 text-50 text-sm font-medium">{formatDateTimeToYYYYMMDDHHmm(updated, "date", siteConfig.timezone)}</span>
 			</div>
 		)
 	}

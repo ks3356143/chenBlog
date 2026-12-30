@@ -1,6 +1,7 @@
 ---
 import { Icon } from "astro-icon/components"
 import { url } from "@/utils/url-utils"
+import { siteConfig } from "@/config/siteConfig"
 
 interface Props {
 	class?: string
@@ -20,6 +21,9 @@ const calendarDataUrl = url("/api/allPostMeta.json")
 // ⚠️ 这里只能拼字符串、不能用 getPostUrlBySlug：下面那段是 is:inline 脚本，不参与打包，import 不进去。
 // 尾斜杠由模板里的 `${postUrlPrefix}${post.id}/` 补，口径与 getPostUrlBySlug 一致（少一个斜杠就是一次 301）。
 const postUrlPrefix = url("/posts/")
+// 站点时区：文章 published 是 UTC 零点，日历格子 / 年份 / 今天高亮必须按站点时区（Asia/Shanghai）取年月日，
+// 否则跨年凌晨与海外访客会错一天、把文章分到错误年份（2026-12-30 修复）。
+const siteTimeZone = siteConfig.timezone
 ---
 
 <div class:list={["card-base", className]} style={style}>
@@ -105,11 +109,21 @@ const postUrlPrefix = url("/posts/")
 <script
 	is:inline
 	data-swup-ignore-script
-	define:vars={{ monthNames, weekDays, yearText, calendarDataUrl, postUrlPrefix }}
+	define:vars={{ monthNames, weekDays, yearText, calendarDataUrl, postUrlPrefix, siteTimeZone }}
 >
+	// 站点时区下的年月日（month 0-11）。文中 published 为 UTC 毫秒时间戳。
+	function partsInTZ(input) {
+		const d = input instanceof Date ? input : new Date(input)
+		const parts = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: siteTimeZone }).formatToParts(d)
+		const get = (type) => { const p = parts.find((x) => x.type === type); return p ? p.value : "" }
+		return { year: Number(get("year")), month: Number(get("month")) - 1, day: Number(get("day")) }
+	}
+	function nowParts() { return partsInTZ(new Date()) }
+
 	// State variables
-	let displayYear = new Date().getFullYear()
-	let displayMonth = new Date().getMonth()
+	let _now = nowParts()
+	let displayYear = _now.year
+	let displayMonth = _now.month
 	let currentView = "day" // 'day' | 'month' | 'year'
 	let postDateMap = {}
 	let allPostsData = []
@@ -131,12 +145,13 @@ const postUrlPrefix = url("/posts/")
 			const yearsSet = new Set()
 			allPostsData.forEach(post => {
 				const date = new Date(post.published)
-				const dateKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`
+				const dp = partsInTZ(date)
+				const dateKey = `${dp.year}-${String(dp.month + 1).padStart(2, "0")}-${String(dp.day).padStart(2, "0")}`
 				if (!postDateMap[dateKey]) {
 					postDateMap[dateKey] = []
 				}
 				postDateMap[dateKey].push({ id: post.id, title: post.title, published: post.published })
-				yearsSet.add(date.getFullYear())
+				yearsSet.add(dp.year)
 			})
 
 			availableYears = Array.from(yearsSet).sort((a, b) => b - a)
@@ -188,8 +203,8 @@ const postUrlPrefix = url("/posts/")
 		}
 
 		if (resetBtn) {
-			const now = new Date()
-			const isCurrent = displayYear === now.getFullYear() && displayMonth === now.getMonth()
+			const now = nowParts()
+			const isCurrent = displayYear === now.year && displayMonth === now.month
 			resetBtn.style.display = currentView === "day" && isCurrent ? "none" : "flex"
 		}
 
@@ -199,11 +214,11 @@ const postUrlPrefix = url("/posts/")
 	}
 
 	function renderDayView() {
-		const now = new Date()
+		const now = nowParts()
 		const currentYear = displayYear
 		const currentMonth = displayMonth
-		const currentDate = now.getDate()
-		const isCurrentMonth = currentYear === now.getFullYear() && currentMonth === now.getMonth()
+		const currentDate = now.day
+		const isCurrentMonth = currentYear === now.year && currentMonth === now.month
 
 		// 获取月份的第一天是星期几
 		const firstDayOfMonth = new Date(currentYear, currentMonth, 1).getDay()
@@ -271,8 +286,8 @@ const postUrlPrefix = url("/posts/")
 
 		// 获取当月所有文章
 		const currentMonthPosts = allPostsData.filter(post => {
-			const date = new Date(post.published)
-			return date.getFullYear() === currentYear && date.getMonth() === currentMonth
+			const dp = partsInTZ(post.published)
+			return dp.year === currentYear && dp.month === currentMonth
 		})
 
 		// 显示当月文章列表
@@ -289,9 +304,9 @@ const postUrlPrefix = url("/posts/")
 		// Calculate which months have posts for the currently displayed year
 		const monthsWithPosts = new Set()
 		allPostsData.forEach(post => {
-			const date = new Date(post.published)
-			if (date.getFullYear() === displayYear) {
-				monthsWithPosts.add(date.getMonth())
+			const dp = partsInTZ(post.published)
+			if (dp.year === displayYear) {
+				monthsWithPosts.add(dp.month)
 			}
 		})
 
@@ -366,8 +381,8 @@ const postUrlPrefix = url("/posts/")
 		if (postsList) {
 			postsList.innerHTML = currentMonthPosts
 				.map(post => {
-					const date = new Date(post.published)
-					const dateStr = `${date.getMonth() + 1}-${date.getDate()}`
+					const dp = partsInTZ(post.published)
+					const dateStr = `${dp.month + 1}-${dp.day}`
 					return `
           <a href="${postUrlPrefix}${post.id}/" class="flex justify-between items-center text-sm text-neutral-700 dark:text-neutral-300 hover:text-(--primary) dark:hover:text-(--primary) transition-colors px-2 py-1 rounded hover:bg-(--btn-plain-bg-hover)">
             <span class="truncate">${post.title}</span>
@@ -429,8 +444,8 @@ const postUrlPrefix = url("/posts/")
 					// 渲染文章列表
 					postsList.innerHTML = posts
 						.map(post => {
-							const date = new Date(post.published)
-							const dateStr = `${date.getMonth() + 1}-${date.getDate()}`
+							const dp = partsInTZ(post.published)
+							const dateStr = `${dp.month + 1}-${dp.day}`
 							return `
               <a href="${postUrlPrefix}${post.id}/" class="flex justify-between items-center text-sm text-neutral-700 dark:text-neutral-300 hover:text-(--primary) dark:hover:text-(--primary) transition-colors px-2 py-1 rounded hover:bg-(--btn-plain-bg-hover)">
                 <span class="truncate">${post.title}</span>
@@ -466,18 +481,18 @@ const postUrlPrefix = url("/posts/")
 	}
 
 	function resetToToday() {
-		const now = new Date()
-		displayYear = now.getFullYear()
-		displayMonth = now.getMonth()
+		const now = nowParts()
+		displayYear = now.year
+		displayMonth = now.month
 		currentView = "day"
 		renderCalendar()
 	}
 
 	function initCalendar() {
 		// Reset to current date on init
-		const now = new Date()
-		displayYear = now.getFullYear()
-		displayMonth = now.getMonth()
+		const now = nowParts()
+		displayYear = now.year
+		displayMonth = now.month
 
 		fetchData()
 

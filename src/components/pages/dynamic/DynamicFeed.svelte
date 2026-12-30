@@ -6,7 +6,7 @@
 	// 交互三项全部照参考站的编译产物实现：搜索 input 即滤（大小写不敏感）、年份 change 即滤、
 	// 过滤后重置回第 1 页并重算总页数。条目 id 用 `dynamic-<id>` 并写进 URL hash，可直接深链。
 	import { onMount } from "svelte";
-	import { formatDateTimeToYYYYMMDDHHmm } from "@/utils/date-utils";
+	import { formatDateTimeToYYYYMMDDHHmm, getYearInTimeZone } from "@/utils/date-utils";
 
 	let {
 		source = "/api/dynamic.json",
@@ -36,7 +36,7 @@
 	/** @type {string[]} */
 	const years = $derived.by(() => {
 		const set = new Set(
-			items.map((it) => String(new Date(it.published).getUTCFullYear())),
+			items.map((it) => String(getYearInTimeZone(it.published, timezone))),
 		);
 		return [...set].sort((a, b) => Number(b) - Number(a));
 	});
@@ -47,7 +47,7 @@
 		const kw = keyword.toLocaleLowerCase().trim();
 		return items.filter(
 			(it) =>
-				(year === "all" || String(new Date(it.published).getUTCFullYear()) === year) &&
+				(year === "all" || String(getYearInTimeZone(it.published, timezone)) === year) &&
 				(!kw || String(it.searchText ?? "").toLocaleLowerCase().includes(kw)),
 		);
 	});
@@ -146,7 +146,7 @@
 		const entry = q("[data-dynamic-entry]");
 		if (entry) {
 			entry.id = `dynamic-${String(item.id).replace(/[^a-zA-Z0-9_-]/g, "-")}`;
-			entry.dataset.year = String(date.getUTCFullYear());
+			entry.dataset.year = String(getYearInTimeZone(date, timezone));
 		}
 
 		const time = q("[data-dynamic-time]");

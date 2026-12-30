@@ -1,5 +1,7 @@
 <script lang="ts">
     import { getPostUrlBySlug } from "@/utils/url-utils"
+import { getDatePartsInTimeZone } from "@/utils/date-utils"
+import { siteConfig } from "@/config/siteConfig"
 
     interface Post {
         id: string
@@ -44,9 +46,11 @@
 
     const { tags: activeTags, categories: activeCategories, uncategorized: activeUncategorized } = resolveFilters()
 
+    // 用站点时区取月/日/年：归档组件在客户端也会水合重算，直接用访客本机时区会让海外访客看到与文章页不一致的日期
     function formatDate(date: Date) {
-        const month = (date.getMonth() + 1).toString().padStart(2, "0")
-        const day = date.getDate().toString()
+        const parts = getDatePartsInTimeZone(date, siteConfig.timezone)
+        const month = (parts.month + 1).toString().padStart(2, "0")
+        const day = parts.day.toString()
         return `${month}-${day}`
     }
 
@@ -115,7 +119,7 @@
 
     const grouped = filteredPosts.reduce(
         (acc, post) => {
-            const year = post.data.published.getFullYear()
+            const year = getDatePartsInTimeZone(post.data.published, siteConfig.timezone).year
             if (!acc[year]) {
                 acc[year] = []
             }

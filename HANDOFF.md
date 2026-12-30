@@ -3842,6 +3842,7 @@ about 死链、邮箱 mailto 与文本不一致、空 h1 兜底、`/about/` 重�
 - **改动**：仅 `src/content/spec/about.md` 第 3 行：`一个写界面、也写代码的人` → `一个写代码和被AI玩弄的人`（保留「你好，我是 **KisJuyial**（朋友们叫我**叫哥**）——」前缀，其余全文未动）。版本 `package.json` / `package-lock.json` 0.1.141 → **0.1.142**。
 - **状态**：用户明确在「一步一步修改」中，后续句子等他逐条给；本批只改这一句，HANDOFF 不预设下一步内容。
 - **门禁与验证**：`build` exit 0（57 page(s)，Pagefind 33 页 12814 词，比上批 12813 +1 词因新句字数）；`check` 0 error / 0 warning / 8 hint；`tsc` exit 0；`docs:check` exit 0。dist `about/index.html` 含新句、旧句 0 命中、版本 V0.1.142。
+- **部署与线上复验**：`dist` tar 19053062 B、SHA256 `b82aa4c6dd7b2f3dbd010585f27ce10acb4ae6a93afb4cfe1a3ce9f5cbcf4f70`（本机/远端一致）；备份 `dist_backup_20261230_152831` 后原子切换，时间戳备份共 **24 个**、盘 35%，删 `/tmp` 上传包与脚本。公网 `https://devchentop.cn/about/` 200 / 202743 B，含新句、旧句 0 残留、含 `V0.1.142`；线上真实 Chrome 读到「你好，我是 KisJuyial（朋友们叫我叫哥）——一个写代码和被AI玩弄的人。」，版本 V0.1.142。
 
 ### 下次开工先看这里（2026-12-30 第八十八批 About 修改中）
 

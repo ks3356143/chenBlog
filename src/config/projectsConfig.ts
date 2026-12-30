@@ -10,10 +10,10 @@
 //   ⚠️ fa7-brands / simple-icons / fa7-regular / mdi **都没装** —— 照抄参考站的
 //   fa7-brands:github 会把构建打挂（AGENTS 五-29）。GitHub 图标用自带的 "github"。
 //
-// ⚠️ 状态取值：published 已发布 / developing 开发中 / planning 计划中 / archived 已归档。
+// ⚠️ 状态取值：published 已发布 / developing 开发中 / paused 暂时停止 / planning 计划中 / archived 已归档。
 //   页面只为**实际用到的**状态渲染筛选按钮（避免死筛选）。
 
-export type ProjectStatus = "published" | "developing" | "planning" | "archived"
+export type ProjectStatus = "published" | "developing" | "paused" | "planning" | "archived"
 
 export interface Project {
 	/** 唯一标识，仅用于内部 key */
@@ -41,6 +41,7 @@ export interface Project {
 export const statusMeta: Record<ProjectStatus, { label: string; icon: string }> = {
 	published: { label: "已发布", icon: "material-symbols:check-circle-rounded" },
 	developing: { label: "开发中", icon: "material-symbols:progress-activity" },
+	paused: { label: "暂时停止", icon: "material-symbols:pause-circle-outline-rounded" },
 	planning: { label: "计划中", icon: "material-symbols:lightbulb-outline-rounded" },
 	archived: { label: "已归档", icon: "material-symbols:archive-outline-rounded" },
 }
@@ -58,6 +59,17 @@ export const projectsConfig = {
 			tech: ["Rust", "Rune", "SQLite", "AI Agent", "FSRS-6"],
 			year: "2026",
 			featured: true,
+			icon: "material-symbols:space-dashboard-rounded",
+		},
+		{
+			id: "workstation-for-one",
+			name: "WorkStationForOne 个人工作站",
+			description:
+				"个人 AI 工作站（Electron 版）：Windows 上把今日看板、任务清单、Agent 工作区、笔记库与闪卡复习收进一个窗口。Agent 视图直接驱动本机 Claude Code / Codex CLI 对话，工具调用逐次审批、写入前自动留检查点可回退；数据全部落在本机 SQLite，不上传遥测。因内存占用过高，迭代暂时停止，由 Rust 重写版 WorkStationRust 接续。",
+			status: "paused",
+			tech: ["Electron 45", "React 19", "TypeScript", "SQLite", "AI Agent", "FSRS-6"],
+			repo: "https://github.com/ks3356143/WorkStationForOne",
+			year: "2026",
 			icon: "material-symbols:space-dashboard-rounded",
 		},
 		{

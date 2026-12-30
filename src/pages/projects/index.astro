@@ -18,8 +18,8 @@ const sorted = [...projects].sort((a, b) => Number(!!b.featured) - Number(!!a.fe
 
 // 只统计**实际用到的**状态，避免出现"点进去是空列表"的死筛选按钮
 const usedStatuses = [...new Set(projects.map(p => p.status))] as ProjectStatus[]
-// 「全部」之外按固定顺序排（已发布 → 开发中 → 计划中 → 已归档），而不是配置出现顺序
-const statusOrder: ProjectStatus[] = ["published", "developing", "planning", "archived"]
+// 「全部」之外按固定顺序排（已发布 → 开发中 → 暂时停止 → 计划中 → 已归档），而不是配置出现顺序
+const statusOrder: ProjectStatus[] = ["published", "developing", "paused", "planning", "archived"]
 const filterStatuses = statusOrder.filter(s => usedStatuses.includes(s))
 ---
 

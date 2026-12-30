@@ -3877,6 +3877,7 @@ about 死链、邮箱 mailto 与文本不一致、空 h1 兜底、`/about/` 重�
   - 头部两段与「现在在做什么」三条逐字未动（脚本断言确认）；初稿脚本曾漏掉 list 与下一个 `##` 之间的空行，已补回并核验（72 行全 CRLF）。
 - **版本**：`package.json` / `package-lock.json` 0.1.144 → **0.1.145**。
 - **门禁与验证**：`build` exit 0（57 page(s)，Pagefind 33 页 12822 词）；`check` 0 error / 0 warning / 8 hint；`tsc` exit 0；`docs:check` exit 0。dist `about/index.html`：h2「🎨 现在在做什么/📚 我的个人知识库/🛠️ 关于本站/⭐ 项目/📫 联系方式」、h3「在做的/暂时停止/早期与归档/最早的两个（2022）」、12 张 GitHub 卡片全在、Now 节 3 个 li、留言板链接在、新文案全在、旧措辞 0 残留、无原始 markdown 泄漏、V0.1.145。preview 截图目检顶部/知识库/项目/联系方式渲染正常。
+- **部署与线上复验**：`dist` tar 19053303 B、SHA256 `8774d49de17418ab9c01766b509d54f4eb88a254313b47c8eb9fdcf0f4ef7261`（本机/远端一致）；备份 `dist_backup_20261230_161350` 后原子切换，时间戳备份共 **27 个**、盘 35%，删 `/tmp` 上传包与脚本。公网 `https://devchentop.cn/about/` 200 / 202885 B：V0.1.145、开头两句与 Now 三条保留、KB/Site/Projects/Contact/Ending 新文案全在、旧措辞 0 残留、12 张 GitHub 卡片；线上真实 Chrome 读到六节标题、新文案、版本 V0.1.145。
 
 ### 下次开工先看这里（2026-12-30 第九十一批 About 整体优化后）
 

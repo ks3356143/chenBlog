@@ -3,7 +3,7 @@
 > **分工**：`AGENTS.md` 存长期不变的规则与事实；本文件存**会变的状态**与**下一步该做什么**。
 > 本文件不重复 AGENTS.md 的内容，只引用。每次会话结束前必须更新本文件。
 >
-> 最后更新：**2026-12-30 14:37（第八十三批：按源手册实际版本同步 CCNewTools 手册 v1.11.7，新篇 `/posts/ccnewtools-manual-v1117/`；25 张截图全部重拍并重新转码、逐张复读，旧 v1.11.0 文章/图/OG/QR 退场、6 条旧 URL 跳新篇；博客 0.1.136 → 0.1.137，线上 V0.1.137 已部署并复验；本地/远端/线上三方一致）**。
+> 最后更新：**2026-12-30 14:42（第八十四批：侧栏公告更换为 2027 年新文案，博客 0.1.137 → 0.1.138，线上 V0.1.138；本地/远端/线上三方一致）**。
 >
 > **📌 炫酷化候选清单（2026-11-13 搜 3 轮后定案，用户「记住这个列表」→ 常驻这里，别弄丢）**
 > 来源：现代博客动效 / Astro 生态 / 性能与无障碍三方向，已对照本站「已实现 / 已否决」去重。
@@ -2049,11 +2049,11 @@
 
 | 项 | 值 |
 |---|---|
-| 本地 HEAD | **`c969655`（发布提交），与 GitHub main 相等，工作区干净**；收尾仅追加 HANDOFF 文档提交，精确 SHA 以现查为准 |
-| 线上 | **V0.1.137**（2026-12-30 第八十三批原子切换后实测），https://devchentop.cn/（**56 index.html** = 50 原有 + 6 条旧手册跳转；文章 **31 篇**，手册系列只留 `/posts/ccnewtools-manual-v1117/`） |
-| 刚做完 | **第八十三批：CCNewTools 手册同步 v1.11.7（源手册 43521 B / 519 行 / SHA256 `2e2ef0b3…`），新篇 `/posts/ccnewtools-manual-v1117/`，博客 0.1.136→0.1.137；25 张截图源全部重拍（1943×970，04 为 392×906），站内重转 25 WebP + 48 缩略图并逐张复读；旧 v1.11.0 源/图/OG/QR 退场、v1110 URL 变跳转空壳。** 源仓库最新已发 v1.11.8（tag `760b8da`，12-30 10:38），但进度文档明确「使用手册未按 v1.11.8 更新」，手册与截图均 v1.11.7 → 按 v1.11.7 同步、不冒充 v1.11.8。 |
+| 本地 HEAD | **`（第八十四批发布提交，与 GitHub main 相等，工作区干净）**；精确 SHA 以现查为准 |
+| 线上 | **V0.1.138**（2026-12-30 第八十四批原子切换后实测），https://devchentop.cn/（**56 index.html**；文章 31 篇，手册系列只留 `/posts/ccnewtools-manual-v1117/`） |
+| 刚做完 | **第八十四批：侧栏公告换为 2027 文案「2027 已启航！愿新的一年，好奇不减、代码常新，我们一起进步；这里继续记录技术与生活，欢迎常来坐坐！」，博客 0.1.137→0.1.138。纯文案配置改动（`src/config/siteConfig.ts` 的 `announcement.text`）。** 上一批（第八十三批）：CCNewTools 手册同步 v1.11.7，新篇 `/posts/ccnewtools-manual-v1117/`，博客 0.1.136→0.1.137；25 图重拍、旧 v1.11.0 退场。 |
 | 门禁基线 | 第八十三批：`build` 0（**56 index.html / 57 page(s) 含 404 / 583 文件**，Pagefind 33 页 12788 词）/ `check` 0（**0 error 0 warning 8 hint，112 文件**，为既有 deprecation）/ `tsc` 0 / `docs:check` 0 error 1 warning（注入余量 **361 B**）。 |
-| 回滚资产 | 本次部署新增 `dist_backup_20261230_143610`；`dist.old` 为切换前 V0.1.136。时间戳备份 **19 个**、盘 **35%**。**删回滚资产要用户当次点头**，全部保留。 |
+| 回滚资产 | 本次部署新增 `dist_backup_20261230_143610`（第八十三批）与第八十四批切换前时间戳备份（实际名以 `ls -d dist_backup_*` 为准）；`dist.old` 为切换前内容。**删回滚资产要用户当次点头**，全部保留。 |
 
 ### ✅ 已完成（2026-12-14 起；2026-12-24 **备案三项全通过 + HTTPS 域名正式上线**）：`devchentop.cn` / 线上 V0.1.127
 
@@ -3780,9 +3780,17 @@ about 死链、邮箱 mailto 与文本不一致、空 h1 兜底、`/about/` 重�
 
 **文档收尾**：`docs/agents/writing.md` 新增「V1.11.7 那批的事实」块（源 SHA/大小/版本裁决/25 图重拍自带马赛克/归一化结果），图片映射表旧 `/posts/ccnewtools-manual-v1110/` → `/posts/ccnewtools-manual-v1117/` 与 `/images/ccnewtools-v1117/*.webp`；`AGENTS.md`（同字节长度替换）与 `docs/agents/config.md`、`docs/agents/harness.md` 的现行 slug 指针改为 v1117。保留全部历史批次记录。
 
-### 下次开工先看这里（2026-12-30 第八十三批同步后）
+### 第八十四批：侧栏公告换为 2027 年文案（2026-12-30，V0.1.138）
 
-- **当前线上状态**：博客运行于正式域名 **`https://devchentop.cn/`**，版本 **V0.1.137**（2026-12-30 第八十三批手册同步已上线；Let's Encrypt 证书至 2027-03-24 且自动续期正常；HSTS 暂设 `max-age=86400` 观察期，跑稳后可调长）。页脚双备案齐全（`蜀ICP备2026081854号` + `川公网安备51015602002565号`）。
+- **用户需求**：「公告可以换成 2027 年了，你想个内容」。
+- **改动**：仅 `src/config/siteConfig.ts` 的 `announcement.text`：旧「欢迎来到我的博客，在这里可以一起进步，一起学习！2026年起航！」→ 新「**2027 已启航！愿新的一年，好奇不减、代码常新，我们一起进步；这里继续记录技术与生活，欢迎常来坐坐！**」。版本 `package.json` / `package-lock.json` 0.1.137 → **0.1.138**。组件 `src/components/card/Gonggao.astro` 未动（读配置渲染）。
+- **门禁**：`build` exit 0（57 page(s)，Pagefind 33 页 / 12788 词）；`check` 0 error / 0 warning / 8 hint；`tsc` exit 0；`docs:check` exit 0。dist 首页含新公告文本与 `V0.1.138`，旧「2026年起航」0 残留。
+- **预览实测（agent-browser，preview 4331）**：桌面 1280px 公告卡片 280×170、文案四行完整显示、无溢出；亮色与暗色模式均清晰可读；390px 窄屏页面 `scrollWidth=390` 无横向溢出（窄屏下该侧栏卡片随布局隐藏，属既有断点设计）。
+- **部署与线上复验**：见下方状态快照与提交记录。
+
+### 下次开工先看这里（2026-12-30 第八十四批公告更新后）
+
+- **当前线上状态**：博客运行于正式域名 **`https://devchentop.cn/`**，版本 **V0.1.138**（2026-12-30 第八十三批手册同步 v1.11.7 + 第八十四批公告换 2027 文案均已上线；Let's Encrypt 证书至 2027-03-24 且自动续期正常；HSTS 暂设 `max-age=86400` 观察期，跑稳后可调长）。页脚双备案齐全（`蜀ICP备2026081854号` + `川公网安备51015602002565号`）。
 - **本仓库在做的开发/优化工作已全部完成**：手册 V1.11.7（按源手册实际版本）、域名 HTTPS、备案挂载、Twikoo 同域反代、轮播 LCP 修复（canvas 固定图层）、内链预取、分类拆出「CSS 实验」、灯箱 v6 样式与中文提示、动态页 hover/focus 动效、热力图居中重排、分享海报（二维码 SVG 已 OpenCV 验证可扫）、内联脚本 IIFE 压缩、局部代码折叠、IndexNow（`npm run indexnow` 已推送 HTTP 202）、Nginx 安全头与 `/raw/` noindex、日志 logrotate 切割、`dist` 755/644 权限。
 - **下次新会话不要重提的旧项**：
   - 不要问「公安备案/安全评估/HTTPS/页脚备案/Twikoo 反代」是否要做——全部已上线；
@@ -3802,12 +3810,12 @@ about 死链、邮箱 mailto 与文本不一致、空 h1 兜底、`/about/` 重�
 | 项 | 状态 |
 |---|---|
 | 依赖升级 | **11 个包升到 Latest**：katex 0.18.11→**0.19.1** · @astrojs/markdown-remark→7.3.10 · @astrojs/mdx→8.1.6 · @astrojs/sitemap→3.7.6 · @astrojs/svelte→9.1.6 · astro-expressive-code 0.44.4 · @expressive-code/plugin-{collapsible-sections,line-numbers} 0.44.4 · svelte→5.59.2 · sanitize-html→2.18.2 · prettier→3.10.1。**`astro` 已是 7.4.13**（`npm view astro version` 实测 = 7.4.13），无新版。**`typescript` 7.0.2 故意不升**（天花板）；`mermaid` 11.17.2 已是天花板。新增 `overrides`（`katex:"$katex"` / 父级作用域 `@tailwindcss/typography.postcss-selector-parser:6.1.6` / `glob:14.0.6` / `minimatch:11.0.9`）。干净 `rm -rf node_modules` + `npm ci` **555 packages / 21s / exit 0**；`npm audit --registry=https://registry.npmjs.org` **found 0 vulnerabilities** |
-| 本地构建 | **56 index.html / 57 page(s)（含 404.html）/ dist 583 文件**；Pagefind **33 页 / 12788 词**；sitemap **51 URL**；OG **31 张**；QR **31 个**。`build` exit 0、`check` **0 error / 0 warning / 8 hint**（112 文件，既有 deprecation）、`tsc` exit 0、`docs:check` 0 error / 1 warning（注入余量 **361 B**，勿再加 AGENTS 常驻内容）。版本 **`0.1.137`**，`astro` 7.5.3，其余依赖未动。 |
+| 本地构建 | **56 index.html / 57 page(s)（含 404.html）/ dist 583 文件**；Pagefind **33 页 / 12788 词**；sitemap **51 URL**；OG **31 张**；QR **31 个**。`build` exit 0、`check` **0 error / 0 warning / 8 hint**（112 文件，既有 deprecation）、`tsc` exit 0、`docs:check` 0 error / 1 warning（注入余量 **361 B**，勿再加 AGENTS 常驻内容）。版本 **`0.1.138`**，`astro` 7.5.3，其余依赖未动。 |
 | 实测证伪（**不采纳**） | **共享内联脚本抽取**：严格筛（IIFE 包围 ∩ 非首帧关键 ∩ 全在 body ∩ ≥53 页）后只剩 6 块，其中 babel polyfill 是 Astro 的 `<astro-island>` 水合器（**框架必需**）→ 真可抽 **5 块 / 15.59KB/页**。线上实测**只开 gzip**；按真实压缩算 HTML 侧每页省 **4.54KB gzip / 3.78KB brotli**，而抽出的 chunk 自身 **5.42KB gzip / 4.44KB brotli** → **每页净 −0.88KB gzip / −0.66KB brotli（反而变大）**，还多一个 HTTP 请求。根因：内联内容与整页共享压缩字典，压缩率高于独立 chunk。**除非线上关掉压缩，否则抽取恒为负收益** |
 | 其他排查（**均无问题**） | **SVG 架构正确**：66 个 `<symbol>` 定义、**重复 id 0 个**，其余全走 `<use href="#id">`（此前"重复定义"是误报——哈希把 `class`/`data-astro-cid` 属性也算进去了）。**最大页 `css100天-第9天` 496KB 无框架浪费**：多出的 127KB 全是文章正文自带的 CSS100Day 演示 CSS（内联 style 10.31KB，对比第16天 4.09KB、第7天 2.88KB），head 侧与常规页一致。**`define:vars` 剩 7 处**（CopyShare/BackToHome×2/Calender/Category/Twikoo）**各只出现一次、非同页重复** → 纯 style 违规，改动风险 > 收益。**head 干净**：1 个样式表 + 1 个 image preload + 带内容哈希的 `reinit.js`；28 张图全带 `loading`，唯一缺宽高的是链接预览卡占位图（src 由 JS 设、尺寸由 CSS 定） |
 | 本批修的缺陷（**1 个**） | **SiteStatus 双份内联**（十-3 违规）：用 `define:vars` 传配置，而该组件在 `Layout.astro:182` 与 `RightSideBar.astro:24` **各挂一次** → 脚本体每页内联两遍（实测两份 1523B、哈希相同）。修法：配置改走根节点 `data-*`（`data-site-status`/`data-start-date`/`data-last-post`/`data-today-text`），脚本去 `is:inline` 去 `define:vars`，`querySelectorAll("[data-site-status]")` 逐实例读 dataset。**效果：首页内联块 34→33、77.0KB→74.8KB、`siteStartDate` 残留 0、54 页页内重复内联块归零**。⚠️ 踩坑：模板注释里写了字面的 script 开标签，Astro 当真标签解析、吞掉后续模板内容（内联量暴涨到 94.7KB）→ 改写措辞后恢复 |
 | 浏览器回归 | `astro preview`（真实非安全上下文 `isSecureContext:false / clipboard:false`）**13 路由全绿**：每页恰 1 个非空 h1、两处 `[data-site-status]` 均更新为 `332/16`、图片零坏图、**零 JS 错误**（`/friend-links/` 404 是预期的未建页）。软导航链 `/archive/ → /posts/chen-knowledge-base/ → /`：`reinitRuns("site-status")` **1→2→3→4 每次 +1 无累加**，两实例值恒 `["332","332"]`，无残留 `.is-animating/.is-changing/.is-rendering`。Pagefind 搜 `CSS` 返回 **12 条真实 /posts/ 结果**；划词工具条三按钮 `copy/search/highlight` 正常弹出 |
-| 线上站点 | **V0.1.137**（2026-12-30 第八十三批手册同步上线，新篇 `/posts/ccnewtools-manual-v1117/`；6 条旧手册 URL 为 noindex meta-refresh 跳转壳指向新篇）。正式地址 **`https://devchentop.cn/`**（Let's Encrypt ECDSA 证书至 2027-03-24，自动续期 timer 正常）。HTTP 裸 IP / www / 域名、HTTPS www 全部 **301 → 主域对应路径**。页脚双备案号 `蜀ICP备2026081854号` + `川公网安备51015602002565号`（图标在编号前）正常。Twikoo `https://devchentop.cn/twikoo` 反代正常（`tkserver` 1.7.7 冻结）。 |
+| 线上站点 | **V0.1.138**（2026-12-30 第八十四批公告更新上线；新篇 `/posts/ccnewtools-manual-v1117/`；6 条旧手册 URL 为 noindex meta-refresh 跳转壳指向新篇）。正式地址 **`https://devchentop.cn/`**（Let's Encrypt ECDSA 证书至 2027-03-24，自动续期 timer 正常）。HTTP 裸 IP / www / 域名、HTTPS www 全部 **301 → 主域对应路径**。页脚双备案号 `蜀ICP备2026081854号` + `川公网安备51015602002565号`（图标在编号前）正常。Twikoo `https://devchentop.cn/twikoo` 反代正常（`tkserver` 1.7.7 冻结）。 |
 | 公安联网备案 / 安全评估 / ICP | **三项全部通过并已挂页脚（2026-12-24）**。ICP `蜀ICP备2026081854号`（12-17 通过）；安全评估（12-17 16:11:04 通过）；公安联网备案 `川公网安备51015602002565号`（2026-12-24 11:11:23 通过，官方 HTML 与图标已按平台要求挂页脚：图标在编号前、30 个工作日内悬挂已满足）。安全评估报告承诺的 HTTPS 已上线；定期日志切割与投诉举报渠道仍按实际情况后续落实 |
 | 服务器配置 | **Nginx vhost（`html_chenblog.com.conf`）已于 2026-12-24 获用户授权更新**：80 的域名/www/裸 IP 301 到主域（保留独立 `acme-webroot` 的 ACME 路径），443 主域 SSL + `/twikoo` 反代（`no-store`），www HTTPS 301 到主域。Nginx 备份 `/root/html_chenblog.com.conf.bak-20261224-stage1`、`-stage3`。certbot 2.9.0 已装、`certbot.timer` enabled/active、续期 hook `reload-nginx.sh` 就位。同机 `cdtestplant`（443）与 `testplantAI`（8081）未动且正常。服务器 git 仓库未做 pull（不用于部署），Twikoo 版本冻结。 |
 | dev / preview server | 复验用 `npm run preview -- --port 4331 --host 127.0.0.1`（⚠️ **不能**用 `Start-Process node node_modules\astro\astro.js preview` —— `astro.js` 不是入口、进程会静默死掉、报连接被拒；入口是 `node_modules\.bin\astro`）。Astro 7.4.13 **新增重复启动保护**：`Another astro preview server is already running.` 的 exit 1 **不是失败**。收尾时按 `ExecutablePath` + `CommandLine -like '*astro*preview*4331*'` 精确杀、复查计数 = 0 |

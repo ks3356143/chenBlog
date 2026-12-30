@@ -3,7 +3,7 @@
 > **分工**：`AGENTS.md` 存长期不变的规则与事实；本文件存**会变的状态**与**下一步该做什么**。
 > 本文件不重复 AGENTS.md 的内容，只引用。每次会话结束前必须更新本文件。
 >
-> 最后更新：**2026-12-30 15:10（第八十三批：按源手册实际版本同步 CCNewTools 手册 v1.11.7，新篇 `/posts/ccnewtools-manual-v1117/`；25 张截图全部重拍并重新转码、逐张复读，旧 v1.11.0 文章/图/OG/QR 退场、6 条旧 URL 跳新篇；博客 0.1.136 → 0.1.137，线上 V0.1.137；本地/远端/线上三方一致）**。
+> 最后更新：**2026-12-30 14:37（第八十三批：按源手册实际版本同步 CCNewTools 手册 v1.11.7，新篇 `/posts/ccnewtools-manual-v1117/`；25 张截图全部重拍并重新转码、逐张复读，旧 v1.11.0 文章/图/OG/QR 退场、6 条旧 URL 跳新篇；博客 0.1.136 → 0.1.137，线上 V0.1.137 已部署并复验；本地/远端/线上三方一致）**。
 >
 > **📌 炫酷化候选清单（2026-11-13 搜 3 轮后定案，用户「记住这个列表」→ 常驻这里，别弄丢）**
 > 来源：现代博客动效 / Astro 生态 / 性能与无障碍三方向，已对照本站「已实现 / 已否决」去重。
@@ -2049,11 +2049,11 @@
 
 | 项 | 值 |
 |---|---|
-| 本地 HEAD | **第八十三批发布提交（与 GitHub main 相等，工作区干净）**；收尾仅追加 HANDOFF 文档提交，精确 SHA 以现查为准 |
+| 本地 HEAD | **`c969655`（发布提交），与 GitHub main 相等，工作区干净**；收尾仅追加 HANDOFF 文档提交，精确 SHA 以现查为准 |
 | 线上 | **V0.1.137**（2026-12-30 第八十三批原子切换后实测），https://devchentop.cn/（**56 index.html** = 50 原有 + 6 条旧手册跳转；文章 **31 篇**，手册系列只留 `/posts/ccnewtools-manual-v1117/`） |
 | 刚做完 | **第八十三批：CCNewTools 手册同步 v1.11.7（源手册 43521 B / 519 行 / SHA256 `2e2ef0b3…`），新篇 `/posts/ccnewtools-manual-v1117/`，博客 0.1.136→0.1.137；25 张截图源全部重拍（1943×970，04 为 392×906），站内重转 25 WebP + 48 缩略图并逐张复读；旧 v1.11.0 源/图/OG/QR 退场、v1110 URL 变跳转空壳。** 源仓库最新已发 v1.11.8（tag `760b8da`，12-30 10:38），但进度文档明确「使用手册未按 v1.11.8 更新」，手册与截图均 v1.11.7 → 按 v1.11.7 同步、不冒充 v1.11.8。 |
 | 门禁基线 | 第八十三批：`build` 0（**56 index.html / 57 page(s) 含 404 / 583 文件**，Pagefind 33 页 12788 词）/ `check` 0（**0 error 0 warning 8 hint，112 文件**，为既有 deprecation）/ `tsc` 0 / `docs:check` 0 error 1 warning（注入余量 **361 B**）。 |
-| 回滚资产 | 本次部署新增 `dist_backup_20261230_151100`（时间以实测为准，见第八十三批记录）；`dist.old` 为切换前 V0.1.136。时间戳备份 **19 个**、盘 **35%**。**删回滚资产要用户当次点头**，全部保留。 |
+| 回滚资产 | 本次部署新增 `dist_backup_20261230_143610`；`dist.old` 为切换前 V0.1.136。时间戳备份 **19 个**、盘 **35%**。**删回滚资产要用户当次点头**，全部保留。 |
 
 ### ✅ 已完成（2026-12-14 起；2026-12-24 **备案三项全通过 + HTTPS 域名正式上线**）：`devchentop.cn` / 线上 V0.1.127
 
@@ -3776,7 +3776,7 @@ about 死链、邮箱 mailto 与文本不一致、空 h1 兜底、`/about/` 重�
 | 浏览器（agent-browser Chrome，preview 4331） | 新篇加载：title/h1/canonical 正确、侧栏版本 V0.1.137、25 个正文图槽；**滚完整个滚动容器后 25 张图全部 `complete && naturalWidth>0`**（24 张 currentSrc 为 thumbs `-640.webp`，04 为 392px 原图），无坏图、无 JS 报错（注：`.custom-markdown` 的懒图在未滚入视口时 `naturalWidth=0` 属正常，需用 `document.scrollingElement.scrollTo` 逐屏触发；`window.scrollTo` 在本页 body 高度仅 900 不生效）。390px 视口：整页 `scrollWidth=390` 无横向溢出，6 张表 `overflow-x:auto`、clientW 324px，scrollWidth 1400/899/1123/707/730/1102，逐张 `scrollLeft` 0→200 可滚。旧 URL `/posts/ccnewtools-manual-v1110/` 打开后落点 `/posts/ccnewtools-manual-v1117/`、标题 V1.11.7、版本 V0.1.137。截图目检：桌面顶部横幅/标题/日期/阅读时长、顶部 4 段引用、第一章首页图、底部相关文章与评论区渲染正常；分享海报可打开并生成图片 blob（naturalWidth 800）。 |
 | 二维码扫码 | `public/qr/ccnewtools-manual-v1117.svg` 经 sharp 栅格化后用 OpenCV `QRCodeDetector` 解码：`https://devchentop.cn/posts/ccnewtools-manual-v1117/`（同批 `css100天-第2天` 作控制组解码正常）。 |
 
-**线上部署与复验**：待部署后补记（见本节更新）。
+**线上部署与复验（已实测）**：打包 `dist` → tar 19040618 B，SHA256 `9daada448cf9e5193ea7b45402513b508da3594ffcd159f1fb44f22cfdfe66b4`，本机/远端 sha256sum 一致；服务器只操作 `/www/wwwroot/chenBlog/dist`：先 `cp -a dist dist_backup_20261230_143610`，解到 `dist.new` 断言 V0.1.137、新篇标题/文件、新图/缩略图/OG/QR、旧 v1110 为 meta-refresh 空壳指向新篇、sitemap 含新 slug 且不含旧 slug 后 `chmod` 755/644 + `chown -R root:root`，双 `mv` 原子切换，删 `/tmp` 上传包与部署脚本；时间戳备份 **19 个**、盘 35%。公网实测：`https://devchentop.cn/posts/ccnewtools-manual-v1117/` **200 / 283453 B，SHA256 `4157b6dd6bd33ff60274a7416023e3d44a7f1d18c19b9972d3c64b86e2b535cf` 与本地产物逐字节相同**，title `CCNewTools V1.11.7 使用手册-亦林`、canonical/og:image 指向新篇；首页含 V0.1.137；新 OG `/og/ccnewtools-manual-v1117.jpg` 200/39698、新 QR `/qr/ccnewtools-manual-v1117.svg` 200/8740、图 `04-global-params.webp` 200/12534、`24-item-case-stats.webp` 200/38934、缩略图 `24-item-case-stats-640.webp` 200/4710；旧 `/og/ccnewtools-manual-v1110.jpg`、旧 `/qr/ccnewtools-manual-v1110.svg`、旧 `/images/ccnewtools-v1110/00-toolset-home.webp` 均 **404**。旧 URL `https://devchentop.cn/posts/ccnewtools-manual-v1110/` 200/441 B，含 `<meta http-equiv="refresh" content="0;url=/posts/ccnewtools-manual-v1117/">` 与 `<meta name="robots" content="noindex">`；线上 `sitemap-0.xml` 只有 `ccnewtools-manual-v1117` 无旧 slug。**线上真实 Chrome（agent-browser）**：打开旧 `/posts/ccnewtools-manual-v1110/` 自动落到 `/posts/ccnewtools-manual-v1117/`、h1「CCNewTools V1.11.7 使用手册」、版本 V0.1.137；直接打开新篇滚完全程后 25 张正文图全部解码无坏图、24 张带 thumbs srcset、6 个横滚容器。IndexNow：`npm run indexnow` 提交 **50 条 URL**，响应 **HTTP 200**（脚本提示 HTTP 200 OK）。
 
 **文档收尾**：`docs/agents/writing.md` 新增「V1.11.7 那批的事实」块（源 SHA/大小/版本裁决/25 图重拍自带马赛克/归一化结果），图片映射表旧 `/posts/ccnewtools-manual-v1110/` → `/posts/ccnewtools-manual-v1117/` 与 `/images/ccnewtools-v1117/*.webp`；`AGENTS.md`（同字节长度替换）与 `docs/agents/config.md`、`docs/agents/harness.md` 的现行 slug 指针改为 v1117。保留全部历史批次记录。
 

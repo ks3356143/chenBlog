@@ -2049,7 +2049,7 @@
 
 | 项 | 值 |
 |---|---|
-| 本地 HEAD | **（第八十五批发布提交，与 GitHub main 相等，工作区干净）**；精确 SHA 以现查为准 |
+| 本地 HEAD | **`1f89e5d`（第八十五批发布提交），与 GitHub main 相等，工作区干净**；收尾仅追加 HANDOFF 文档提交，精确 SHA 以现查为准 |
 | 线上 | **V0.1.139**（2026-12-30 第八十五批原子切换后实测），https://devchentop.cn/（**56 index.html**；文章 31 篇，手册系列只留 `/posts/ccnewtools-manual-v1117/`） |
 | 刚做完 | **第八十五批：`WorkStationForOne` → `WorkStationRust` 全站替换（项目页卡片、关于页文案）；旧 Electron 版不再展示，新仓库 GitHub 暂 404（本地仅有 SRS、尚未 git init），项目卡暂不挂失效源码链接、关于页改纯文字说明；`githubCards.json` 移除旧 WorkStationForOne 快照。博客 0.1.138→0.1.139。** 上一批（第八十四批）：侧栏公告换 2027 文案。 |
 | 门禁基线 | 第八十三批：`build` 0（**56 index.html / 57 page(s) 含 404 / 583 文件**，Pagefind 33 页 12788 词）/ `check` 0（**0 error 0 warning 8 hint，112 文件**，为既有 deprecation）/ `tsc` 0 / `docs:check` 0 error 1 warning（注入余量 **361 B**）。 |
@@ -3797,6 +3797,7 @@ about 死链、邮箱 mailto 与文本不一致、空 h1 兜底、`/about/` 重�
 - **待跟进**：若之后把 `WorkStationRust` 推到 GitHub 公开，在 `projectsConfig.ts` 首卡补 `repo: "https://github.com/ks3356143/WorkStationRust"`、在 `githubCards.json` 加真实快照并恢复 about 页 `::github` 卡片。
 - **门禁与产物**：`build` exit 0（57 page(s)，Pagefind 33 页 12791 词）；`check` 0 error / 0 warning / 8 hint；`tsc` exit 0；`docs:check` exit 0。dist 校验：`projects` 与 `about` 页面 `WorkStationForOne` 引用 0、`WorkStationRust` 正确出现、全 dist 旧项目名/`workstation-for-one` 引用 **0**；项目页 9 张卡首卡为 WorkStationRust（developing / 2026 / 推荐），关于页 11 张 GitHub 卡片正常。
 - **预览实测（agent-browser，preview 4331）**：`/projects/` 首卡标题「WorkStationRust 个人 AI 工作站」、技术栈 Rust/Rune/SQLite/AI Agent/FSRS-6、无旧链接、版本 V0.1.139；`/about/` 新文案正确、11 张 GitHub 卡片、无旧仓库名；截图确认卡片布局正常。
+- **部署与线上复验**：`dist` tar 19048957 B、SHA256 `1e8ab85d1f52a15f8f93c9a03edf09e251bc214033065c05188cf50e3eb06e5d`（本机/远端一致），备份 `dist_backup_20261230_144737` 后原子切换，时间戳备份共 **21 个**、盘 35%，删 `/tmp` 上传包与脚本。公网 `/projects/` 200 / 223528 B、`/about/` 200 / 201557 B，均含 `V0.1.139` 且 `WorkStationForOne` 0 残留；线上真实 Chrome 读到首卡「WorkStationRust 个人 AI 工作站」、技术栈 Rust/Rune/SQLite/AI Agent/FSRS-6、9 张项目卡、11 张 GitHub 卡、版本 V0.1.139。
 
 ### 下次开工先看这里（2026-12-30 第八十五批项目改名后）
 

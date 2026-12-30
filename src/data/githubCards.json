@@ -12,14 +12,6 @@
 			"license": null,
 			"pushed": "2026-11-10"
 		},
-		"ks3356143/WorkStationForOne": {
-			"description": "一个非常荧光HUD界面风格的个人AI以及生活工作站",
-			"language": "TypeScript",
-			"stars": 1,
-			"forks": 0,
-			"license": null,
-			"pushed": "2026-11-10"
-		},
 		"ks3356143/meridian": {
 			"description": "个人可能推广的测试过程工具",
 			"language": "TypeScript",

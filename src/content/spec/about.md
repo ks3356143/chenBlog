@@ -8,7 +8,7 @@
 
 - **端到端做东西**：从后端接口、数据结构到界面落地都由自己串一遍——桌面端、Web、命令行工具都做，不拘一门语言
 - **界面设计与前端实现**：把设计系统真正落到界面里——令牌、直角骨架、动效分层，而不是停在设计稿上
-- **工程化的自用工具**：测试管理工具 **ChenMeridian**、测试文档工具集 **CCNewTools**、AI 工作站 **WorkStationForOne**，以及一批自用小工具
+- **工程化的自用工具**：测试管理工具 **ChenMeridian**、测试文档工具集 **CCNewTools**、个人 AI 工作站 **WorkStationRust**（用 Rust 重写，替代内存占用过高的 Electron 版），以及一批自用小工具
 - **把判断存下来**：每个项目里想明白的决定与踩过的坑，收进一个本地知识库，下次直接取用，不再从零想一遍
 
 ## 📚 我的个人知识库
@@ -31,9 +31,10 @@
 
 ### 在做的
 
-::github{repo="ks3356143/WorkStationForOne"}
 ::github{repo="ks3356143/meridian"}
 ::github{repo="ks3356143/CCNewTools"}
+
+> **WorkStationRust** 正在用 Rust 重写中，源码仓库尚未公开。
 
 ### 早期与归档
 

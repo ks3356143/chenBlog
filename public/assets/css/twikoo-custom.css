@@ -1,22 +1,80 @@
 /*
  * Twikoo 主题覆盖样式
  * 在 twikoo.css 之后加载，用于覆盖默认样式并跟随站点主题色。
+ *
+ * ⚠️ 2026-12-30 全面重写配色（V0.1.141）——旧版的问题与教训，改之前先看：
+ *   · 旧 --tk-muted 写的是 color-mix(in oklch, #fff 45%, #c0c4cc 55%)。
+ *     在 oklch 里「混白」几乎不降明度（结果 L≈0.90，接近纯白），占位符又拿它再混 25% 白
+ *     → 实测亮色占位符 1.25:1、前缀标签 1.17:1、页脚 1.35:1，白底上基本看不见（用户截图反馈）。
+ *   · 旧 --tk-text 暗色用 color-mix(in oklch, bg 12%, #fff 88%)、亮色用 bg 12% + #000 88%，
+ *     在 oklch 里都是「近黑 / 近白」没问题；问题只在 muted 一族与按钮。
+ *   · 旧主按钮固定 color:#fff —— 暗色主色是亮青（L0.75），白字只有 2.09:1；
+ *     亮色主色（白字 6.05:1）反而不是问题，但 hover 提亮后掉到 4.66（仍 OK），
+ *     disabled 用 55% 透明主色 + 70% 白字更惨。现统一用 --tk-on-accent：
+ *     亮色 = #fff；暗色 = 深墨绿 #04201a（实测 8.18:1，hover 6.43:1）。
+ *   · 所有颜色改成「固定 sRGB 十六进制」或「sRGB 下 color-mix 与不透明底混」，不再在 oklch 里
+ *     混白/混透明。暗色 / 亮色各写一套，实测值见注释（跨主题切换由 [data-theme="dark"] 驱动）。
+ *   · 对比度口径（WCAG 2.x，正常字号正文/占位符都要 ≥4.5:1，大字/图形 ≥3:1）：
+ *       亮色：正文 #1c1f1e on #fff 16.61 · muted #5b6663 on #fff 5.96 / on 前缀底 #e0eeeb 4.99 ·
+ *             前缀标签 #34433f on #e0eeeb 8.71 · 主按钮 #fff on #00705c 6.05 ·
+ *             accent on soft14 #dbebe8 4.91 · danger #b42318 on #fff 6.57
+ *       暗色：正文 #e6ece9 on #161f1b 14.08 · muted #a9b8b3 on #161f1b 8.18 / on 前缀底 #15342c 6.54 ·
+ *             前缀标签 #c3d2cd on #15342c 8.61 · 主按钮 #04201a on #0dcaa9 8.18 ·
+ *             accent on soft14 #15372f 6.20 · danger #ff8a80 on #161f1b 7.38
+ *       输入框边框：亮色实色 #6e837c on #fff 4.04、on 前缀底 3.38；暗色实色 #75908a on #161f1b 4.91、on 前缀底 3.92（图形 ≥3:1）。
+ *   · 主题色相滑块会改 --primary 的色相（H 175 基准）。上面的 muted/label/text 都是无彩色（近中性灰），
+ *     不随色相变；只有 accent / 主按钮 / soft 底跟随 --primary，色相转一圈明度不变，对比仍成立。
+ *   · 透明壁纸模式（body.wallpaper-transparent，模板遗留、当前站内没有开关）保留，取值同样走新变量。
  */
 
-/* 主题变量：定义主色、背景、边框、正文和次要文字颜色 */
+/* ── 主题变量：亮色（默认）────────────────────────────────────────────── */
 .twikoo {
     --tk-accent: var(--primary);
-    --tk-bg: var(--card-bg);
-    --tk-border: var(--line-divider);
-    --tk-text: color-mix(in oklch, var(--card-bg) 12%, #000 88%);
-    --tk-muted: color-mix(in oklch, var(--card-bg) 45%, #c0c4cc 55%);
-    --tk-accent-soft: color-mix(in oklch, var(--primary) 18%, transparent);
+    --tk-on-accent: #ffffff; /* 主色底上的文字：亮色主色 L0.487 → 白字 6.05:1 */
+    --tk-bg: var(--card-bg); /* 输入框/面板实底 #fff */
+    --tk-border: #6e837c; /* 表单边框：实色 on #fff 4.04 / on 前缀底 3.38（图形 ≥3:1；旧值近透明 1.64） */
+    --tk-border-soft: var(--line-divider); /* 卡片内细分隔线仍用主题浅分割线 */
+    --tk-text: #1c1f1e; /* 正文：on #fff 16.61:1 */
+    --tk-muted: #5b6663; /* 次要文字：on #fff 5.96 / on 前缀底 4.99（旧值是近白 1.25） */
+    --tk-label: #34433f; /* 输入框前缀标签：on 前缀底 #e0eeeb 8.71 */
+    --tk-placeholder: #5b6663; /* 占位符：on #fff 5.96（旧值 1.25） */
+    --tk-accent-soft: color-mix(in srgb, var(--primary) 14%, var(--card-bg)); /* on 白/主色 14%：accent 文字 4.91 */
+    --tk-danger: #b42318; /* 错误提示：on #fff 6.57 */
+    --tk-success: #1b6e35;
+    --tk-warning: #8a5a00;
+    --tk-tag-green-bg: color-mix(in srgb, #2f9e44 14%, var(--card-bg));
+    --tk-tag-red-bg: color-mix(in srgb, #dc3545 14%, var(--card-bg));
+    --tk-tag-yellow-bg: color-mix(in srgb, #e6a23c 18%, var(--card-bg));
 }
 
-/* 暗色模式变量：调整正文和次要文字在暗色下的对比度 */
+/* ── 主题变量：暗色 ──────────────────────────────────────────────────── */
 [data-theme="dark"] .twikoo {
-    --tk-text: color-mix(in oklch, var(--card-bg) 12%, #fff 88%);
-    --tk-muted: color-mix(in oklch, var(--card-bg) 45%, #c0c4cc 55%);
+    --tk-accent: var(--primary);
+    --tk-on-accent: #04201a; /* 暗色主色是亮青 #0dcaa9 → 深墨绿字 8.18:1（白字只有 2.09） */
+    --tk-bg: var(--card-bg); /* #161f1b */
+    --tk-border: #75908a; /* 表单边框：实色 on #161f1b 4.91 / on 前缀底 3.92 */
+    --tk-border-soft: var(--line-divider);
+    --tk-text: #e6ece9; /* on #161f1b 14.08:1 */
+    --tk-muted: #a9b8b3; /* on #161f1b 8.18 / on 前缀底 #15342c 6.54 */
+    --tk-label: #c3d2cd; /* on 前缀底 8.61 */
+    --tk-placeholder: #a9b8b3; /* on #161f1b 8.18 */
+    --tk-accent-soft: color-mix(in srgb, var(--primary) 14%, var(--card-bg)); /* #15372f：accent 文字 6.20 */
+    --tk-danger: #ff8a80; /* on #161f1b 7.38 */
+    --tk-success: #8ce99a;
+    --tk-warning: #ffd43b;
+    --tk-tag-green-bg: color-mix(in srgb, #2f9e44 22%, var(--card-bg));
+    --tk-tag-red-bg: color-mix(in srgb, #dc3545 22%, var(--card-bg));
+    --tk-tag-yellow-bg: color-mix(in srgb, #e6a23c 22%, var(--card-bg));
+}
+
+/* ── 基础：文字与边框 ───────────────────────────────────────────────── */
+.twikoo,
+.twikoo * {
+    border-color: var(--tk-border-soft);
+}
+
+.twikoo {
+    color: var(--tk-text);
 }
 
 /* 强调色文本：评论标题、操作按钮、排序入口等统一使用主题主色 */
@@ -32,41 +90,43 @@
     color: var(--tk-accent);
 }
 
-/* 全局边框：评论模块内部元素边框统一跟随主题分割线 */
-.twikoo,
-.twikoo * {
-    border-color: var(--tk-border);
+/* 次级信息：时间、额外信息、计数、排序项、页脚署名 —— 用 --tk-muted 而非继承正文色之外的近白 */
+.twikoo .tk-extras,
+.twikoo .tk-footer,
+.twikoo .tk-extra-text,
+.twikoo .tk-action-count,
+.twikoo .tk-time,
+.twikoo .tk-comments-sort .tk-sort-item {
+    color: var(--tk-muted);
 }
 
-/* 全局文字：评论模块默认文字色 */
-.twikoo {
-    color: var(--tk-text);
-}
-
-/* 高亮元素：标签、分页当前项、主按钮背景色改为主题主色 */
-.twikoo .tk-tag-blue,
-.twikoo .tk-pagination-pager.__current,
-.twikoo .el-button--primary,
-.twikoo .el-button--primary.is-plain:focus,
-.twikoo .el-button--primary.is-plain:hover {
-    background-color: var(--tk-accent);
-    border-color: var(--tk-accent);
-}
-
-/* 蓝色标签：保持主题色文字 + 主题浅色背景 */
-.twikoo .tk-tag-blue {
+/* 排序项交互态 */
+.twikoo .tk-comments-sort .tk-sort-item:hover,
+.twikoo .tk-comments-sort .tk-sort-item:focus-visible,
+.twikoo .tk-comments-sort .tk-sort-item.__active {
     color: var(--tk-accent);
-    background-color: var(--tk-accent-soft);
 }
 
-/* 表单与面板基础色：输入框、预览区、管理面板、OwO 面板统一底色 */
+/* 错误 / 警告 / 成功语义色 */
+.twikoo .tk-comments-error,
+.twikoo .tk-error-message,
+.twikoo .tk-login-msg {
+    color: var(--tk-danger);
+}
+
+/* Markdown 开关图标：原生 #909399 亮色下仅 3.08:1（图形需 ≥3:1 且留余量）→ 用 muted */
+.twikoo .tk-submit-action-icon.__markdown {
+    color: var(--tk-muted);
+}
+
+/* ── 表单与面板 ─────────────────────────────────────────────────────── */
 .twikoo .tk-sort-select,
 .twikoo .el-input__inner,
 .twikoo .el-textarea__inner,
 .twikoo .el-input-group__append,
 .twikoo .el-input-group__prepend,
-.twikoo .OwO .OwO-body,
-.twikoo .tk-preview-container {
+.twikoo .tk-preview-container,
+.twikoo .OwO .OwO-body {
     background-color: var(--tk-bg);
     border-color: var(--tk-border);
     color: var(--tk-text);
@@ -76,7 +136,7 @@
 .twikoo .el-input__inner:hover,
 .twikoo .el-textarea__inner:hover,
 .twikoo .tk-sort-select:hover {
-    border-color: color-mix(in oklch, var(--tk-accent) 55%, var(--tk-border) 45%);
+    border-color: var(--tk-accent);
 }
 
 /* 输入类 focus 态：边框 + 外发光跟随主题色 */
@@ -84,55 +144,193 @@
 .twikoo .el-textarea__inner:focus,
 .twikoo .tk-sort-select:focus {
     border-color: var(--tk-accent);
-    box-shadow: 0 0 0 2px color-mix(in oklch, var(--tk-accent) 20%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--tk-accent) 22%, transparent);
 }
 
-/* 新版排序样式：并排文字按钮，仅改文字颜色（默认/悬停/激活） */
-.twikoo .tk-comments-sort .tk-sort-item {
+/* 占位符：必须看得清（旧版近白 1.25:1 / 2.47:1） */
+.twikoo .el-input__inner::placeholder,
+.twikoo .el-textarea__inner::placeholder {
+    color: var(--tk-placeholder);
+    opacity: 1;
+}
+
+.twikoo .el-input__inner::-webkit-input-placeholder,
+.twikoo .el-textarea__inner::-webkit-input-placeholder {
+    color: var(--tk-placeholder);
+    opacity: 1;
+}
+
+/* 输入框前后缀（昵称 / 邮箱 / 网址）：浅色小底块 + 标签深色字、右侧输入区仍是白/暗卡底 */
+.twikoo .el-input-group__append,
+.twikoo .el-input-group__prepend {
+    background-color: color-mix(in srgb, var(--card-bg) 88%, var(--primary) 12%);
+    border-color: var(--tk-border);
+    color: var(--tk-label);
+    font-weight: 500;
+}
+
+/* 前缀块与输入框内部相邻边合并（保持元素原有 border-right 去掉由原生 el-input-group__prepend 处理） */
+.twikoo .el-input-group--prepend .el-input__inner,
+.twikoo .el-input-group--append .el-input__inner {
+    background-color: var(--tk-bg);
+    color: var(--tk-text);
+}
+
+/* 字数统计 0/500：不要压成弱色，用 muted（实测 on #fff 5.96 / on #161f1b 8.18） */
+.twikoo .el-input__count,
+.twikoo .el-textarea .el-input__count {
+    color: var(--tk-muted);
+    background-color: transparent;
+}
+
+/* 禁用态：底与文字对比仍达标（旧版 55% 透明 text 压得太惨） */
+.twikoo .el-input.is-disabled .el-input__inner,
+.twikoo .el-textarea.is-disabled .el-textarea__inner {
+    background-color: color-mix(in srgb, var(--tk-bg) 85%, var(--primary) 15%);
+    border-color: var(--tk-border);
     color: var(--tk-muted);
 }
 
-.twikoo .tk-comments-sort .tk-sort-item:hover {
-    color: var(--tk-accent);
+.twikoo .el-input.is-disabled .el-input__inner::placeholder,
+.twikoo .el-textarea.is-disabled .el-textarea__inner::placeholder {
+    color: var(--tk-muted);
 }
 
-.twikoo .tk-comments-sort .tk-sort-item:focus-visible {
-    color: var(--tk-accent);
+/* ── 按钮 ───────────────────────────────────────────────────────────── */
+/* 主按钮基础态：主题主色底 + --tk-on-accent 字（亮色白字 6.05 / 暗色深字 8.18） */
+.twikoo .el-button--primary,
+.twikoo .tk-send.el-button--primary {
+    background-color: var(--tk-accent);
+    border-color: var(--tk-accent);
+    color: var(--tk-on-accent);
 }
 
-.twikoo .tk-comments-sort .tk-sort-item.__active {
-    color: var(--tk-accent);
+/* 主按钮 hover/focus：hover 用主题的 --primary-hover（亮色更深 7.75 / 暗色 6.43），绝不往白里提亮 */
+.twikoo .el-button--primary:hover,
+.twikoo .el-button--primary:focus,
+.twikoo .tk-send.el-button--primary:hover,
+.twikoo .tk-send.el-button--primary:focus {
+    background-color: var(--primary-hover);
+    border-color: var(--primary-hover);
+    color: var(--tk-on-accent);
 }
 
-/* 次级按钮样式：非主按钮背景和边框使用主题浅色 */
+/* 主按钮 active */
+.twikoo .el-button--primary:active,
+.twikoo .el-button--primary.is-active {
+    background-color: color-mix(in srgb, var(--tk-accent) 82%, #000 18%);
+    border-color: color-mix(in srgb, var(--tk-accent) 82%, #000 18%);
+    color: var(--tk-on-accent);
+}
+
+/* 主按钮禁用态：保持可读（底=主色 15% 混卡底，字=muted；亮 4.79 / 暗 6.14），不再 70% 透明白 */
+.twikoo .el-button--primary.is-disabled,
+.twikoo .el-button--primary.is-disabled:hover,
+.twikoo .el-button--primary.is-disabled:focus,
+.twikoo .el-button--primary.is-disabled:active,
+.twikoo .tk-send.el-button--primary.is-disabled,
+.twikoo .tk-send.el-button--primary.is-disabled:hover,
+.twikoo .tk-send.el-button--primary.is-disabled:focus,
+.twikoo .tk-send.el-button--primary.is-disabled:active {
+    background-color: color-mix(in srgb, var(--tk-bg) 85%, var(--primary) 15%);
+    border-color: var(--tk-border);
+    color: var(--tk-muted);
+    opacity: 1;
+}
+
+/* 次级按钮（预览 / 删除 / 取消等）：底混主色 12%，字用正文色 */
 .twikoo .el-button:not(.el-button--primary):not(.el-button--text) {
-    background-color: color-mix(in oklch, var(--tk-bg) 90%, var(--tk-accent) 10%);
+    background-color: color-mix(in srgb, var(--card-bg) 88%, var(--primary) 12%);
     border-color: var(--tk-border);
     color: var(--tk-text);
 }
 
-/* 次级按钮交互态：悬停/聚焦时文字与边框切换到主题主色 */
 .twikoo .el-button:not(.el-button--primary):not(.el-button--text):hover,
 .twikoo .el-button:not(.el-button--primary):not(.el-button--text):focus {
     border-color: var(--tk-accent);
     color: var(--tk-accent);
+    background-color: color-mix(in srgb, var(--card-bg) 84%, var(--primary) 16%);
 }
 
-/* 主按钮/当前分页文字：保持白字对比度 */
-.twikoo .el-button--text,
-.twikoo .tk-pagination-pager.__current,
-.twikoo .el-button--primary,
-.twikoo .el-button--primary:hover,
-.twikoo .el-button--primary:focus {
-    color: #fff;
+.twikoo .el-button:not(.el-button--primary):not(.el-button--text):active {
+    background-color: color-mix(in srgb, var(--card-bg) 80%, var(--primary) 20%);
+    color: var(--tk-accent);
 }
 
-/* 次要信息文字：时间、额外信息、计数等使用弱化文本色 */
-.twikoo .tk-extras,
-.twikoo .tk-footer,
-.twikoo .tk-extra-text,
-.twikoo .tk-action-count {
-    color: var(--tk-muted);
+/* 文字按钮：跟正文/主题色，不硬写 #fff（旧规则把 .el-button--text 也写成白字，亮色下会白底白字） */
+.twikoo .el-button--text {
+    color: var(--tk-accent);
+    background-color: transparent;
+}
+
+.twikoo .el-button--text:hover,
+.twikoo .el-button--text:focus {
+    color: var(--primary-hover);
+}
+
+/* 分页当前项：主色底 + on-accent 字 */
+.twikoo .tk-pagination-pager.__current {
+    background-color: var(--tk-accent);
+    border-color: var(--tk-accent);
+    color: var(--tk-on-accent);
+}
+
+/* 标签色：亮暗分别用足够深 / 亮的文字 + 可读浅底（旧版 #409eff 蓝在亮色尚可、暗色偏糊） */
+.twikoo .tk-tag {
+    color: var(--tk-text);
+    background-color: var(--tk-accent-soft);
+}
+
+.twikoo .tk-tag-blue {
+    color: var(--tk-accent);
+    background-color: var(--tk-accent-soft);
+    border-color: color-mix(in srgb, var(--tk-accent) 45%, var(--tk-border-soft));
+}
+
+.twikoo .tk-tag-green {
+    color: var(--tk-success);
+    background-color: var(--tk-tag-green-bg);
+    border-color: color-mix(in srgb, var(--tk-success) 45%, var(--tk-border-soft));
+}
+
+.twikoo .tk-tag-red {
+    color: var(--tk-danger);
+    background-color: var(--tk-tag-red-bg);
+    border-color: color-mix(in srgb, var(--tk-danger) 45%, var(--tk-border-soft));
+}
+
+.twikoo .tk-tag-yellow {
+    color: var(--tk-warning);
+    background-color: var(--tk-tag-yellow-bg);
+    border-color: color-mix(in srgb, var(--tk-warning) 45%, var(--tk-border-soft));
+}
+
+/* 其他语义按钮：success/warning/danger/info 统一主题化 */
+.twikoo .el-button--success,
+.twikoo .el-button--warning,
+.twikoo .el-button--danger,
+.twikoo .el-button--info {
+    color: var(--tk-text);
+    background-color: color-mix(in srgb, var(--tk-bg) 88%, var(--tk-accent) 12%);
+    border-color: var(--tk-border);
+}
+
+.twikoo .el-button--success:hover,
+.twikoo .el-button--warning:hover,
+.twikoo .el-button--danger:hover,
+.twikoo .el-button--info:hover,
+.twikoo .el-button--success:focus,
+.twikoo .el-button--warning:focus,
+.twikoo .el-button--danger:focus,
+.twikoo .el-button--info:focus {
+    color: var(--tk-accent);
+    border-color: var(--tk-accent);
+    background-color: color-mix(in srgb, var(--tk-bg) 84%, var(--tk-accent) 16%);
+}
+
+/* 展开 / 折叠条（长评论） */
+.twikoo .tk-expand:hover {
+    background-color: var(--tk-accent-soft);
 }
 
 /* 加载指示器颜色：加载图标和文字统一主题色 */
@@ -144,10 +342,9 @@
     color: var(--tk-accent);
 }
 
-/* 默认头像主题化：仅调整图标颜色，不额外添加底色 */
-
+/* 默认头像主题化：仅调整图标颜色，不额外添加底色（亮：主色偏深 on #fff 3.4+；暗：主色 on #161f1b 8.06） */
 .twikoo .tk-avatar .tk-avatar-img {
-    color: color-mix(in oklch, var(--tk-accent) 58%, var(--tk-muted) 42%);
+    color: color-mix(in srgb, var(--tk-accent) 78%, var(--tk-text) 22%);
 }
 
 .twikoo .tk-avatar .tk-avatar-img svg,
@@ -175,96 +372,54 @@
     width: auto;
 }
 
-/* 输入框禁用态：降低对比度并保持边框统一 */
-.twikoo .el-input.is-disabled .el-input__inner,
-.twikoo .el-textarea.is-disabled .el-textarea__inner {
-    background-color: color-mix(in oklch, var(--tk-bg) 88%, var(--tk-border) 12%);
+/* OwO 表情面板：暗色原生规则是白字 #fff on #4a4a4a，改为主题色 */
+.twikoo .OwO .OwO-body {
+    color: var(--tk-text);
+    background-color: var(--tk-bg);
     border-color: var(--tk-border);
-    color: color-mix(in oklch, var(--tk-text) 55%, var(--tk-bg) 45%);
 }
 
-/* 占位符颜色：统一弱化文本风格 */
-.twikoo .el-input__inner::placeholder,
-.twikoo .el-textarea__inner::placeholder {
-    color: color-mix(in oklch, var(--tk-muted) 75%, var(--tk-bg) 25%);
+[data-theme="dark"] .twikoo .OwO .OwO-body {
+    color: var(--tk-text);
+    background-color: var(--tk-bg);
 }
 
-/* 输入组前后缀：背景与文字色跟随主题 */
-.twikoo .el-input-group__append,
-.twikoo .el-input-group__prepend {
-    background-color: color-mix(in oklch, var(--tk-bg) 90%, var(--tk-accent) 10%);
+/* 管理面板（登录 / 配置 / 评论管理）：Twikoo 原生是白字半透明黑底，跟随主题化 */
+.twikoo .tk-admin {
+    color: var(--tk-text);
+    background-color: rgba(0, 0, 0, 0.6);
+}
+
+[data-theme="dark"] .twikoo .tk-admin {
+    background-color: rgba(0, 0, 0, 0.72);
+}
+
+.twikoo .tk-login-title,
+.twikoo .tk-password,
+.twikoo .tk-login-msg,
+.twikoo .tk-panel,
+.twikoo .tk-panel-logout,
+.twikoo .tk-admin-close {
+    color: var(--tk-text);
+}
+
+.twikoo .tk-panel .tk-tab {
     color: var(--tk-muted);
 }
 
-/* 主按钮基础态：背景与边框使用主题主色 */
-.twikoo .el-button--primary {
-    background-color: var(--tk-accent);
-    border-color: var(--tk-accent);
-}
-
-/* 主按钮 hover/focus 态：轻微提亮 */
-.twikoo .el-button--primary:hover,
-.twikoo .el-button--primary:focus {
-    background-color: color-mix(in oklch, var(--tk-accent) 88%, #fff 12%);
-    border-color: color-mix(in oklch, var(--tk-accent) 88%, #fff 12%);
-}
-
-/* 主按钮 active 态：轻微压暗 */
-.twikoo .el-button--primary:active,
-.twikoo .el-button--primary.is-active {
-    background-color: color-mix(in oklch, var(--tk-accent) 86%, #000 14%);
-    border-color: color-mix(in oklch, var(--tk-accent) 86%, #000 14%);
-}
-
-/* 主按钮禁用态：降低饱和和透明度 */
-.twikoo .el-button--primary.is-disabled,
-.twikoo .el-button--primary.is-disabled:hover,
-.twikoo .el-button--primary.is-disabled:focus,
-.twikoo .el-button--primary.is-disabled:active {
-    color: color-mix(in oklch, #fff 70%, transparent);
-    background-color: color-mix(in oklch, var(--tk-accent) 55%, transparent);
-    border-color: color-mix(in oklch, var(--tk-accent) 55%, transparent);
-}
-
-/* 其他语义按钮：success/warning/danger/info 统一主题化 */
-.twikoo .el-button--success,
-.twikoo .el-button--warning,
-.twikoo .el-button--danger,
-.twikoo .el-button--info {
+.twikoo .tk-panel .tk-tab.__active {
     color: var(--tk-text);
-    background-color: color-mix(in oklch, var(--tk-bg) 88%, var(--tk-accent) 12%);
-    border-color: color-mix(in oklch, var(--tk-border) 72%, var(--tk-accent) 28%);
 }
 
-/* 其他语义按钮交互态：悬停/聚焦强调主题主色 */
-.twikoo .el-button--success:hover,
-.twikoo .el-button--warning:hover,
-.twikoo .el-button--danger:hover,
-.twikoo .el-button--info:hover,
-.twikoo .el-button--success:focus,
-.twikoo .el-button--warning:focus,
-.twikoo .el-button--danger:focus,
-.twikoo .el-button--info:focus {
-    color: var(--tk-accent);
-    border-color: var(--tk-accent);
-    background-color: color-mix(in oklch, var(--tk-bg) 84%, var(--tk-accent) 16%);
+.twikoo .tk-admin-comment-filter-type {
+    color: var(--tk-text);
 }
 
-/* 全屏透明模式变量：背景、边框和文字在透明壁纸下重新平衡 */
+/* 透明壁纸模式（模板遗留、当前站内无开关；保留同套变量，亮暗分别走上面各自的主题） */
 body.wallpaper-transparent .twikoo {
     --tk-bg: var(--card-bg-transparent);
-    --tk-border: color-mix(in oklch, var(--line-divider) 70%, transparent 30%);
-    --tk-text: color-mix(in oklch, var(--card-bg) 8%, #000 92%);
-    --tk-muted: color-mix(in oklch, var(--card-bg) 28%, #666 72%);
 }
 
-/* 全屏透明模式（暗色）：进一步提高文字对比度 */
-:root[data-theme="dark"] body.wallpaper-transparent .twikoo {
-    --tk-text: color-mix(in oklch, var(--card-bg) 8%, #fff 92%);
-    --tk-muted: color-mix(in oklch, var(--card-bg) 40%, #c0c4cc 60%);
-}
-
-/* 全屏透明模式面板：开启毛玻璃效果 */
 body.wallpaper-transparent .twikoo .el-input__inner,
 body.wallpaper-transparent .twikoo .el-textarea__inner,
 body.wallpaper-transparent .twikoo .el-input-group__append,

@@ -3,7 +3,7 @@
 > **分工**：`AGENTS.md` 存长期不变的规则与事实；本文件存**会变的状态**与**下一步该做什么**。
 > 本文件不重复 AGENTS.md 的内容，只引用。每次会话结束前必须更新本文件。
 >
-> 最后更新：**2026-12-30 14:56（第八十六批：恢复 WorkStationForOne 项目卡并新增「暂时停止」状态，与 Rust 重写版 WorkStationRust 并存；关于页恢复 WorkStationForOne GitHub 卡片；博客 0.1.139 → 0.1.140，线上 V0.1.140；本地/远端/线上三方一致）**。
+> 最后更新：**2026-12-30 15:20（第八十七批：评论区 Twikoo 配色全面重做，修复占位符/前缀标签/页脚/按钮等文字看不清的对比度问题；博客 0.1.140 → 0.1.141，线上 V0.1.141；本地/远端/线上三方一致）**。
 >
 > **📌 炫酷化候选清单（2026-11-13 搜 3 轮后定案，用户「记住这个列表」→ 常驻这里，别弄丢）**
 > 来源：现代博客动效 / Astro 生态 / 性能与无障碍三方向，已对照本站「已实现 / 已否决」去重。
@@ -2050,8 +2050,8 @@
 | 项 | 值 |
 |---|---|
 | 本地 HEAD | **`3336925`（第八十六批发布提交），与 GitHub main 相等，工作区干净**；收尾仅追加 HANDOFF 文档提交，精确 SHA 以现查为准 |
-| 线上 | **V0.1.140**（2026-12-30 第八十六批原子切换后实测），https://devchentop.cn/（**56 index.html**；文章 31 篇，手册系列只留 `/posts/ccnewtools-manual-v1117/`） |
-| 刚做完 | **第八十六批：恢复 `WorkStationForOne`（Electron 版个人 AI 工作站）项目卡，新增项目状态 `paused`「暂时停止」，与 Rust 重写的 `WorkStationRust` 并存；`githubCards.json` 恢复其快照、关于页恢复「暂时停止」分组与 GitHub 卡片，项目总数 10。博客 0.1.139→0.1.140。** 上一批（第八十五批）：项目/关于页改 WorkStationRust，但误把旧项目整体删除，本批按用户要求恢复保留。 |
+| 线上 | **V0.1.141**（2026-12-30 第八十七批原子切换后实测），https://devchentop.cn/（**56 index.html**；文章 31 篇，手册系列只留 `/posts/ccnewtools-manual-v1117/`） |
+| 刚做完 | **第八十七批：重写 `public/assets/css/twikoo-custom.css` 配色（评论表单文字看不清）。旧 `--tk-muted` 在 oklch 里混白得到近白（亮色实测占位符 1.25:1、前缀标签 1.17:1、页脚 1.35:1；暗色 2.47/2.99/3.52），主按钮白字暗色 2.8；新配色亮色占位 5.96 / 标签 8.71 / 页脚 5.96 / 主按钮 6.05、暗色 8.18 / 8.61 / 8.18 / 8.18，真实评论 52 个文字节点亮暗全部 ≥4.5。博客 0.1.140→0.1.141。** 上一批（第八十六批）：恢复 WorkStationForOne 并新增「暂时停止」状态。 |
 | 门禁基线 | 第八十三批：`build` 0（**56 index.html / 57 page(s) 含 404 / 583 文件**，Pagefind 33 页 12788 词）/ `check` 0（**0 error 0 warning 8 hint，112 文件**，为既有 deprecation）/ `tsc` 0 / `docs:check` 0 error 1 warning（注入余量 **361 B**）。 |
 | 回滚资产 | 本次部署新增 `dist_backup_20261230_144101`（第八十四批切换前 V0.1.137）；`dist.old` 为切换前内容；时间戳备份 **20 个**、盘 35%。**删回滚资产要用户当次点头**，全部保留。 |
 
@@ -3813,10 +3813,32 @@ about 死链、邮箱 mailto 与文本不一致、空 h1 兜底、`/about/` 重�
 - **预览实测（agent-browser，preview 4331）**：`/projects/` 10 卡；点「暂时停止」筛选后仅显示「WorkStationForOne 个人工作站」1 张，徽标/图标/说明/技术栈/源码链接正常（截图确认），点「全部」恢复 10 张；`/about/` 新文案与 12 张卡正确，版本 V0.1.140。
 - **部署与线上复验**：`dist` tar 19050403 B、SHA256 `c3abef5b1c94b6bc08e405bdf7ea99d36608b900ad9a9f5f095553ec46fb1f15`（本机/远端一致）；部署时 SSH 两次连接超时、重试成功，备份 `dist_backup_20261230_145336` 后原子切换，时间戳备份共 **22 个**、盘 35%，删 `/tmp` 上传包与脚本。公网 `/projects/` 200 / 228019 B（10 卡、`data-status="paused"` 1 张、含 WorkStationForOne 与 WorkStationRust、筛选含「暂时停止」）、`/about/` 200 / 202744 B（含暂时停止分组、12 张 GitHub 卡、含 `ks3356143/WorkStationForOne`、十个项目），两页均含 `V0.1.140`。线上真实 Chrome：`/projects/` 10 卡，点「暂时停止」只显示「WorkStationForOne 个人工作站」，点「全部」恢复；`/about/` 12 卡且 `ks3356143/WorkStationForOne` 卡片存在，版本 V0.1.140。
 
-### 下次开工先看这里（2026-12-30 第八十六批恢复 WorkStationForOne 后）
+### 第八十七批：评论区 Twikoo 配色全面重做，修复文字看不清（2026-12-30，V0.1.141）
 
-- **当前线上状态**：博客运行于正式域名 **`https://devchentop.cn/`**，版本 **V0.1.140**（2026-12-30 手册 v1.11.7、2027 公告、WorkStationRust 新增 + WorkStationForOne 保留为「暂时停止」均已上线；Let's Encrypt 证书至 2027-03-24 且自动续期正常；HSTS 暂设 `max-age=86400` 观察期，跑稳后可调长）。页脚双备案齐全（`蜀ICP备2026081854号` + `川公网安备51015602002565号`）。
-- **本仓库在做的开发/优化工作已全部完成**：手册 V1.11.7（按源手册实际版本）、域名 HTTPS、备案挂载、Twikoo 同域反代、轮播 LCP 修复（canvas 固定图层）、内链预取、分类拆出「CSS 实验」、灯箱 v6 样式与中文提示、动态页 hover/focus 动效、热力图居中重排、分享海报（二维码 SVG 已 OpenCV 验证可扫）、内联脚本 IIFE 压缩、局部代码折叠、IndexNow（`npm run indexnow` 已推送 HTTP 200）、Nginx 安全头与 `/raw/` noindex、日志 logrotate 切割、`dist` 755/644 权限、2027 公告、项目页 WorkStationRust。
+- **用户反馈**：截图指出评论填写区域文字看不清（「这个评论填写内容的文字咋看不清楚，样式全面检查并修复」）。
+- **实测定位（agent-browser 真实浏览器量 computed color + WCAG 对比度，旧 CSS）**：
+  - 亮色：输入框占位符「必填/选填」`rgb(233,229,230)` on `#fff` = **1.25:1**；「昵称/邮箱/网址」前缀标签 `rgb(226,220,222)` on `#e8f0ed` = **1.17:1**；评论区页脚 `rgb(226,220,222)` = **1.35:1**；发送主按钮白字 on 主色 = 3.83（禁用态 1.4）；评论列表 extras（系统/浏览器）、时间、点赞计数、未激活排序项均 1.35:1；「博主」标签 2.22:1、「置顶」标签 2.85:1；Markdown 图标原生 #909399 = 3.08；输入框边框 1.64。
+  - 暗色：占位符 2.47:1、前缀标签 2.99:1、页脚 3.52:1；主按钮白字 on 亮青主色 `#0dcaa9` = **2.09~2.8:1**；边框 2.98。
+  - **根因**：`twikoo-custom.css`（来自初始模板 `8dd1ae1`，从未改过）的 `--tk-muted` 写成 `color-mix(in oklch, #fff 45%, #c0c4cc 55%)`——oklch 里混白几乎不降明度，结果 L≈0.90（近白）；占位符又把它再混 25% 白；`--tk-text` 亮暗用 oklch 混 #000/#fff 的写法本身没问题；主按钮硬写 `color:#fff`（暗色主色亮、白字必低）；`.el-button--text` 也被写死白字；前缀标签用 muted；输入边框 `--line-divider` 太淡。
+- **改动（只有 `public/assets/css/twikoo-custom.css` 重写 + 版本号，未动 Twikoo JS / CSS / 组件）**：
+  - 亮色 / 暗色各写一套固定 sRGB 变量，不再在 oklch 里混白/混透明：
+    · 亮色 `--tk-text #1c1f1e`（on #fff 16.61）· `--tk-muted #5b6663`（5.96 / 前缀底 4.99）· `--tk-label #34433f`（前缀底 8.71）· `--tk-placeholder #5b6663`（5.96）· `--tk-on-accent #fff`（主色 #00705c 6.05）· `--tk-border #6e837c`（on #fff 4.04 / 前缀底 3.38）· `--tk-danger #b42318`（6.57）· `--tk-accent-soft = color-mix(in srgb, primary 14%, card-bg)`（#dbebe8，accent 字 4.91）· 标签 green `#1b6e35` / red `#b42318` / yellow `#8a5a00`（各自 14~18% 浅底 5.39 / 5.38 / 5.18）。
+    · 暗色 `--tk-text #e6ece9`（on #161f1b 14.08）· `--tk-muted #a9b8b3`（8.18 / 前缀底 6.54）· `--tk-label #c3d2cd`（8.61）· `--tk-on-accent #04201a`（亮青主色 #0dcaa9 上 8.18；白字只有 2.09）· `--tk-border #75908a`（on #161f1b 4.91 / 前缀底 3.92）· `--tk-danger #ff8a80`（7.38）· `--tk-accent-soft`（#15372f，accent 字 6.20）· 标签 green `#8ce99a` / red `#ffa8a8` / yellow `#ffd43b`（6.09~8.39）。
+  - 占位符 `color:var(--tk-placeholder); opacity:1`（含 `::-webkit-input-placeholder`）；前缀标签 `color:var(--tk-label); font-weight:500`，底 `color-mix(in srgb, card-bg 88%, primary 12%)`；`.tk-footer/.tk-extras/.tk-extra-text/.tk-time/.tk-action-count/.tk-sort-item` 统一 `--tk-muted`（不再漏掉页脚）；`.tk-submit-action-icon.__markdown` 用 muted（原生 #909399 亮色 3.08）。
+  - 主按钮：底 `--tk-accent`、字 `--tk-on-accent`；hover/focus 底用 `--primary-hover`（亮色更深 7.75 / 暗色 6.43）；active 原提亮改压暗；**禁用态**底 `color-mix(in srgb, tk-bg 85%, primary 15%)` 字 `--tk-muted`（亮 4.79 / 暗 6.14），不再 70% 白字 + 55% 透明主色。次级按钮底 `color-mix(in srgb, card-bg 88%, primary 12%)` 字 `--tk-text`（亮 13.92 / 暗 11.25）；`.el-button--text` 改回 `--tk-accent` 不再白字。
+  - 输入框 hover/focus 边框 `--tk-accent` + `0 0 0 3px color-mix(in srgb, accent 22%, transparent)` 光晕（亮 5.84 / 暗 8.06）；禁用输入框底 `tk-bg 85% + primary 15%` 字 `--tk-muted`（亮 4.79 / 暗 6.14）；字数 `0/500` 用 muted。
+  - OwO 表情面板 body、管理面板 `.tk-admin`/登录/退出/tab 也补了主题色（原暗色白字半透明黑底沿用，只补可见对比）；透明壁纸 `body.wallpaper-transparent`（模板遗留、当前无开关）保留并沿用新变量。
+  - `package.json` / `package-lock.json` 0.1.140 → **0.1.141**。
+- **验证（agent-browser 真实渲染，preview 4331 + 线上 /guestbook/ 真实评论抓取到本地预览审计）**：
+  - 表单（新篇文章评论区）：亮色占位符 5.96、文字 16.61、前缀标签 8.71、页脚 5.96、计数 5.96、预览按钮 13.92、发送禁用 4.79、启用 6.05、Markdown 图标 5.96、focus 边框 5.84；暗色占位 8.18、文字 14.08、标签 8.61、页脚 8.18、发送禁用 6.14、启用 8.18、Markdown 8.18、focus 8.06。
+  - **真实评论列表（本地 preview `/guestbook/` 已连线上后端，8 条真实评论、52 个文字叶节点）**：旧 CSS 下 1.35~2.85 的低对比元素（extras / 时间 / 点赞数 / 未激活排序 / 博主 / 置顶 / 页脚 / 头像）全部修复；新 CSS 下亮色与暗色 **52/52 全部 ≥4.5:1（badLeaves=0）**，`min` 均达标；头像图标亮 7.61 / 暗 6.16。
+  - 390px 视口 `scrollWidth=390` 无横向溢出，评论表单与列表正常换行；亮色/暗色截图目检清晰可读；`agent-browser errors` 空。
+  - 门禁：`build` exit 0（57 page(s)，Pagefind 33 页 12813 词）；`check` 0 error / 0 warning / 8 hint；`tsc` exit 0；`docs:check` exit 0。CSS 434 行 / 17211 B，无 CR/BOM/FFFD。
+
+### 下次开工先看这里（2026-12-30 第八十七批评论配色修复后）
+
+- **当前线上状态**：博客运行于正式域名 **`https://devchentop.cn/`**，版本 **V0.1.141**（2026-12-30 手册 v1.11.7、2027 公告、WorkStationRust/WorkStationForOne 并存、Twikoo 评论配色重做均已上线；Let's Encrypt 证书至 2027-03-24 且自动续期正常；HSTS 暂设 `max-age=86400` 观察期，跑稳后可调长）。页脚双备案齐全（`蜀ICP备2026081854号` + `川公网安备51015602002565号`）。
+- **本仓库在做的开发/优化工作已全部完成**：手册 V1.11.7（按源手册实际版本）、域名 HTTPS、备案挂载、Twikoo 同域反代与评论区配色 AA、轮播 LCP 修复（canvas 固定图层）、内链预取、分类拆出「CSS 实验」、灯箱 v6 样式与中文提示、动态页 hover/focus 动效、热力图居中重排、分享海报（二维码 SVG 已 OpenCV 验证可扫）、内联脚本 IIFE 压缩、局部代码折叠、IndexNow、Nginx 安全头与 `/raw/` noindex、日志 logrotate 切割、`dist` 755/644 权限、2027 公告、项目页 WorkStationRust。
 - **下次新会话不要重提的旧项**：
   - 不要问「公安备案/安全评估/HTTPS/页脚备案/Twikoo 反代」是否要做——全部已上线；
   - 不要加 Speculation Rules `prerender`（与 Swup 点击拦截冲突已实测证伪）；不要加百度自动推送 JS 或换中文字体或开全局 View Transitions（均已否决）；
@@ -3835,12 +3857,12 @@ about 死链、邮箱 mailto 与文本不一致、空 h1 兜底、`/about/` 重�
 | 项 | 状态 |
 |---|---|
 | 依赖升级 | **11 个包升到 Latest**：katex 0.18.11→**0.19.1** · @astrojs/markdown-remark→7.3.10 · @astrojs/mdx→8.1.6 · @astrojs/sitemap→3.7.6 · @astrojs/svelte→9.1.6 · astro-expressive-code 0.44.4 · @expressive-code/plugin-{collapsible-sections,line-numbers} 0.44.4 · svelte→5.59.2 · sanitize-html→2.18.2 · prettier→3.10.1。**`astro` 已是 7.4.13**（`npm view astro version` 实测 = 7.4.13），无新版。**`typescript` 7.0.2 故意不升**（天花板）；`mermaid` 11.17.2 已是天花板。新增 `overrides`（`katex:"$katex"` / 父级作用域 `@tailwindcss/typography.postcss-selector-parser:6.1.6` / `glob:14.0.6` / `minimatch:11.0.9`）。干净 `rm -rf node_modules` + `npm ci` **555 packages / 21s / exit 0**；`npm audit --registry=https://registry.npmjs.org` **found 0 vulnerabilities** |
-| 本地构建 | **56 index.html / 57 page(s)（含 404.html）/ dist 583 文件**；Pagefind **33 页 / 12813 词**；sitemap **51 URL**；OG **31 张**；QR **31 个**。`build` exit 0、`check` **0 error / 0 warning / 8 hint**（112 文件，既有 deprecation）、`tsc` exit 0、`docs:check` 0 error / 1 warning（注入余量 **361 B**，勿再加 AGENTS 常驻内容）。版本 **`0.1.140`**，`astro` 7.5.3，其余依赖未动。 |
+| 本地构建 | **56 index.html / 57 page(s)（含 404.html）/ dist 583 文件**；Pagefind **33 页 / 12813 词**；sitemap **51 URL**；OG **31 张**；QR **31 个**。`build` exit 0、`check` **0 error / 0 warning / 8 hint**（112 文件，既有 deprecation）、`tsc` exit 0、`docs:check` 0 error / 1 warning（注入余量 **361 B**，勿再加 AGENTS 常驻内容）。版本 **`0.1.141`**，`astro` 7.5.3，其余依赖未动。 |
 | 实测证伪（**不采纳**） | **共享内联脚本抽取**：严格筛（IIFE 包围 ∩ 非首帧关键 ∩ 全在 body ∩ ≥53 页）后只剩 6 块，其中 babel polyfill 是 Astro 的 `<astro-island>` 水合器（**框架必需**）→ 真可抽 **5 块 / 15.59KB/页**。线上实测**只开 gzip**；按真实压缩算 HTML 侧每页省 **4.54KB gzip / 3.78KB brotli**，而抽出的 chunk 自身 **5.42KB gzip / 4.44KB brotli** → **每页净 −0.88KB gzip / −0.66KB brotli（反而变大）**，还多一个 HTTP 请求。根因：内联内容与整页共享压缩字典，压缩率高于独立 chunk。**除非线上关掉压缩，否则抽取恒为负收益** |
 | 其他排查（**均无问题**） | **SVG 架构正确**：66 个 `<symbol>` 定义、**重复 id 0 个**，其余全走 `<use href="#id">`（此前"重复定义"是误报——哈希把 `class`/`data-astro-cid` 属性也算进去了）。**最大页 `css100天-第9天` 496KB 无框架浪费**：多出的 127KB 全是文章正文自带的 CSS100Day 演示 CSS（内联 style 10.31KB，对比第16天 4.09KB、第7天 2.88KB），head 侧与常规页一致。**`define:vars` 剩 7 处**（CopyShare/BackToHome×2/Calender/Category/Twikoo）**各只出现一次、非同页重复** → 纯 style 违规，改动风险 > 收益。**head 干净**：1 个样式表 + 1 个 image preload + 带内容哈希的 `reinit.js`；28 张图全带 `loading`，唯一缺宽高的是链接预览卡占位图（src 由 JS 设、尺寸由 CSS 定） |
 | 本批修的缺陷（**1 个**） | **SiteStatus 双份内联**（十-3 违规）：用 `define:vars` 传配置，而该组件在 `Layout.astro:182` 与 `RightSideBar.astro:24` **各挂一次** → 脚本体每页内联两遍（实测两份 1523B、哈希相同）。修法：配置改走根节点 `data-*`（`data-site-status`/`data-start-date`/`data-last-post`/`data-today-text`），脚本去 `is:inline` 去 `define:vars`，`querySelectorAll("[data-site-status]")` 逐实例读 dataset。**效果：首页内联块 34→33、77.0KB→74.8KB、`siteStartDate` 残留 0、54 页页内重复内联块归零**。⚠️ 踩坑：模板注释里写了字面的 script 开标签，Astro 当真标签解析、吞掉后续模板内容（内联量暴涨到 94.7KB）→ 改写措辞后恢复 |
 | 浏览器回归 | `astro preview`（真实非安全上下文 `isSecureContext:false / clipboard:false`）**13 路由全绿**：每页恰 1 个非空 h1、两处 `[data-site-status]` 均更新为 `332/16`、图片零坏图、**零 JS 错误**（`/friend-links/` 404 是预期的未建页）。软导航链 `/archive/ → /posts/chen-knowledge-base/ → /`：`reinitRuns("site-status")` **1→2→3→4 每次 +1 无累加**，两实例值恒 `["332","332"]`，无残留 `.is-animating/.is-changing/.is-rendering`。Pagefind 搜 `CSS` 返回 **12 条真实 /posts/ 结果**；划词工具条三按钮 `copy/search/highlight` 正常弹出 |
-| 线上站点 | **V0.1.140**（2026-12-30 第八十六批恢复 WorkStationForOne 后上线；新篇 `/posts/ccnewtools-manual-v1117/`；6 条旧手册 URL 为 noindex meta-refresh 跳转壳指向新篇）。正式地址 **`https://devchentop.cn/`**（Let's Encrypt ECDSA 证书至 2027-03-24，自动续期 timer 正常）。HTTP 裸 IP / www / 域名、HTTPS www 全部 **301 → 主域对应路径**。页脚双备案号 `蜀ICP备2026081854号` + `川公网安备51015602002565号`（图标在编号前）正常。Twikoo `https://devchentop.cn/twikoo` 反代正常（`tkserver` 1.7.7 冻结）。 |
+| 线上站点 | **V0.1.141**（2026-12-30 第八十七批 Twikoo 评论配色重做上线；新篇 `/posts/ccnewtools-manual-v1117/`；6 条旧手册 URL 为 noindex meta-refresh 跳转壳指向新篇）。正式地址 **`https://devchentop.cn/`**（Let's Encrypt ECDSA 证书至 2027-03-24，自动续期 timer 正常）。HTTP 裸 IP / www / 域名、HTTPS www 全部 **301 → 主域对应路径**。页脚双备案号 `蜀ICP备2026081854号` + `川公网安备51015602002565号`（图标在编号前）正常。Twikoo `https://devchentop.cn/twikoo` 反代正常（`tkserver` 1.7.7 冻结）。 |
 | 公安联网备案 / 安全评估 / ICP | **三项全部通过并已挂页脚（2026-12-24）**。ICP `蜀ICP备2026081854号`（12-17 通过）；安全评估（12-17 16:11:04 通过）；公安联网备案 `川公网安备51015602002565号`（2026-12-24 11:11:23 通过，官方 HTML 与图标已按平台要求挂页脚：图标在编号前、30 个工作日内悬挂已满足）。安全评估报告承诺的 HTTPS 已上线；定期日志切割与投诉举报渠道仍按实际情况后续落实 |
 | 服务器配置 | **Nginx vhost（`html_chenblog.com.conf`）已于 2026-12-24 获用户授权更新**：80 的域名/www/裸 IP 301 到主域（保留独立 `acme-webroot` 的 ACME 路径），443 主域 SSL + `/twikoo` 反代（`no-store`），www HTTPS 301 到主域。Nginx 备份 `/root/html_chenblog.com.conf.bak-20261224-stage1`、`-stage3`。certbot 2.9.0 已装、`certbot.timer` enabled/active、续期 hook `reload-nginx.sh` 就位。同机 `cdtestplant`（443）与 `testplantAI`（8081）未动且正常。服务器 git 仓库未做 pull（不用于部署），Twikoo 版本冻结。 |
 | dev / preview server | 复验用 `npm run preview -- --port 4331 --host 127.0.0.1`（⚠️ **不能**用 `Start-Process node node_modules\astro\astro.js preview` —— `astro.js` 不是入口、进程会静默死掉、报连接被拒；入口是 `node_modules\.bin\astro`）。Astro 7.4.13 **新增重复启动保护**：`Another astro preview server is already running.` 的 exit 1 **不是失败**。收尾时按 `ExecutablePath` + `CommandLine -like '*astro*preview*4331*'` 精确杀、复查计数 = 0 |

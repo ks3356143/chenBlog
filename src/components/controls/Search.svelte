@@ -1,40 +1,37 @@
 <script>
-	// 顶部搜索：Pagefind 全文检索。结构照 firefly.cuteleaf.cn 编译产物——
-	// 桌面端是导航栏里一条「点一下变宽」的内联输入框（w-40 → focus:w-60），
-	// 移动端是按钮点开浮层面板（面板里自带输入框）。结果浮层毛玻璃、直角，亮暗两套。
-	// 索引由 npm run build 里的 pagefind 步骤产出到 dist/pagefind/，
-	// 所以 dev 下没有索引可加载，要用 npm run preview 或线上验。
+	// 顶部「命令面板」：Ctrl+K（或 /、点击顶栏搜索按钮）唤起。
+	// 2026-12-31 候选 #8：在原有 Pagefind 全文搜索上升级为命令面板，**与旧的内联搜索框二选一**
+	// （旧的 w-40→w-60 内联输入框与下挂结果层已替换为本面板；全站只有这一个搜索入口）。
+	//
+	// 能力：
+	// · 空查询：列快捷操作（切换亮暗主题、打开显示设置、回顶部、文章布局列表/网格）+ 全部页面跳转；
+	// · 有查询：按名称过滤命令 + 复用 Pagefind 搜索文章（仍走 /pagefind/pagefind.js，零新依赖）；
+	// · 键盘：↑↓ 选择、Enter 执行、Esc 关闭、Ctrl+K/⌘K 随时唤起；点击遮罩/外部关闭；
+	// · 保留旧能力的收口事件：`blog:focus-search`（/ 键）与 `blog:search-with`（划词工具条/404 页），
+	//   它们都调用同一个 openPalette → 全站仍然只有一处搜索实现。
 	import { onMount, tick } from "svelte";
 
 	let query = $state("");
 	let results = $state([]);
 	let loading = $state(false);
 	let devNotice = $state(false);
-	let mobileOpen = $state(false);
-	/** 防抖等待中（300ms 窗口）。放大镜的旋转要覆盖这一段，
-	 *  否则用户打完字到出结果之间那 300ms 是"什么都没转"的静止期，
-	 *  真正转起来的只有请求往返那几十毫秒，肉眼基本看不见。 */
 	let pending = $state(false);
-	/** @type {HTMLInputElement | null} */
-	let desktopInput = $state(null);
-	/** @type {HTMLInputElement | null} */
-	let mobileInput = $state(null);
+	let paletteOpen = $state(false);
+	let activeIndex = $state(0);
+	let recent = $state([]);
+	let modKey = $state("Ctrl");
+	let paletteInput = $state(null);
+	let listEl = $state(null);
+	let reduce = null;
 
-	let timer = null;
-	let reqId = 0;
-	/** @type {any} */
-	let pf = null;
-
-	/**
-	 * B3 最近搜索（2026-11-24 第五十八批）。
-	 * 存的是**用户真用过**的词，不是"打过的每个前缀"——只在按 Enter 或点开某条结果时才落盘，
-	 * 否则边打字边存会把 `c` `cs` `css` 全塞进去，历史列表立刻变成噪声。
-	 * 上限 6 条，新的在前，重复词提到队首（不做去重合并出两条）。
-	 */
 	const RECENT_KEY = "searchHistory";
 	const RECENT_MAX = 6;
-	let recent = $state(/** @type {string[]} */ ([]));
+	const RESULT_LIMIT = 12;
+	let timer = null;
+	let reqId = 0;
+	let pf = null;
 
+	// ── 最近搜索（沿用 B3：只在按 Enter/点开结果时才落盘，最多 6 条）──
 	function readRecent() {
 		try {
 			const raw = localStorage.getItem(RECENT_KEY);
@@ -42,79 +39,39 @@
 			const list = JSON.parse(raw);
 			if (!Array.isArray(list)) return [];
 			return list.filter(x => typeof x === "string" && x.trim()).slice(0, RECENT_MAX);
-		} catch {
-			return [];
-		}
+		} catch { return []; }
 	}
-
 	function writeRecent(list) {
 		recent = list.slice(0, RECENT_MAX);
-		try {
-			localStorage.setItem(RECENT_KEY, JSON.stringify(recent));
-		} catch {
-			/* 隐私模式写不进去：本次会话内存里还有，刷新就没了，可接受 */
-		}
+		try { localStorage.setItem(RECENT_KEY, JSON.stringify(recent)); } catch { /* 隐私模式忽略 */ }
 	}
-
-	/** @param {string} q */
 	function pushRecent(q) {
 		const word = String(q || "").trim();
 		if (!word) return;
 		const rest = recent.filter(x => x !== word);
 		writeRecent([word, ...rest]);
 	}
-
-	function removeRecent(word) {
-		writeRecent(recent.filter(x => x !== word));
-	}
-
+	function removeRecent(word) { writeRecent(recent.filter(x => x !== word)); }
 	function clearRecent() {
 		recent = [];
-		try {
-			localStorage.removeItem(RECENT_KEY);
-		} catch {
-			/* ignore */
-		}
+		try { localStorage.removeItem(RECENT_KEY); } catch { /* ignore */ }
 	}
 
-	const RESULT_LIMIT = 12;
-	/** 平台快捷键前缀：macOS 显示 ⌘K，其余显示 Ctrl K */
-	let modKey = $state("Ctrl");
-
-	// 只要有关键词就显示结果层（桌面端），移动端由按钮控制。
-	// 不依赖 focus 事件翻状态：焦点事件在某些环境（未聚焦的 iframe、iOS Safari）不触发，
-	// 会出现"输入了但结果层永远不出"。
-	const panelShown = $derived(mobileOpen || query.trim().length > 0);
-
+	// ── Pagefind 索引（与旧实现相同；URL 必须是变量，字面量会被 Vite 当模块解析）──
 	async function ensureIndex() {
 		if (pf || devNotice) return pf;
-		if (!import.meta.env.PROD) {
-			// dev 下 /pagefind/ 不在 Astro 的静态目录里；给真提示，不像参考站那样塞假结果
-			devNotice = true;
-			return null;
-		}
+		if (!import.meta.env.PROD) { devNotice = true; return null; }
 		try {
-			// URL 必须是变量：写成字面量会被 Vite 在构建期当模块解析而直接失败
-			// （/pagefind/pagefind.js 是 astro build 之后才生成的产物）
 			const indexUrl = "/pagefind/pagefind.js";
 			const mod = await import(indexUrl);
 			await mod.options({ excerptLength: 26 });
 			pf = mod;
 			return mod;
-		} catch {
-			devNotice = true;
-			return null;
-		}
+		} catch { devNotice = true; return null; }
 	}
 
-	/** @param {string} q */
 	async function runSearch(q) {
-		if (!q) {
-			results = [];
-			loading = false;
-			pending = false;
-			return;
-		}
+		if (!q) { results = []; loading = false; pending = false; return; }
 		const mod = await ensureIndex();
 		if (!mod) { pending = false; return; }
 		const id = ++reqId;
@@ -127,51 +84,20 @@
 		} catch {
 			if (id === reqId) results = [];
 		} finally {
-			if (id === reqId) {
-				loading = false;
-				pending = false;
-			}
+			if (id === reqId) { loading = false; pending = false; }
 		}
 	}
 
 	$effect(() => {
 		const q = query.trim();
 		clearTimeout(timer);
-		// 打字当下就进"搜索中"：让放大镜从第一个字符开始转，覆盖防抖那 300ms
 		pending = q.length > 0;
-		timer = setTimeout(() => runSearch(q), 300);
+		if (!q) { results = []; loading = false; pending = false; return; }
+		timer = setTimeout(() => runSearch(q), 240);
 		return () => clearTimeout(timer);
 	});
 
-	function openMobile() {
-		mobileOpen = !mobileOpen;
-		if (mobileOpen) {
-			ensureIndex();
-			// 等 Svelte 把面板渲染出来再聚焦；用 tick 而不是 rAF——后台标签页里 rAF 会被节流，
-			// 结果就是面板开了但光标没进输入框
-			tick().then(() => mobileInput?.focus());
-		}
-	}
-
-	function closeAll() {
-		mobileOpen = false;
-		// 结果层由 query 驱动，所以关闭要清词（参考站 closeSearchPanel 同样清 keywordDesktop）
-		query = "";
-		results = [];
-		loading = false;
-		pending = false;
-	}
-
-	/**
-	 * 快捷键唤起搜索：Ctrl+K / ⌘K。
-	 * 输入框内按下时不抢（浏览器原生的"跳到地址栏"只在我们不 preventDefault 时生效），
-	 * 但本站是全站顶栏入口，用户在正文里按也要能唤起，所以除了焦点确实在搜索框时都接管。
-	 */
-	/**
-	 * 标题高亮：Pagefind 只给 excerpt 打 <mark>，标题（meta.title）是原样字符串。
-	 * 这里按查询词切开后自己包 <mark>，样式与 excerpt 的命中词同一套（见 style 里的 .search-panel mark）。
-	 * 转义只做一次、切分按字面量——别先拼 HTML 再 replace，否则标题里的 `&` `<` 会被当标签解析。
-	 */
+	// ── 高亮（沿用旧实现）──
 	function highlightTitle(title, q) {
 		const text = String(title || "");
 		const needle = String(q || "").trim();
@@ -182,463 +108,532 @@
 		let i = 0;
 		while (i < text.length) {
 			const at = lower.indexOf(lowNeedle, i);
-			if (at === -1) {
-				out += escapeHtml(text.slice(i));
-				break;
-			}
+			if (at === -1) { out += escapeHtml(text.slice(i)); break; }
 			out += escapeHtml(text.slice(i, at));
 			out += "<mark>" + escapeHtml(text.slice(at, at + needle.length)) + "</mark>";
 			i = at + needle.length;
 		}
 		return out;
 	}
-
 	function escapeHtml(s) {
 		return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 	}
 
-	function focusSearch() {
-		ensureIndex();
-		mobileOpen = true;
-		// tick 而不是 rAF：后台标签页 rAF 会被节流，面板开了光标却没进去
+	// ── 命令（动作 + 页面跳转）。run 里只调用已有的 DOM 控件 / Swup，不重复实现逻辑 ──
+	function clickEl(sel) { const el = document.querySelector(sel); if (el) el.click(); }
+	function go(url) {
+		closePalette();
+		if (typeof window !== "undefined" && window.swup && typeof window.swup.navigate === "function") window.swup.navigate(url);
+		else if (typeof window !== "undefined") window.location.href = url;
+	}
+	function scrollTop() {
+		const behavior = reduce && reduce.matches ? "instant" : "smooth";
+		window.scrollTo({ top: 0, behavior });
+	}
+	const commands = [
+		{ id: "nav-home", group: "页面", label: "首页", hint: "/", keywords: "home index", run: () => go("/") },
+		{ id: "nav-archive", group: "页面", label: "归档", hint: "/archive/", keywords: "archive timeline", run: () => go("/archive/") },
+		{ id: "nav-categories", group: "页面", label: "分类", hint: "/categories/", keywords: "category categories", run: () => go("/categories/") },
+		{ id: "nav-tags", group: "页面", label: "标签", hint: "/tags/", keywords: "tags", run: () => go("/tags/") },
+		{ id: "nav-series", group: "页面", label: "系列", hint: "/series/", keywords: "series", run: () => go("/series/") },
+		{ id: "nav-dynamic", group: "页面", label: "动态", hint: "/dynamic/", keywords: "dynamic feed", run: () => go("/dynamic/") },
+		{ id: "nav-projects", group: "页面", label: "项目", hint: "/projects/", keywords: "projects", run: () => go("/projects/") },
+		{ id: "nav-guestbook", group: "页面", label: "留言板", hint: "/guestbook/", keywords: "guestbook comment", run: () => go("/guestbook/") },
+		{ id: "nav-gallery", group: "页面", label: "相册", hint: "/gallery/", keywords: "gallery photos", run: () => go("/gallery/") },
+		{ id: "nav-rss", group: "页面", label: "订阅说明", hint: "/rss/", keywords: "rss feed", run: () => go("/rss/") },
+		{ id: "nav-about", group: "页面", label: "关于", hint: "/about/", keywords: "about me", run: () => go("/about/") },
+		{ id: "act-theme", group: "操作", label: "切换亮 / 暗主题", hint: "主题", keywords: "theme dark light 切换 主题", run: () => clickEl("#themeToggle") },
+		{ id: "act-settings", group: "操作", label: "打开显示设置", hint: "设置", keywords: "settings display 显示设置 外观 壁纸 特效", run: () => clickEl("#display-settings-switch") },
+		{ id: "act-top", group: "操作", label: "回到顶部", hint: "顶部", keywords: "top back 顶部 回顶", run: () => scrollTop() },
+		{ id: "act-layout-list", group: "操作", label: "文章布局切换为列表", hint: "列表", keywords: "layout list 列表 布局", run: () => clickEl('[data-dp-layout="list"]') },
+		{ id: "act-layout-grid", group: "操作", label: "文章布局切换为网格", hint: "网格", keywords: "layout grid 网格 布局", run: () => clickEl('[data-dp-layout="grid"]') },
+	];
+
+	const norm = s => String(s || "").toLowerCase();
+
+	const filteredCommands = $derived.by(() => {
+		const q = norm(query.trim());
+		if (!q) return commands;
+		return commands.filter(c => norm(c.label + " " + (c.hint || "") + " " + (c.keywords || "")).includes(q));
+	});
+
+	// 统一的可选条目：命令在前、文章结果在后；键盘 ↑↓ 在这一个列表里移动。
+	const items = $derived.by(() => {
+		const q = query.trim();
+		const cmdItems = filteredCommands.map(c => ({ kind: "command", key: c.id, cmd: c }));
+		if (!q) return cmdItems;
+		const resItems = results.map((r, i) => ({ kind: "result", key: "r-" + i, r }));
+		return [...cmdItems, ...resItems];
+	});
+
+	$effect(() => {
+		// 条目数量变少时把选中收回到合法范围
+		const n = items.length;
+		if (activeIndex >= n) activeIndex = Math.max(0, n - 1);
+	});
+
+	$effect(() => {
+		// 选中项滚动到可视区
+		activeIndex;
+		if (!listEl) return;
 		tick().then(() => {
-			const el = window.innerWidth >= 1024 ? desktopInput : mobileInput;
-			(el || desktopInput || mobileInput)?.focus();
-			// 已有内容时全选，方便直接覆盖重搜
-			(el || desktopInput || mobileInput)?.select?.();
+			const el = listEl?.querySelector('[data-active="true"]');
+			el?.scrollIntoView({ block: "nearest" });
 		});
+	});
+
+	function runItem(it) {
+		if (!it) return;
+		if (it.kind === "command") {
+			closePalette();
+			// 延后一拍执行：先让面板收起，再点主题/设置按钮（避免焦点状态打架）
+			setTimeout(() => it.cmd.run(), 0);
+			return;
+		}
+		const word = query.trim();
+		if (word) pushRecent(word);
+		go(it.r.url);
+	}
+
+	async function openPalette(initialQuery = "") {
+		paletteOpen = true;
+		activeIndex = 0;
+		ensureIndex();
+		if (initialQuery) query = initialQuery;
+		await tick();
+		paletteInput?.focus();
+		paletteInput?.select?.();
+	}
+
+	function closePalette() {
+		paletteOpen = false;
+		query = "";
+		results = [];
+		loading = false;
+		pending = false;
+		activeIndex = 0;
+		paletteInput?.blur();
 	}
 
 	/** @param {KeyboardEvent} e */
-	function onKeydown(e) {
-		if (e.key === "Escape") {
-			e.preventDefault();
-			closeAll();
-			desktopInput?.blur();
-			return;
-		}
-		// B3：Enter = 明确认可这个词 → 落进历史（只打不确认的中间态不存）
-		if (e.key === "Enter") {
-			const word = query.trim();
-			if (word) pushRecent(word);
-			return;
-		}
+	function onInputKeydown(e) {
+		if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closePalette(); return; }
 		if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-			const links = Array.from(document.querySelectorAll("[data-search-result]"));
-			if (!links.length) return;
+			const n = items.length;
+			if (!n) return;
 			e.preventDefault();
-			const i = links.indexOf(/** @type {any} */(document.activeElement));
-			const next = e.key === "ArrowDown" ? (i + 1) % links.length : (i - 1 + links.length) % links.length;
-			links[next].focus();
+			activeIndex = e.key === "ArrowDown" ? (activeIndex + 1) % n : (activeIndex - 1 + n) % n;
+			return;
 		}
+		if (e.key === "Enter") {
+			e.preventDefault();
+			runItem(items[activeIndex]);
+		}
+	}
+
+	function onOverlayClick(e) {
+		if (e.target === e.currentTarget) closePalette();
 	}
 
 	onMount(() => {
 		if (/Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent)) modKey = "⌘";
-		// B3：首屏回读一次历史（岛只挂一次，不用在切页时重读）
+		reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
 		recent = readRecent();
 
-		const onDocClick = e => {
-			const t = /** @type {any} */ (e.target);
-			// ⚠️ 先判 isConnected：keyed {#each} 里「删掉当前项」的按钮点下去，
-			// 元素自身的 onclick 先把该项从 DOM 拔掉，冒泡到 document 时 e.target
-			// 已经脱离文档 → closest() 返回 null → 被误判成「点在搜索区外」而关面板。
-			// 表现为「点 × 删一条，整个搜索面板跟着消失」（2026-11-24 实测）。
-			if (t && !t.isConnected) return;
-			// ⚠️ 划词工具条（#selection-toolbar）挂在 body 下、不在搜索区里。点它的「搜索」
-			// 按钮会派发 blog:search-with 把面板打开，紧接着这次 click 冒泡到 document，
-			// 就被判成「点在搜索区外」→ 当场关掉刚打开的面板。
-			// 实测时序：microtask 时 panel:true，冒泡 click 后 setTimeout0 时 panel:false。
-			// 表现为「划词点搜索，面板闪一下消失」（2026-11-24 实测）。
-			if (t?.closest?.("#selection-toolbar")) return;
-			if (!t?.closest?.("[data-search-root]")) closeAll();
-		};
-		// Ctrl+K / ⌘K：全站唤起。用 reinitOnce 语义——Header 在 Swup 容器外，
-		// 搜索岛只在首屏挂一次，这个监听也就只该挂一次（onMount 已在岛内，天然只跑一次）。
+		// Ctrl+K / ⌘K：全站唤起命令面板（Header 在 Swup 容器外，本监听天然只挂一次）
 		const onShortcut = e => {
 			const k = (e.key || "").toLowerCase();
 			if (k !== "k" || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
 			e.preventDefault();
-			focusSearch();
+			if (paletteOpen) paletteInput?.focus();
+			else openPalette();
 		};
-		// 「/」快捷键的收口：KeyboardShortcuts.astro 不自己实现搜索，只派发这个事件。
-		// 全站「打开并聚焦搜索」只有 focusSearch 一处实现，Ctrl+K 与 / 完全同行为
-		// （含移动端开面板、已有内容全选）。Header 在 Swup 容器外，本监听天然只挂一次。
-		const onFocusSearchEvent = () => focusSearch();
-		// B1 划词工具条的「搜索」：带着选中文字直接搜。
-		// 不复用 focusSearch 是因为它只聚焦不清空——用户选了一段话点搜索，
-		// 期望的是"立刻看到这段文字的搜索结果"，而不是光标停在旧关键词上。
+		// 「/」快捷键与划词/404 的搜索事件都收口到这里：全站只有一处搜索实现
+		const onFocusSearchEvent = () => openPalette();
 		const onSearchWith = e => {
 			const word = String(e?.detail?.query || "").trim();
 			if (!word) return;
-			ensureIndex();
-			mobileOpen = true;
+			paletteOpen = true;
 			query = word;
 			pushRecent(word);
-			tick().then(() => {
-				const el = window.innerWidth >= 1024 ? desktopInput : mobileInput;
-				(el || desktopInput || mobileInput)?.focus();
-			});
+			tick().then(() => { paletteInput?.focus(); });
+		};
+		// 面板打开时，若焦点不在输入框（如点了遮罩外的元素），Esc 仍能关闭
+		const onGlobalKeydown = e => {
+			if (paletteOpen && e.key === "Escape") { e.preventDefault(); closePalette(); }
 		};
 		document.addEventListener("keydown", onShortcut);
+		document.addEventListener("keydown", onGlobalKeydown);
 		document.addEventListener("blog:focus-search", onFocusSearchEvent);
 		document.addEventListener("blog:search-with", onSearchWith);
-		document.addEventListener("click", onDocClick);
-		// Header 在 Swup 容器外不会被替换，切页后手动收一次
-		document.addEventListener("swup:contentReplaced", closeAll);
+		// 软导航换页后收起（Header 在容器外，不会自动清状态）
+		document.addEventListener("swup:contentReplaced", closePalette);
 		return () => {
 			document.removeEventListener("keydown", onShortcut);
+			document.removeEventListener("keydown", onGlobalKeydown);
 			document.removeEventListener("blog:focus-search", onFocusSearchEvent);
 			document.removeEventListener("blog:search-with", onSearchWith);
-			document.removeEventListener("click", onDocClick);
-			document.removeEventListener("swup:contentReplaced", closeAll);
+			document.removeEventListener("swup:contentReplaced", closePalette);
 		};
 	});
 </script>
 
 <div class="relative flex items-center" data-search-root>
-	<!-- 桌面：内联扩展输入框。图标 16px 与导航项图标（astro-icon 的 1em / 16px）同尺寸，
-	     文字 16px 粗体与导航标签一致；放大镜靠 top-1/2 -translate-y-1/2 纵向居中。
-
-	     🔴 2026-11-11「够不够炫酷」这批改的（改前它只有淡灰底 + 聚焦时底色加深，没有任何描边/光晕/动效）：
-	     ① 聚焦：品牌色 1px 内描边 + 3px 外扩光晕 + 一层向下投影（三件套与 .post-card 的 hover 同一套 color-mix 配方）；
-	     ② 底部扫描线：2px 渐变条从左侧 scaleX(0)→1 扫开，直角语言、不用圆角；
-	     ③ 放大镜：静止 text-50，聚焦变品牌色并放大 8%；**搜索中整圈旋转**（替代干等）；
-	     ④ Ctrl K 胶囊：聚焦后淡出并右移让位，不跟输入内容打架。
-	     ⚠️ transition 全部写在本组件 <style> 里，**模板上不再挂 transition-colors** ——
-	        Svelte 的 scoped 样式与 Tailwind 工具类同特异性，靠注入顺序决定胜负，太脆。 -->
-	<div
-		class="search-shell relative hidden lg:flex items-center h-10 mr-2 bg-black/4 hover:bg-black/6 focus-within:bg-black/6
-		       dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10"
-		class:is-searching={loading || pending}
+	<!-- 桌面触发器：形态沿用原来的搜索壳（直角、放大镜 + 快捷键胶囊），点击/Ctrl+K 打开命令面板。
+	     🔴 旧的内联输入框已移除：命令面板是**唯一**搜索入口（候选 #8 要求二选一）。 -->
+	<button
+		type="button"
+		class="search-trigger hidden lg:flex"
+		aria-label="打开命令面板"
+		aria-haspopup="dialog"
+		aria-keyshortcuts="Control+K Meta+K"
+		aria-expanded={paletteOpen}
+		onclick={() => openPalette()}
 	>
-		<svg width="16" height="16" viewBox="1.4 1.1 13.8 13.8" fill="none" aria-hidden="true" class="search-icon pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-50">
-			<path
-				d="M7.667 12.667A5.333 5.333 0 1 0 7.667 2a5.333 5.333 0 0 0 0 10.667ZM14.334 14l-2.9-2.9"
-				stroke="currentColor"
-				stroke-width="1.2"
-				stroke-linecap="round"
-				stroke-linejoin="round"></path>
+		<svg width="16" height="16" viewBox="1.4 1.1 13.8 13.8" fill="none" aria-hidden="true" class="shrink-0">
+			<path d="M7.667 12.667A5.333 5.333 0 1 0 7.667 2a5.333 5.333 0 0 0 0 10.667ZM14.334 14l-2.9-2.9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path>
 		</svg>
-		<input
-			bind:this={desktopInput}
-			type="text"
-			inputmode="search"
-			placeholder="搜索"
-			aria-label="站内搜索"
-			aria-keyshortcuts="Control+K Meta+K"
-			autocomplete="off"
-			class="h-full w-40 border-0 bg-transparent pl-8 pr-14 text-base font-bold outline-none placeholder:text-30 focus:w-60 active:w-60"
-			bind:value={query}
-			onfocus={ensureIndex}
-			onkeydown={onKeydown}
-		/>
-		<!-- 快捷键提示：输入框为空时显示，聚焦后淡出（不再和光标/输入内容抢同一块空间） -->
-		{#if !query.trim()}
-			<kbd
-				class="search-kbd pointer-events-none absolute right-2.5 hidden items-center gap-0.5 text-[11px] font-medium leading-none text-30 lg:flex"
-				aria-hidden="true"
-			>
-				<span class="rounded-sm border border-(--line-divider) bg-(--card-bg)/60 px-1 py-0.5">{modKey}</span>
-				<span class="rounded-sm border border-(--line-divider) bg-(--card-bg)/60 px-1 py-0.5">K</span>
-			</kbd>
-		{/if}
-	</div>
+		<span class="text-sm">搜索</span>
+		<kbd class="search-kbd-hint" aria-hidden="true"><span>{modKey}</span><span>K</span></kbd>
+	</button>
 
-	<!-- 移动：按钮。外层容器才带 lg:hidden——按钮自己有 .btn-plain{display:flex}，
-	     它在 abutton.css 里、加载顺序在 Tailwind 工具类之后，同特异性会盖掉按钮上的 lg:hidden -->
+	<!-- 移动端触发器：沿用旧按钮，点了也打开同一个命令面板 -->
 	<div class="flex items-center lg:hidden">
-		<!-- aria-controls 只能在面板真的在 DOM 里时指过去（面板是条件渲染，
-		     写死 "search-panel" 会留下悬空引用，45/45 页都被扫出来过） -->
 		<button
 			type="button"
 			class="btn-plain h-10 w-10 items-center justify-center"
 			aria-label="打开站内搜索"
-			aria-expanded={mobileOpen}
-			aria-controls={panelShown ? "search-panel" : undefined}
-			onclick={openMobile}
+			aria-haspopup="dialog"
+			aria-expanded={paletteOpen}
+			onclick={() => openPalette()}
 		>
 			<svg width="22" height="22" viewBox="1.4 1.1 13.8 13.8" fill="none" aria-hidden="true" class="shrink-0">
-				<path
-					d="M7.667 12.667A5.333 5.333 0 1 0 7.667 2a5.333 5.333 0 0 0 0 10.667ZM14.334 14l-2.9-2.9"
-					stroke="currentColor"
-					stroke-width="1.0"
-					stroke-linecap="round"
-					stroke-linejoin="round"></path>
+				<path d="M7.667 12.667A5.333 5.333 0 1 0 7.667 2a5.333 5.333 0 0 0 0 10.667ZM14.334 14l-2.9-2.9" stroke="currentColor" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round"></path>
 			</svg>
 		</button>
 	</div>
-
-	{#if panelShown}
-		<div class="absolute top-full right-0 z-50 w-[min(92vw,30rem)] pt-2 lg:pt-3">
-			<div
-				id="search-panel"
-				class="search-panel flex flex-col overflow-hidden"
-				role="dialog"
-				aria-label="站内搜索结果"
-				onkeydown={onKeydown}
-			>
-				<!-- 移动端在面板里自带一条输入框（桌面端输入框已在导航栏里） -->
-				<div class="relative flex items-center lg:hidden">
-					<svg width="16" height="16" viewBox="1.4 1.1 13.8 13.8" fill="none" aria-hidden="true" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-50">
-						<path
-							d="M7.667 12.667A5.333 5.333 0 1 0 7.667 2a5.333 5.333 0 0 0 0 10.667ZM14.334 14l-2.9-2.9"
-							stroke="currentColor"
-							stroke-width="1.2"
-							stroke-linecap="round"
-							stroke-linejoin="round"></path>
-					</svg>
-					<input
-						bind:this={mobileInput}
-						type="text"
-						inputmode="search"
-						placeholder="搜索"
-						aria-label="站内搜索"
-						autocomplete="off"
-						class="h-11 w-full border-0 bg-transparent px-3 pl-8 text-sm outline-none placeholder:text-30"
-						bind:value={query}
-					/>
-				</div>
-
-				<div class="max-h-[60vh] overflow-y-auto px-1.5 py-1.5">
-					{#if devNotice}
-						<p class="px-3 py-6 text-center text-sm text-30">
-							{import.meta.env.DEV ? "开发模式下没有搜索索引，跑 npm run build && npm run preview 或看线上" : "搜索索引未就绪"}
-						</p>
-					{:else if loading}
-						<p class="px-3 py-6 text-center text-sm text-30">搜索中…</p>
-					{:else if !query.trim()}
-						{#if recent.length}
-							<!-- B3 最近搜索：只有「词为空」这一态才出现，不跟结果列表抢空间 -->
-							<div class="px-3 py-2">
-								<div class="mb-1.5 flex items-center justify-between">
-									<span class="text-xs font-bold text-30">最近搜索</span>
-									<button
-										type="button"
-										class="text-xs text-30 transition-colors hover:text-(--primary)"
-										onclick={clearRecent}
-									>清空</button>
-								</div>
-								<ul class="flex flex-wrap gap-1.5">
-									{#each recent as word (word)}
-										<li class="group/recent relative flex items-center">
-											<button
-												type="button"
-												class="recent-chip"
-												onclick={() => { query = word; pushRecent(word); }}
-											>{word}</button>
-											<button
-												type="button"
-												class="recent-chip-x"
-												aria-label={`移除 ${word}`}
-												onclick={() => removeRecent(word)}
-											>×</button>
-										</li>
-									{/each}
-								</ul>
-							</div>
-							<p class="px-3 pb-3 text-center text-xs text-30/80">↑↓ 选择、Esc 关闭 · {modKey}+K 随时唤起</p>
-						{:else}
-							<p class="px-3 py-6 text-center text-sm text-30">
-								输入关键词开始搜索，↑↓ 选择、Esc 关闭
-								<span class="mt-1 block text-xs text-30/80">快捷键 {modKey}+K 随时唤起</span>
-							</p>
-						{/if}
-					{:else if !results.length}
-						<p class="px-3 py-6 text-center text-sm text-30">没有找到「{query.trim()}」相关内容</p>
-					{:else}
-						<ul class="flex flex-col">
-							{#each results as r}
-								<li>
-									<a
-										href={r.url}
-										data-search-result
-										class="group flex flex-col gap-0.5 px-3 py-2.5 transition-colors hover:bg-(--btn-plain-bg-hover) focus:bg-(--btn-plain-bg-hover)"
-										onclick={() => { pushRecent(query); closeAll(); }}
-									>
-										<span class="truncate text-sm font-bold text-90 group-hover:text-(--primary)">
-											{@html highlightTitle(r.meta?.title || r.url, query)}
-										</span>
-										{#if r.sub_result?.length}
-											<span class="line-clamp-2 text-xs leading-relaxed text-30">
-												{#each r.sub_result as sub}{@html sub.excerpt || ""}{" "}{/each}
-											</span>
-										{:else if r.excerpt}
-											<span class="line-clamp-2 text-xs leading-relaxed text-30">{@html r.excerpt}</span>
-										{/if}
-									</a>
-								</li>
-							{/each}
-						</ul>
-					{/if}
-				</div>
-			</div>
-		</div>
-	{/if}
 </div>
 
+{#if paletteOpen}
+	<!-- 命令面板：全屏遮罩 + 居中玻璃面板（z-index 1400 > 导航 30 / 浮钮 1000 / 帮助 1300） -->
+	<div class="cmdk-overlay" role="presentation" onclick={onOverlayClick}>
+		<div class="cmdk-dialog search-panel" role="dialog" aria-modal="true" aria-label="命令面板">
+			<div class="cmdk-input-row">
+				<svg width="16" height="16" viewBox="1.4 1.1 13.8 13.8" fill="none" aria-hidden="true" class="cmdk-icon">
+					<path d="M7.667 12.667A5.333 5.333 0 1 0 7.667 2a5.333 5.333 0 0 0 0 10.667ZM14.334 14l-2.9-2.9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path>
+				</svg>
+				<input
+					bind:this={paletteInput}
+					type="text"
+					inputmode="search"
+					placeholder="搜索文章、跳转页面或执行操作…"
+					aria-label="命令面板搜索"
+					autocomplete="off"
+					spellcheck="false"
+					class="cmdk-input"
+					bind:value={query}
+					oninput={() => (activeIndex = 0)}
+					onkeydown={onInputKeydown}
+				/>
+				{#if loading || pending}
+					<span class="cmdk-spinner" aria-hidden="true"></span>
+				{/if}
+				<button type="button" class="cmdk-esc" onclick={closePalette} aria-label="关闭命令面板">Esc</button>
+			</div>
+
+			<div class="cmdk-list" bind:this={listEl} role="listbox" aria-label="命令与搜索结果">
+				{#if !query.trim()}
+					{#if recent.length}
+						<div class="cmdk-section">
+							<div class="cmdk-section-head">
+								<span>最近搜索</span>
+								<button type="button" class="cmdk-clear" onclick={clearRecent}>清空</button>
+							</div>
+							<ul class="cmdk-recent">
+								{#each recent as word (word)}
+									<li class="group/recent relative flex items-center">
+										<button type="button" class="recent-chip" onclick={() => { query = word; pushRecent(word); }}>{word}</button>
+										<button type="button" class="recent-chip-x" aria-label={`移除 ${word}`} onclick={() => removeRecent(word)}>×</button>
+									</li>
+								{/each}
+							</ul>
+						</div>
+					{/if}
+				{/if}
+
+				{#if devNotice && query.trim()}
+					<p class="cmdk-empty">
+						{import.meta.env.DEV ? "开发模式下没有搜索索引，跑 npm run build && npm run preview 或看线上" : "搜索索引未就绪"}
+					</p>
+				{/if}
+
+				{#if items.length === 0}
+					{#if query.trim() && !loading && !pending && !devNotice}
+						<p class="cmdk-empty">没有找到「{query.trim()}」相关内容</p>
+					{:else if query.trim() && (loading || pending)}
+						<p class="cmdk-empty">搜索中…</p>
+					{/if}
+				{:else}
+					<ul class="cmdk-items">
+						{#each items as it, idx (it.key)}
+							<li>
+								{#if it.kind === "command"}
+									<button
+										type="button"
+										class="cmdk-item"
+										class:is-active={idx === activeIndex}
+										data-active={idx === activeIndex ? "true" : undefined}
+										role="option"
+										aria-selected={idx === activeIndex}
+										onmouseenter={() => (activeIndex = idx)}
+										onclick={() => runItem(it)}
+									>
+										<span class="cmdk-tag">{it.cmd.group}</span>
+										<span class="cmdk-label">{it.cmd.label}</span>
+										{#if it.cmd.hint}<span class="cmdk-hint">{it.cmd.hint}</span>{/if}
+									</button>
+								{:else}
+									<a
+										href={it.r.url}
+										data-search-result
+										class="cmdk-item cmdk-result"
+										class:is-active={idx === activeIndex}
+										data-active={idx === activeIndex ? "true" : undefined}
+										role="option"
+										aria-selected={idx === activeIndex}
+										onmouseenter={() => (activeIndex = idx)}
+										onclick={() => { pushRecent(query); closePalette(); }}
+									>
+										<span class="cmdk-label"><strong>{@html highlightTitle(it.r.meta?.title || it.r.url, query)}</strong></span>
+										{#if it.r.sub_result?.length}
+											<span class="cmdk-excerpt">{#each it.r.sub_result as sub}{@html sub.excerpt || ""}{" "}{/each}</span>
+										{:else if it.r.excerpt}
+											<span class="cmdk-excerpt">{@html it.r.excerpt}</span>
+										{/if}
+									</a>
+								{/if}
+							</li>
+						{/each}
+					</ul>
+				{/if}
+			</div>
+
+			<div class="cmdk-foot">
+				<span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+				<span><kbd>Enter</kbd> 执行</span>
+				<span><kbd>Esc</kbd> 关闭</span>
+				<span class="cmdk-foot-brand">{modKey}+K 随时唤起</span>
+			</div>
+		</div>
+	</div>
+{/if}
+
 <style>
-	/* ══ 桌面搜索框（2026-11-11 重做交互观感）══════════════════════════════════
-	   改前：只有淡灰底，聚焦时底色加深一档 —— 全站唯一「点了没反馈」的输入控件。
-	   改后四件套：品牌色描边 + 外扩光晕 + 底部扫描线 + 放大镜转圈。
-	   设计语言对齐全站：**直角**（本站面板一律无圆角）、缓动 cubic-bezier(0.4,0,0.2,1)、
-	   颜色一律 color-mix(in oklch, var(--primary) …) 跟随主题色相。 */
-
-	.search-shell {
-		/* 只过渡这三条：背景色 + 描边 + 阴影。
-		   ⚠️ 这里**不能**写 transition-all —— 壳子的宽度是被输入框撑出来的，
-		      自己再过渡一遍 width 就会和输入框的过渡叠成"二次动画"。 */
-		transition:
-			background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
-			border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
-			box-shadow 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+	/* 桌面触发器：沿用旧搜索壳观感（直角、hover 亮一档、聚焦光晕） */
+	.search-trigger {
+		align-items: center;
+		gap: 0.5rem;
+		height: 2.5rem;
+		margin-right: 0.5rem;
+		padding: 0 0.75rem;
 		border: 1px solid transparent;
-		/* 壳子宽度由内容撑开，但**要让它在输入框改宽度时跟着平滑伸缩**：
-		   给壳子也加一条 width 过渡是无效的（它的 width 不是显式值，是 auto），
-		   所以真正的做法见下面的 input —— 壳子会逐帧跟随。 */
+		background: rgb(0 0 0 / 0.04);
+		color: var(--content-meta);
+		font-weight: 600;
+		cursor: pointer;
+		transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s ease;
 	}
-
-	/* 🔴 聚焦展宽动画（2026-11-11 修复回归）。
-	   改造前模板上有 `transition-all duration-200`；我为了"把过渡集中到 <style>"
-	   把它删了，结果连该有的 width 过渡也一起删掉 → 实测聚焦瞬间从 160 跳到 240，
-	   400ms 内**只出现过 1 个宽度值**、`getAnimations()` 为空。
-	   现在只过渡 width 一个属性：既恢复动画，又不会像 transition-all 那样把
-	   背景/描边也拉进来（那两条在外层壳子上已有各自的时长）。
-	   ⚠️ 时长/缓动对齐全站：0.28s + cubic-bezier(0.4, 0, 0.2, 1)。
-	   ⚠️ 只对桌面内联框生效（移动端面板里的输入框是 w-full，不需要这条）。 */
-	.search-shell input {
-		transition: width 0.28s cubic-bezier(0.4, 0, 0.2, 1);
-	}
-
-	/* 减少动态效果：宽度直切（不做展宽动画，但功能不受影响） */
-	@media (prefers-reduced-motion: reduce) {
-		.search-shell input {
-			transition: none;
-		}
-	}
-
-	/* 底部扫描线：伪元素放渐变条，聚焦时 scaleX 0→1。
-	   用 transform 而不是 width —— 前者走合成器、不触发重排（同卡片流光那条口径）。 */
-	.search-shell::after {
-		content: "";
-		position: absolute;
-		left: 0;
-		right: 0;
-		bottom: 0;
-		height: 2px;
-		transform: scaleX(0);
-		transform-origin: left center;
-		background: linear-gradient(
-			90deg,
-			color-mix(in oklch, var(--primary) 0%, transparent) 0%,
-			var(--primary) 45%,
-			color-mix(in oklch, var(--primary) 60%, transparent) 100%
-		);
-		transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
-		pointer-events: none;
-	}
-	.search-shell:focus-within::after {
-		transform: scaleX(1);
-	}
-
-	.search-shell:focus-within {
-		border-color: color-mix(in oklch, var(--primary) 55%, transparent);
-		box-shadow:
-			0 0 0 3px color-mix(in oklch, var(--primary) 14%, transparent),
-			0 6px 18px -8px color-mix(in oklch, var(--primary) 38%, transparent);
-	}
-
-	/* 放大镜：聚焦变品牌色并微放大；搜索中整圈旋转（loading 时 class:is-searching 挂到外层） */
-	.search-icon {
-		transition:
-			color 0.2s ease,
-			scale 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-	}
-	.search-shell:focus-within .search-icon {
+	.search-trigger:hover {
+		background: rgb(0 0 0 / 0.07);
 		color: var(--primary);
-		scale: 1.08;
 	}
-	@keyframes search-icon-spin {
-		to {
-			rotate: 360deg;
-		}
+	.search-trigger:focus-visible {
+		outline: 2px solid var(--primary);
+		outline-offset: 2px;
 	}
-	.search-shell.is-searching .search-icon {
+	.search-kbd-hint {
+		display: inline-flex;
+		gap: 0.15rem;
+		margin-left: 0.35rem;
+		font-size: 0.7rem;
+		line-height: 1;
+		font-weight: 500;
+		color: var(--content-meta);
+	}
+	.search-kbd-hint span {
+		border: 1px solid var(--line-divider);
+		background: color-mix(in srgb, var(--card-bg) 60%, transparent);
+		padding: 0.12rem 0.3rem;
+	}
+:global(html[data-theme="dark"]) .search-trigger {
+		background: rgb(255 255 255 / 0.05);
+	}
+:global(html[data-theme="dark"]) .search-trigger:hover {
+		background: rgb(255 255 255 / 0.1);
+	}
+
+	/* 遮罩 + 面板 */
+	.cmdk-overlay {
+		position: fixed;
+		inset: 0;
+		z-index: 1400;
+		display: flex;
+		justify-content: center;
+		align-items: flex-start;
+		padding: min(14vh, 7rem) 1rem 1rem;
+		background: rgb(8 15 12 / 0.42);
+		backdrop-filter: blur(2px);
+	}
+	.cmdk-dialog {
+		width: min(36rem, 100%);
+		max-height: min(70vh, 32rem);
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+		color: var(--text-color);
+		animation: cmdk-in 0.16s cubic-bezier(0.4, 0, 0.2, 1) both;
+	}
+	@keyframes cmdk-in {
+		from { opacity: 0; translate: 0 -8px; }
+		to { opacity: 1; translate: 0 0; }
+	}
+	.cmdk-input-row {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		padding: 0 1rem;
+		border-bottom: 1px solid var(--line-divider);
+	}
+	.cmdk-icon { color: var(--primary); flex-shrink: 0; }
+	.cmdk-input {
+		flex: 1;
+		min-width: 0;
+		height: 3.25rem;
+		border: 0;
+		background: transparent;
+		color: var(--text-color);
+		font-size: 1rem;
+		outline: none;
+	}
+	.cmdk-input::placeholder { color: var(--content-meta); }
+	.cmdk-spinner {
+		width: 0.9rem;
+		height: 0.9rem;
+		border: 2px solid color-mix(in oklch, var(--primary) 30%, transparent);
+		border-top-color: var(--primary);
+		border-radius: 9999px;
+		animation: cmdk-spin 0.7s linear infinite;
+		flex-shrink: 0;
+	}
+	@keyframes cmdk-spin { to { rotate: 360deg; } }
+	.cmdk-esc {
+		border: 1px solid var(--line-divider);
+		background: transparent;
+		color: var(--content-meta);
+		font-size: 0.7rem;
+		padding: 0.15rem 0.4rem;
+		cursor: pointer;
+		flex-shrink: 0;
+	}
+	.cmdk-esc:hover { color: var(--primary); border-color: var(--primary); }
+	.cmdk-list {
+		overflow-y: auto;
+		padding: 0.5rem;
+		min-height: 4rem;
+	}
+	.cmdk-section { padding: 0.25rem 0.5rem 0.5rem; }
+	.cmdk-section-head {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		font-size: 0.7rem; color: var(--content-meta); margin-bottom: 0.35rem;
+	}
+	.cmdk-clear { border: 0; background: none; color: var(--content-meta); font-size: 0.7rem; cursor: pointer; padding: 0; }
+	.cmdk-clear:hover { color: var(--primary); }
+	.cmdk-recent { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+	.cmdk-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+	.cmdk-item {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		width: 100%;
+		padding: 0.55rem 0.65rem;
+		border: 0;
+		background: transparent;
+		color: var(--text-color);
+		font-size: 0.875rem;
+		text-align: left;
+		text-decoration: none;
+		cursor: pointer;
+		border-left: 2px solid transparent;
+		transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+	}
+	.cmdk-item.is-active {
+		background: var(--btn-plain-bg-hover);
+		border-left-color: var(--primary);
 		color: var(--primary);
-		animation: search-icon-spin 0.9s linear infinite;
 	}
+	.cmdk-tag {
+		flex-shrink: 0;
+		font-size: 0.68rem;
+		padding: 0.1rem 0.35rem;
+		border: 1px solid var(--line-divider);
+		color: var(--content-meta);
+	}
+	.cmdk-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.cmdk-hint {
+		flex-shrink: 0;
+		font-size: 0.7rem;
+		color: var(--content-meta);
+		border: 1px solid var(--line-divider);
+		padding: 0.05rem 0.3rem;
+	}
+	.cmdk-result { flex-direction: column; align-items: flex-start; gap: 0.1rem; }
+	.cmdk-result .cmdk-label { width: 100%; }
+	.cmdk-excerpt { font-size: 0.75rem; color: var(--content-meta); line-height: 1.5; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+	.cmdk-empty { padding: 1.5rem 1rem; text-align: center; font-size: 0.875rem; color: var(--content-meta); margin: 0; }
+	.cmdk-foot {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem;
+		padding: 0.55rem 1rem;
+		border-top: 1px solid var(--line-divider);
+		font-size: 0.7rem;
+		color: var(--content-meta);
+	}
+	.cmdk-foot kbd {
+		display: inline-block;
+		border: 1px solid var(--line-divider);
+		padding: 0 0.25rem;
+		margin-right: 0.15rem;
+		font-size: 0.65rem;
+		font-family: inherit;
+	}
+	.cmdk-foot-brand { margin-left: auto; }
 
-	/* Ctrl K 胶囊：聚焦后淡出右移让位（仍在 DOM 里，只是不可见，不影响读屏） */
-	.search-kbd {
-		transition:
-			opacity 0.18s ease,
-			translate 0.18s ease;
-	}
-	.search-shell:focus-within .search-kbd {
-		opacity: 0;
-		translate: 6px 0;
-	}
-
-	/* 减少动态效果：停掉旋转与位移，只保留颜色/描边这些**静态**反馈
-	   （与全站口径一致：装饰性运动可关，颜色反馈保留） */
-	@media (prefers-reduced-motion: reduce) {
-		.search-shell,
-		.search-shell::after,
-		.search-icon,
-		.search-kbd {
-			transition: none;
-		}
-		.search-shell:focus-within::after {
-			transform: scaleX(1);
-		}
-		.search-shell.is-searching .search-icon {
-			animation: none;
-		}
-		.search-shell:focus-within .search-kbd {
-			translate: none;
-		}
-	}
-
-	/* 毛玻璃浮层：数值取自参考站编译产物（blur 20 + saturate 1.5、亮 #ffffff8c / 暗 #17171799、
-	   1px 边框、顶部 1px 内高光）。它的圆角走 --radius-large，我们没这个变量，本站一律直角。 */
+	/* 毛玻璃面板（沿用旧 .search-panel 观感；亮暗两套） */
 	.search-panel {
-		background-color: #ffffff8c;
-		border: 1px solid #0000000f;
+		background-color: #ffffffd9;
+		border: 1px solid #00000014;
 		-webkit-backdrop-filter: blur(20px) saturate(1.5);
 		backdrop-filter: blur(20px) saturate(1.5);
-		box-shadow:
-			0 20px 25px -5px rgb(0 0 0 / 0.1),
-			0 8px 10px -6px rgb(0 0 0 / 0.1),
-			inset 0 1px 0 #ffffff2e;
+		box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.14), 0 8px 10px -6px rgb(0 0 0 / 0.12), inset 0 1px 0 #ffffff2e;
 	}
-
 	:global(html[data-theme="dark"]) .search-panel {
-		background-color: #17171799;
+		background-color: #171717e6;
 		border-color: #ffffff1a;
-		box-shadow:
-			0 20px 25px -5px rgb(0 0 0 / 0.35),
-			inset 0 1px 0 #ffffff0f;
+		box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.45), inset 0 1px 0 #ffffff0f;
 	}
-
-	/* Pagefind 的命中词用 <mark> 返回，默认黄底太脏，改成品牌色加粗 */
 	:global(.search-panel mark) {
-		background: none;
+		background-color: color-mix(in oklch, var(--primary) 14%, transparent);
 		color: var(--primary);
 		font-weight: 700;
-	}
-
-	/* 标题里的命中词：加一层浅品牌底，与正文摘录的纯色高亮区分开（标题更重、摘要更轻） */
-	:global(.search-panel mark) {
-		background-color: color-mix(in oklch, var(--primary) 12%, transparent);
 		border-radius: 2px;
 		padding: 0 1px;
 	}
 
-	/* ══ B3 最近搜索词条（2026-11-24 第五十八批）══════════════════════════
-	   形态对齐全站：直角、1px --line-divider 描边、hover 转品牌色。
-	   ⚠️ 不用 rounded-full 药丸（与面板直角语言冲突，AGENTS 五-16③）。
-	   ⚠️ × 按钮默认 opacity-0、hover 词条才出现，但**键盘 focus 也要能出现**（无障碍），
-	      所以选择器里同时带 :focus-visible —— 别只写 group-hover。 */
+	/* 最近搜索词条（沿用 B3：直角、1px 描边、hover 主色） */
 	.recent-chip {
 		padding: 0.25rem 0.5rem;
 		border: 1px solid var(--line-divider);
@@ -647,20 +642,14 @@
 		font-size: 0.75rem;
 		line-height: 1.4;
 		cursor: pointer;
-		transition:
-			color 0.15s cubic-bezier(0.4, 0, 0.2, 1),
-			border-color 0.15s cubic-bezier(0.4, 0, 0.2, 1),
-			background-color 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+		transition: color 0.15s, border-color 0.15s, background-color 0.15s;
 	}
-
-	.recent-chip:hover,
-	.recent-chip:focus-visible {
+	.recent-chip:hover, .recent-chip:focus-visible {
 		color: var(--primary);
 		border-color: color-mix(in oklch, var(--primary) 45%, var(--line-divider));
 		background: var(--btn-plain-bg-hover);
 		outline: none;
 	}
-
 	.recent-chip-x {
 		position: absolute;
 		top: -0.35rem;
@@ -679,20 +668,12 @@
 		opacity: 0;
 		transition: opacity 0.15s ease, color 0.15s ease;
 	}
+	li:hover > .recent-chip-x, .recent-chip-x:focus-visible { opacity: 1; }
+	.recent-chip-x:hover { color: var(--primary); }
+	@media (hover: none) { .recent-chip-x { opacity: 1; } }
 
-	li:hover > .recent-chip-x,
-	.recent-chip-x:focus-visible {
-		opacity: 1;
-	}
-
-	.recent-chip-x:hover {
-		color: var(--primary);
-	}
-
-	/* 触屏没有 hover：× 一直显示（否则永远删不掉） */
-	@media (hover: none) {
-		.recent-chip-x {
-			opacity: 1;
-		}
+	@media (prefers-reduced-motion: reduce) {
+		.cmdk-dialog, .cmdk-spinner { animation: none; }
+		.cmdk-item, .search-trigger { transition: none; }
 	}
 </style>

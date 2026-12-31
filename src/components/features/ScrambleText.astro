@@ -1,0 +1,95 @@
+---
+// 首页大标题逐字解码（scramble）——2026-12-31 候选 #6。
+//
+// 效果：页面加载后，标题每个字符先以乱码字符显示，逐字「解码」回原文（像终端解密/黑客电影）。
+//
+// 🔴 四条硬约束（候选清单原话：会改 DOM 文本 → Pagefind/SEO 取到乱码，必须 SSR 出真文字、JS 只做视觉覆盖）：
+// ① SSR 输出的 HTML 里仍是真实文字 {backgroundWallpaper.homeText.title}，本组件不改写构建产物；
+// ② 只在客户端 JS 加载成功后、且 `prefers-reduced-motion: no-preference` 时才做视觉覆盖，
+//    动画结束后把 textContent 还原为原文——Pagefind 索引的是构建期 HTML，不受 JS 影响；
+// ③ 只负责找到 `[data-scramble]` 的标题元素（Cover.astro 里首页大标题才带这个属性），
+//    不碰文章页横幅标题、不碰正文；
+// ④ 幂等 + 清理：元素上挂 `data-scramble-done`，同一元素不重复播；`window.onReinit("scramble", ...)`
+//    在每次切页后（横幅文字层属于 Swup container，回首页会重新渲染）重新查找新节点；
+//    离场实例登记在模块级数组里，切页/重建前先 cancelAnimationFrame + 还原原文，避免旧节点定时器继续跑。
+//
+// ⚠️ 乱码字符集只用同宽的 ASCII 符号（!#$%&*+-<=>?@^_~01），不含中文/emoji——CJK 字体下 emoji 宽度不同会造成标题抖动；
+// ⚠️ 解码节奏由 backgroundWallpaper.homeText.scramble 配置（interval / maxDelayFrames / staggerFrames）：
+//    约 14 帧乱码 + 每 2 帧推一个字的 stagger → 13 字符标题约 0.6~0.7s 完成，不挡首屏阅读；
+// ⚠️ `prefers-reduced-motion: reduce` 时直接显示原文（不创建任何 rAF）；
+// ⚠️ 用 textContent 改字（绝不 innerHTML），原文包含 HTML 特殊字符也安全。
+---
+
+<script>
+	import { backgroundWallpaper } from "@/config/backgroundWallpaper"
+
+	const SCRAMBLE_CFG = backgroundWallpaper.homeText.scramble ?? { enable: true, interval: 33, maxDelayFrames: 14, staggerFrames: 2 }
+	const GLYPHS = "!#$%&*+-<=>?@^_~01"
+	const reduced = window.matchMedia("(prefers-reduced-motion: reduce)")
+
+	type Live = { el: HTMLElement; raf: number; restore: () => void }
+	let live: Live[] = []
+
+	function stopAll() {
+		for (const item of live) {
+			cancelAnimationFrame(item.raf)
+			item.restore()
+		}
+		live = []
+	}
+
+	function runScramble(el: HTMLElement) {
+		const original = el.textContent ?? ""
+		const chars = Array.from(original)
+		if (!chars.length) return
+		// 非 ASCII（中文/emoji）没有合适的同宽乱码符号 → 跳过不播，保持原文可读（Lovely Life! 全是 ASCII）。
+		if (!chars.every(ch => ch.charCodeAt(0) < 128)) return
+		// 幂等：同一元素只播一次（软导航回来是新节点，没有这个标记）。
+		if (el.dataset.scrambleDone === "1") return
+		el.dataset.scrambleDone = "1"
+
+		const total = chars.length
+		// 记录每个字符何时开始「锁定」：从左到右依次推进，尾部字符多乱码一会儿。
+		const lockAt = chars.map((_, i) => SCRAMBLE_CFG.maxDelayFrames + i * SCRAMBLE_CFG.staggerFrames)
+		const lastFrame = lockAt[total - 1] ?? 0
+		let frame = 0
+
+		const restore = () => {
+			el.textContent = original
+		}
+
+		const tick = () => {
+			let out = ""
+			for (let i = 0; i < total; i++) {
+				const ch = chars[i]
+				if (ch === " ") { out += " "; continue }
+				if (frame >= lockAt[i]) out += ch
+				else out += GLYPHS[Math.floor(Math.random() * GLYPHS.length)]
+			}
+			el.textContent = out
+			if (frame >= lastFrame) {
+				restore()
+				live = live.filter(x => x.el !== el)
+				return
+			}
+			frame++
+			item.raf = requestAnimationFrame(tick)
+		}
+
+		const item: Live = { el, raf: 0, restore }
+		live.push(item)
+		item.raf = requestAnimationFrame(tick)
+	}
+
+	function initScramble() {
+		stopAll()
+		if (!SCRAMBLE_CFG.enable || reduced.matches) return
+		document.querySelectorAll<HTMLElement>("[data-scramble]").forEach(el => {
+			runScramble(el)
+		})
+	}
+
+	// 每次导航后重新找 [data-scramble]（回首页时横幅文字层是 Swup container 会被整块替换）。
+	window.onReinit("scramble", initScramble, { delay: 120 })
+</script>
+

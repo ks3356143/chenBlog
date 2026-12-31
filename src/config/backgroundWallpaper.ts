@@ -31,6 +31,19 @@ export const backgroundWallpaper = {
             // 完全显示后的暂停时间（毫秒）
             pauseTime: 2000,
         },
+        // 首页大标题逐字解码（scramble）——2026-12-31 候选 #6。
+        // 只在 JS 加载后用乱码覆盖「视觉」，SSR 输出与 DOM 里的真文字不受影响（Pagefind/SEO 拿到的是原文）。
+        // 乱码字符只用同宽 ASCII 符号，避免字体宽度变化造成标题抖动。
+        scramble: {
+            // 是否启用逐字解码（默认开）
+            enable: true,
+            // 每帧乱码刷新的间隔（毫秒，约 30fps）
+            interval: 33,
+            // 每字解码前的最大乱码帧数（随机 1~max）
+            maxDelayFrames: 14,
+            // 相邻两个字符开始解码的间隔（帧）
+            staggerFrames: 2,
+        },
     },
     // 横幅轮播图配置
     carousel: {

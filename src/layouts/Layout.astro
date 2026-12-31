@@ -37,6 +37,8 @@ import LinkPreview from "@/components/features/LinkPreview.astro"
 import KeyboardShortcuts from "@/components/features/KeyboardShortcuts.astro"
 // C4 阅读位置记忆（2026-11-15 第五十六批）：节点挂 Swup 容器外，跨软导航不换
 import ResumeReading from "@/components/features/ResumeReading.astro"
+// 首页大标题逐字解码（候选 #6）：脚本只做视觉覆盖，SSR 真文字不动
+import ScrambleText from "@/components/features/ScrambleText.astro"
 
 // 中间部分-分类导航栏是否显示根据配置
 const showCategoryBar = !!siteConfig.categoryBar
@@ -202,6 +204,8 @@ const isHomePage = pathname === "/" || /^\/\d+$/.test(pathname)
     <LinkPreview />
     <!-- 键盘快捷键 + ? 帮助浮层：同样只挂一次，切页后状态自动复位 -->
     <KeyboardShortcuts />
+    <!-- 首页大标题逐字解码（候选 #6）：只挂脚本，靠 onReinit 在切页后找 [data-scramble] -->
+    <ScrambleText />
     <!-- C4 上次读到 N% · 继续阅读：只在文章页显示，跨软导航节点不替换 -->
     <ResumeReading />
     <!-- B1+B2 划词工具条（复制/搜索/高亮）：fine pointer 才启用，节点常驻、只建一次 -->

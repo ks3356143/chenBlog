@@ -41,17 +41,45 @@ import { Icon } from "astro-icon/components"
 		hint.classList.toggle("is-hidden", window.scrollY > HIDE_AFTER)
 	}
 
+	let scrollRaf = 0
+
 	/** 点击滚到内容区起点。用 #main-grid 而不是 scrollIntoView：
-	    nav 是 fixed h-18，scrollIntoView 会把标题顶到导航条底下。 */
+	    nav 是 fixed h-18，scrollIntoView 会把标题顶到导航条底下。
+	    🔴 2026-12-31 用户反馈「点击瞬间滚动，能否平滑一点」的根因：本元素是 <a href="#main-grid">，
+	    Swup 在 document 上委托 click（a[href] 全匹配），发现同页 hash 链接就自己调
+	    scrollIntoView({ behavior: "auto" }) —— 瞬跳且写 location.hash，把我们这里的平滑滚动直接盖掉。
+	    实测事件顺序：先我们 handlers 里的 window.scrollTo({top:441, behavior:"smooth"})，
+	    紧接着 swup.scrollToContent 跑到 scroll-padding-top 84px 的 y=445。
+	    → 必须 e.stopPropagation()，让 Swup 的 document 委托收不到这次点击（冒泡阶段已实测拦截），
+	    preventDefault 仍保留，锚点自身默认跳转也不跑。
+	    🔴 自己写 rAF 缓动而不用 behavior:"smooth"：原生 smooth 时长交给浏览器（2000px 拖 700ms+），
+	    且与 SwupManager 的列表跳转 smoothScrollTo 同一套 easeInOutCubic、上限 520ms，全站观感一致；
+	    减少动态效果 / 距离 < 24px 时直切。动画期间每帧 behavior:"instant"，避免和原生滚动动画叠加。 */
 	function scrollToContent(e: Event) {
 		e.preventDefault()
+		e.stopPropagation()
 		const target = document.getElementById("main-grid")
 		if (!target) return
 		const nav = document.getElementById("nav")
 		const offset = (nav ? nav.getBoundingClientRect().height : 72) + 16
-		const top = target.getBoundingClientRect().top + window.scrollY - offset
-		const behavior: ScrollBehavior = reduced.matches ? "auto" : "smooth"
-		window.scrollTo({ top: Math.max(0, top), behavior })
+		const top = Math.max(0, Math.round(target.getBoundingClientRect().top + window.scrollY - offset))
+		const startY = window.scrollY
+		const delta = top - startY
+		cancelAnimationFrame(scrollRaf)
+		if (reduced.matches || Math.abs(delta) < 24) {
+			window.scrollTo({ top, behavior: "instant" })
+			return
+		}
+		const dur = Math.min(520, 240 + Math.abs(delta) * 0.13)
+		const t0 = performance.now()
+		const ease = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2)
+		const step = (now: number) => {
+			const p = Math.min(1, (now - t0) / dur)
+			window.scrollTo({ top: Math.round(startY + delta * ease(p)), behavior: "instant" })
+			if (p < 1) scrollRaf = requestAnimationFrame(step)
+			else window.scrollTo({ top, behavior: "instant" })
+		}
+		scrollRaf = requestAnimationFrame(step)
 	}
 
 	// 元素在 Swup 容器外、永不被换掉 → 两个监听整个文档只该绑一次

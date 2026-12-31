@@ -3960,7 +3960,8 @@ about 死链、邮箱 mailto 与文本不一致、空 h1 兜底、`/about/` 重�
 - **未动**：其他同页锚点链接（如目录/TOC 等）的 Swup 行为、`SwupManager.astro`、下拉菜单、页面其他逻辑。
 - **门禁**：`build` exit 0（57 page(s)，Pagefind 33 页 12822 词）；`check` exit 0（0 error/0 warning/8 hint，112 文件）；`tsc` exit 0；`docs:check` exit 0。
 - **预览实测（真 Chrome，1280×900）**：点击 `#scroll-hint` → `swupScrollCalled=false`、`location.hash=""`、`y: 0→441`、`#main-grid top=88`（= nav 72 + 间距 16，不再被 84px 的锚点对齐顶掉 4px）。逐帧采样：`distinctCount=61`，`settleTime 281ms`，`intermediateCount 62`，单调递增（无回跳），最大单步 19px 出现在 t≈152ms，曲线 `t=27→y1、52→9、77→30、102→70、127→136、152→234、177→323、202→382、227→417、281→441`。连点两次：第二下约 t=120ms/y≈111 时重入，`cancelAnimationFrame` 生效，`maxY=441`、无回溯。`prefers-reduced-motion: reduce`：`distinct=1`、直接到 441、`gridTop=88`。动画结束 `is-hidden=true`、回到顶部 `opacity=1`。软导航到 `/about/` 再回 `/` 后点击仍平滑（`distinct=54`、`finalY=441`、`gridTop=88`）。回归：下拉 hover 动效仍正常（`::before opacity=1`、17 项），普通链接 `/about/` 点击仍走 Swup 软导航（title `关于我-亦林`），无 JS 报错。
-- **线上**：部署后复验见下方“部署实测/线上复验”行。
+- **线上**：`dist` tar 19064974 B、SHA256 `553feed99e87893f35ae2a6f5c272f53f52895dc7eb93d3daa6907dce9ff305f`（本机/远端一致）。服务器解到 `dist.new` 断言 `V0.1.150` 在、`V0.1.149` 不在、页面含 `e.stopPropagation()` → `chmod/chown` → 双 `mv` 原子切换，新增备份 `dist_backup_174956`（切换前 V0.1.149），回滚资产 35 个，盘 36%；`/tmp` 上传包/脚本已清。
+- **线上复验（curl + 真实 Chrome）**：首页 200 / 263801 B 含 `V0.1.150`、无 `V0.1.149`、含 `e.stopPropagation()`。真实 Chrome 生产站点击 `#scroll-hint`：`swupCalled=false`、`location.hash=""`、逐帧采样 `distinctCount=28`（线上环境帧率较低）、`settleMs=310`、单调递增无回跳，曲线 `t=2→y0、56→12、90→48、181→335、323→441`；落点 `y=441`、`#main-grid top=88`、版本 V0.1.150，无 JS 报错。
 
 ### 下次开工先看这里（2026-12-31 第九十六批滚动提示平滑滚动后）
 

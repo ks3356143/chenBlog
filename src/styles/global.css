@@ -1241,9 +1241,15 @@ html[data-theme="dark"] .dynamic-year-item {
         background-color: var(--card-bg) !important;
         background-image: none !important;
     }
-    .banner-link,
-    .scroll-hint {
+    .banner-link {
         background-color: rgb(0 0 0 / 0.42) !important;
+        background-image: none !important;
+        border-color: rgb(255 255 255 / 0.34) !important;
+    }
+    /* .scroll-hint 现固定在视口底部（亮色卡片上方也是它）→ 不透明深底 + 白字，白字对比度 > 12:1；
+       旧的 rgb(0 0 0 / 0.42) 叠在浅色卡片上会发灰、白字只剩 ~6:1 出头，减透明模式下反而最该做实。 */
+    .scroll-hint {
+        background-color: rgb(15 23 22 / 0.94) !important;
         background-image: none !important;
         border-color: rgb(255 255 255 / 0.34) !important;
     }

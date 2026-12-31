@@ -109,23 +109,110 @@ const hasChildren = children.length > 0
 		@apply rotate-180;
 	}
 
+	/* 2026-12-31 用户反馈：「下拉框选项 hover 时候背景主题色没有动效」。
+	   原来只有 transition-colors 的 150ms 底色淡入，没有任何展开/位移，看着像瞬切。
+	   现改成本站 .btn-plain::before 同族语言：
+	   · ::before 底色层从 scale(0.86) 放大到 1 并淡入（--btn-plain-bg-hover 底 + 主色 12% 向右淡染）；
+	   · ::after 左侧 2px 主色竖线 scaleY 0→1 展开；
+	   · 图标右移 2px、文字转 --primary；
+	   全程只动 transform/opacity/color，走合成器不触发重排。
+	   🔴 颜色全部走 --primary / --btn-plain-bg-hover：亮暗主题与「显示设置」里改色相自动跟随。 */
 	.dropdown-item {
-		@apply flex items-center gap-3 px-3 py-2 font-medium whitespace-nowrap transition-colors duration-150;
+		@apply relative z-0 flex items-center gap-3 overflow-hidden px-3 py-2 font-medium whitespace-nowrap;
 		color: color-mix(in oklab, var(--color-black, #000) 75%, transparent);
+		transition: color 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+	}
+
+	.dropdown-item::before {
+		content: "";
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		background-color: var(--btn-plain-bg-hover);
+		background-image: linear-gradient(90deg, color-mix(in oklch, var(--primary) 12%, transparent), transparent 72%);
+		opacity: 0;
+		transform: scale(0.86);
+		transform-origin: center;
+		transition:
+			transform 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+			opacity 0.22s ease;
+		pointer-events: none;
+	}
+
+	.dropdown-item::after {
+		content: "";
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		left: 0;
+		width: 2px;
+		background-color: var(--primary);
+		transform: scaleY(0);
+		transform-origin: center;
+		transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+		pointer-events: none;
+	}
+
+	.dropdown-item > svg {
+		transition:
+			transform 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+			color 0.22s ease;
 	}
 
 	/* 键盘焦点与 hover 同观感（2026-10-18 五-59）：原先这里挂的是 `focus-ring-inset`
 	   —— 那个类**全站从未定义**，一直是空转。删除的同时补上真规则，
-	   否则键盘 Tab 进来的子项只有浏览器默认轮廓，与 hover 态不对称。 */
+	   否则键盘 Tab 进来的子项只有浏览器默认轮廓，与 hover 态不对称。
+	   暗色主题的基础色选择器特异度更高，必须显式再写一遍 hover/focus 才是主色。 */
 	.dropdown-item:hover,
-	.dropdown-item:focus-visible {
-		background-color: var(--btn-plain-bg-hover);
+	.dropdown-item:focus-visible,
+	html[data-theme="dark"] .dropdown-item:hover,
+	html[data-theme="dark"] .dropdown-item:focus-visible {
 		color: var(--primary);
+	}
+
+	.dropdown-item:hover::before,
+	.dropdown-item:focus-visible::before {
+		opacity: 1;
+		transform: scale(1);
+	}
+
+	.dropdown-item:hover::after,
+	.dropdown-item:focus-visible::after {
+		transform: scaleY(1);
+	}
+
+	.dropdown-item:hover > svg,
+	.dropdown-item:focus-visible > svg {
+		transform: translateX(2px);
 	}
 
 	html[data-theme="dark"] .dropdown-item {
 		color: color-mix(in oklab, var(--color-white, #fff) 75%, transparent);
 	}
+
+	/* 减少动态效果：不做放大/展开/位移，hover 与键盘焦点仍保留静态底色 + 左侧强调线 */
+	@media (prefers-reduced-motion: reduce) {
+		.dropdown-item,
+		.dropdown-item::before,
+		.dropdown-item::after,
+		.dropdown-item > svg {
+			transition: none;
+		}
+		.dropdown-item:hover::before,
+		.dropdown-item:focus-visible::before {
+			opacity: 1;
+			transform: none;
+		}
+		.dropdown-item:hover::after,
+		.dropdown-item:focus-visible::after {
+			transform: scaleY(1);
+		}
+		.dropdown-item:hover > svg,
+		.dropdown-item:focus-visible > svg {
+			transform: none;
+		}
+	}
+
 </style>
 
 <script>

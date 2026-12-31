@@ -4005,7 +4005,8 @@ about 死链、邮箱 mailto 与文本不一致、空 h1 兜底、`/about/` 重�
 - **V0.1.152 修复后复验**：preview 重建后 `html.style.overflow` 打开时 `hidden`、关闭恢复 `""`、html `scrollHeight 3517/clientHeight 900`（html 确为滚动容器）；命令执行后（主题切换 dark/light、显示设置、布局网格/列表、软导航到 `/archive/`）均恢复 `""`、dialog 关闭；移动端 390×844 点击搜索按钮打开（html/body 均 hidden）、点击「主题」命令执行且解锁；`pagehide` 兜底跨页返回后 overflow `""`；12 路由冒烟仍全绿、无 JS 报错。
 - **注**：`agent-browser scroll` 工具本身用程序化方式滚动页面（其文档写明即使 overflow hidden 也会移动），不能用来判断用户滚轮是否被锁；以 `html/body` 计算样式为 `hidden` 为准。
 - **门禁**：`build` exit 0、`check` exit 0（0 error/0 warning/8 hint）、`tsc` exit 0、`docs:check` exit 0。
-- **线上**：部署后复验见下方“部署实测/线上复验”行。
+- **线上（V0.1.152）**：`dist` tar 19077822 B、SHA256 `9e0cda198ef5e33ed4bd7b0cfa2192fa6f695beb06872a0e4f862f007d29b2a1`（本机/远端一致）。服务器解到 `dist.new` 断言 `V0.1.152` 在、`V0.1.151` 不在、`data-scramble>Lovely Life!</div>`、`search-trigger`、无 `search-shell`、`Search.*.js` 含 `overflow` + `pointerType`、`Layout.D_1n3f1Z.css` 含 `@keyframes banner-title-flow` 与 `.cmdk-overlay` → 双 `mv` 原子切换，新增备份 `dist_backup_224838`（切换前 V0.1.151），回滚资产 37 个，盘 36%；`/tmp` 上传包/脚本已清。
+- **线上复验（curl + 真实 Chrome，V0.1.152）**：首页 200 / 264052 B 含 `V0.1.152`、无 `V0.1.151`、含 `data-scramble>Lovely Life!</div>`、含 `search-trigger`、无 `search-shell`；`Search.qwaweYZO.js` 12925 B 含 `hidden`、`pointerType`、`pagehide`。真实 Chrome 生产站：标题 `Lovely Life!`、`done=1`；`::before banner-title-flow`、`::after banner-title-sheen`、`color rgb(255,255,255)`、`text-shadow rgba(0,0,0,0.8) 2px 2px 8px`；派发 Ctrl+K 事件打开面板 16 条、`htmlOverflow/bodyOverflow=hidden`、输入框聚焦；Esc 关闭后两者回 `""`；输入 `CCNewTools` 2 条真实结果，`归档` 命令软导航 `/archive/` 后 dialog 关闭且两个 overflow 均 `""`；390×844 移动端点击搜索按钮打开面板（宽 358、两个 overflow hidden），Esc 关闭后 `htmlOverflow=""`；无 JS 报错。
 
 ### 下次开工先看这里（2026-12-31 第九十八批 678 全面复测修复后）
 

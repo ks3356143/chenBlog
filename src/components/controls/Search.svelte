@@ -195,8 +195,33 @@
 		go(it.r.url);
 	}
 
+	/** 面板打开期间锁住页面滚动（模态面板惯例）：body overflow hidden + 补滚动条宽度防跳动。 */
+	let savedHtmlOverflow = "";
+	let savedBodyOverflow = "";
+	function lockScroll() {
+		const html = document.documentElement;
+		const body = document.body;
+		// 本站根滚动容器是 <html>（html/body 都 visible 时滚动的是视口），只锁 body 无效；两个都锁住。
+		savedHtmlOverflow = html.style.overflow;
+		savedBodyOverflow = body.style.overflow;
+		const sw = window.innerWidth - html.clientWidth;
+		html.style.overflow = "hidden";
+		body.style.overflow = "hidden";
+		if (sw > 0) body.style.paddingRight = `${sw}px`;
+	}
+	function unlockScroll() {
+		const html = document.documentElement;
+		const body = document.body;
+		html.style.overflow = savedHtmlOverflow;
+		body.style.overflow = savedBodyOverflow;
+		body.style.paddingRight = "";
+		savedHtmlOverflow = "";
+		savedBodyOverflow = "";
+	}
+
 	async function openPalette(initialQuery = "") {
 		paletteOpen = true;
+		lockScroll();
 		activeIndex = 0;
 		ensureIndex();
 		if (initialQuery) query = initialQuery;
@@ -206,6 +231,7 @@
 	}
 
 	function closePalette() {
+		if (paletteOpen) unlockScroll();
 		paletteOpen = false;
 		query = "";
 		results = [];
@@ -268,7 +294,15 @@
 		document.addEventListener("blog:search-with", onSearchWith);
 		// 软导航换页后收起（Header 在容器外，不会自动清状态）
 		document.addEventListener("swup:contentReplaced", closePalette);
+		// 兜底：面板开着时离开页面（前进后退/外链跳转/刷新）也要解锁滚动，
+		// 否则 bfcache 返回或某些浏览器下 html.style.overflow=hidden 会残留。
+		const unlockOnLeave = () => { if (paletteOpen) { paletteOpen = false; unlockScroll(); } };
+		window.addEventListener("pagehide", unlockOnLeave);
+		window.addEventListener("beforeunload", unlockOnLeave);
 		return () => {
+			unlockScroll();
+			window.removeEventListener("pagehide", unlockOnLeave);
+			window.removeEventListener("beforeunload", unlockOnLeave);
 			document.removeEventListener("keydown", onShortcut);
 			document.removeEventListener("keydown", onGlobalKeydown);
 			document.removeEventListener("blog:focus-search", onFocusSearchEvent);
@@ -385,7 +419,7 @@
 										data-active={idx === activeIndex ? "true" : undefined}
 										role="option"
 										aria-selected={idx === activeIndex}
-										onmouseenter={() => (activeIndex = idx)}
+										onpointermove={(e) => { if (e.pointerType === "mouse") activeIndex = idx; }}
 										onclick={() => runItem(it)}
 									>
 										<span class="cmdk-tag">{it.cmd.group}</span>
@@ -401,7 +435,7 @@
 										data-active={idx === activeIndex ? "true" : undefined}
 										role="option"
 										aria-selected={idx === activeIndex}
-										onmouseenter={() => (activeIndex = idx)}
+										onpointermove={(e) => { if (e.pointerType === "mouse") activeIndex = idx; }}
 										onclick={() => { pushRecent(query); closePalette(); }}
 									>
 										<span class="cmdk-label"><strong>{@html highlightTitle(it.r.meta?.title || it.r.url, query)}</strong></span>

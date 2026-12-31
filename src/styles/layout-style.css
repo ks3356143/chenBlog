@@ -330,24 +330,27 @@ html.is-wallpaper-transitioning .content-panel {
       `html[data-wallpaper-mode=fullscreen]` 下（本站恒为 banner 模式，抄过来 assembly 不出效果）。
       形状与材质沿用正上方 40px 的 .banner-link 玻璃胶囊（同一块壁纸上两个控件要同一套语言）。
 
-   🔴 定位基准是**内容面板上沿**，不是视口、也不是波峰：
+   🔴 定位基准是**内容面板上沿**（.content-panel 的 top = 横幅高 − 3.5rem），2026-12-31 用户反馈后改为「贴底」：
       · 参考站 `position:fixed; bottom:5rem` 是按 100vh 全屏壁纸写的 → 本站 65vh 会掉进卡片区；
       · 按波高算（bottom = 波高 + 14px）在 1366×768 只剩 27px 空档，会压到玻璃药丸按钮上（实测 band=27）；
-      · 内容面板上沿 = 横幅高 − 3.5rem（见本文件上方 .content-panel）→ 固定让出
-        `3.5rem + 12px`，与视口高矮、波高、断点全都无关，最差也只是压在波浪纹上（玻璃底照样可读）。
+      · 旧版以面板上沿为基准再往上让 `3.5rem + 12px` → 胶囊底边离可见的横幅底（= 白色分类条/内容条上沿）
+        还悬着 12px（桌面）/ 4px（手机）；用户 2026-12-31 原话："这个滚动查看更多我觉得应该放到最底部，
+        才明显知道下面有内容"。
+      · 现在：`bottom: calc(100% - var(--banner-height-home) + 3.5rem)` → 胶囊底边正好落在内容面板上沿
+        （= 白色分类条顶边，0 间隙），视觉上就是贴在横幅最底部。不能更低了：#page-shell（z-20）叠在
+        #banner-zone（z-10）之上，再往下会被白色内容条盖住。全断点统一一条公式，不再有 480px 特例。
 
    ⚠️ 只写标准 backdrop-filter，不补 -webkit-（本文件 211 行的坑）。 */
 .scroll-hint {
     position: absolute;
     left: 50%;
-    /* 🔴 必须用「内容面板上沿」当基准，别写固定的 3.5rem：
-       · 桌面：横幅高 = 65vh，面板上沿 = 65vh − 3.5rem，两种写法重合；
-       · 手机上横幅高被 @media(max-height) 抬到 75/80/85vh（量在 #wallpaper-wrapper 上），
-         而 .content-panel 的 top 用的是 **:root 那一份 65vh** → 面板上沿比
-         「横幅高 − 3.5rem」高出上百 px（375×667 实测：面板 378 vs 横幅底 500）。
-         写成固定值提示会整条钻到卡片底下（第一版就这么错了）。
-       下面这行 = 横幅区高度 − 面板上沿 + 12px 间距，与断点、屏高、波高全都无关。 */
-    bottom: calc(100% - var(--banner-height-home) + 4.25rem);
+    /* 🔴 必须按「横幅区高度 − 内容面板上沿」算，别写死 px 或 bottom:0：
+       · 桌面：面板上沿 = 横幅高 − 3.5rem（.content-panel 的 top）；
+       · 手机：横幅被 @media 抬到 70~85vh，而 .content-panel 的 top 仍按 :root 的 65vh 算
+         → 面板上沿比横幅底高出一截（375×667 实测：面板 378 vs 横幅底 500），写死 px 会钻进卡片底；
+       · 本行 = 100%（#banner-zone 高度） − 横幅高 + 3.5rem = 正落在内容面板上沿（0 间隙，贴底）。
+       想留一点缝就改最后的 `+ 3.5rem`；旧版留白是 `+ 4.25rem`（面板上沿再往上 12px）。 */
+    bottom: calc(100% - var(--banner-height-home) + 3.5rem);
     translate: -50% 0;
     z-index: 30;
     display: inline-flex;
@@ -484,14 +487,6 @@ body:not(.is-home) .scroll-hint {
     }
     .scroll-hint.is-hidden {
         translate: -50% 0;
-    }
-}
-
-/* 手机窄屏：面板上沿与玻璃药丸按钮之间只剩 ~41px（375×667 实测），
-   12px 间距会把胶囊压到按钮上 → 缩到 4px（34px 胶囊 + 4px = 38px，刚好放下）。 */
-@media (max-width: 480px) {
-    .scroll-hint {
-        bottom: calc(100% - var(--banner-height-home) + 3.75rem);
     }
 }
 

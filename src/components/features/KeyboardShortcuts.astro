@@ -82,9 +82,18 @@
         document.addEventListener("keydown", e => {
             if (e.defaultPrevented) return
             if (typing(e)) return
-            // 键盘上的 '?' 本身就是 Shift + '/'（e.shiftKey === true），
-            // 若先拦 shiftKey 会导致按 '?' 永远打不开帮助（2027-01-01 实测复现并修复）。
-            const isQuestion = e.key === "?" && !e.ctrlKey && !e.metaKey && !e.altKey
+            // 模态/全屏弹层打开期间，只放行 Esc 分支；其余全局快捷键一律不响应
+            // （防止命令面板开着时按 '?' 在底下偷开帮助层、海报弹窗开着时按 '/' 叠第二个模态、按 'g'/'j' 滚动背后页面）。
+            const modalActive = !!(
+                document.querySelector(".cmdk-overlay") ||
+                document.querySelector(".poster-modal:not(.hidden)") ||
+                document.querySelector(".fancybox__container.is-ready") ||
+                document.querySelector("#display-setting:not(.float-panel-closed)")
+            )
+            if (modalActive && e.key !== "Escape") return
+            // 键盘上的 '?' 本身就是 Shift + '/'（e.shiftKey === true），若先拦 shiftKey 会导致按 '?' 打不开帮助。
+            // 同时兼容中文输入法或自动化合成键：key 仍为 "/"（或全角 "？"）但带 code==="Slash" && shiftKey 的情况。
+            const isQuestion = (e.key === "?" || e.key === "？" || (e.key === "/" && e.code === "Slash" && e.shiftKey)) && !e.ctrlKey && !e.metaKey && !e.altKey
             if (!isQuestion && (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey)) return
 
             const key = e.key
@@ -94,7 +103,7 @@
             }
             if (isHelpOpen()) return // 帮助浮层打开时其余键不触发别的动作
 
-            if (key === "?") {
+            if (isQuestion) {
                 e.preventDefault()
                 setHelp(!isHelpOpen())
                 return

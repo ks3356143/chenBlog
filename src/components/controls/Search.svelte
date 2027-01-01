@@ -290,33 +290,71 @@
 		go(it.r.url);
 	}
 
-	/** 面板打开期间锁住页面滚动（模态面板惯例）：body overflow hidden + 补滚动条宽度防跳动。 */
-	let savedHtmlOverflow = "";
-	let savedBodyOverflow = "";
-	function lockScroll() {
+	/**
+	 * 面板滚动锁（跨组件共享锁表 + 幂等）。
+	 * 🔴 2027-01-01 修实测复现的死锁 bug：原实现每次 lockScroll() 都用当前 html.style.overflow 覆盖
+	 *    savedHtmlOverflow。面板已打开时又触发一次 openPalette（如焦点在面板内按钮上按 '/' → blog:focus-search）
+	 *    会把 savedHtmlOverflow 覆盖成 "hidden" → 关闭面板后还原出 "hidden"，整页永久滚不动！
+	 * 现在用 window.__pageScrollLocks（持有者集合）管理：每个持有者 key 只记一次，集合归零才还原原始内联值。
+	 */
+	function acquireBodyScroll(key) {
+		const w = window;
+		if (!w.__pageScrollLocks) w.__pageScrollLocks = new Set();
+		const locks = w.__pageScrollLocks;
+		if (locks.has(key)) return;
+		if (locks.size === 0) {
+			locks._prevHtmlOverflow = document.documentElement.style.overflow;
+			locks._prevBodyOverflow = document.body.style.overflow;
+		}
+		locks.add(key);
 		const html = document.documentElement;
 		const body = document.body;
-		// 本站根滚动容器是 <html>（html/body 都 visible 时滚动的是视口），只锁 body 无效；两个都锁住。
-		savedHtmlOverflow = html.style.overflow;
-		savedBodyOverflow = body.style.overflow;
 		const sw = window.innerWidth - html.clientWidth;
 		html.style.overflow = "hidden";
 		body.style.overflow = "hidden";
 		if (sw > 0) body.style.paddingRight = `${sw}px`;
 	}
-	function unlockScroll() {
-		const html = document.documentElement;
-		const body = document.body;
-		html.style.overflow = savedHtmlOverflow;
-		body.style.overflow = savedBodyOverflow;
-		body.style.paddingRight = "";
-		savedHtmlOverflow = "";
-		savedBodyOverflow = "";
+	function releaseBodyScroll(key) {
+		const locks = window.__pageScrollLocks;
+		if (!locks || !locks.has(key)) return;
+		locks.delete(key);
+		if (locks.size === 0) {
+			document.documentElement.style.overflow = locks._prevHtmlOverflow || "";
+			document.body.style.overflow = locks._prevBodyOverflow || "";
+			document.body.style.paddingRight = "";
+		}
+	}
+
+	let lastFocusedBeforeOpen = null;
+
+	/** 关掉其它浮层/模态，避免两个 aria-modal 弹窗或模态+帮助层叠着抢焦点、Esc 和滚动锁。 */
+	function closeCompetingOverlays() {
+		const dp = document.getElementById("display-setting");
+		if (dp && !dp.classList.contains("float-panel-closed")) {
+			document.getElementById("display-settings-switch")?.click();
+		}
+		const sh = document.getElementById("shortcut-help");
+		if (sh && sh.hasAttribute("data-visible")) {
+			sh.querySelector(".sh-close")?.click();
+		}
+		const poster = document.querySelector(".poster-modal:not(.hidden)");
+		if (poster) poster.querySelector(".poster-close")?.click();
 	}
 
 	async function openPalette(initialQuery = "") {
+		// 已开着时幂等：只更新查询词并聚焦输入框，绝不重复加锁
+		if (paletteOpen) {
+			if (typeof initialQuery === "string" && initialQuery) query = initialQuery;
+			activeIndex = 0;
+			await tick();
+			paletteInput?.focus();
+			paletteInput?.select?.();
+			return;
+		}
+		lastFocusedBeforeOpen = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+		closeCompetingOverlays();
 		paletteOpen = true;
-		lockScroll();
+		acquireBodyScroll("cmdk");
 		activeIndex = 0;
 		ensureIndex();
 		if (initialQuery) query = initialQuery;
@@ -326,7 +364,8 @@
 	}
 
 	function closePalette() {
-		if (paletteOpen) unlockScroll();
+		if (!paletteOpen) return;
+		releaseBodyScroll("cmdk");
 		paletteOpen = false;
 		query = "";
 		results = [];
@@ -334,6 +373,29 @@
 		pending = false;
 		activeIndex = 0;
 		paletteInput?.blur();
+		// 归还焦点给唤起前的元素（仍在文档中且可见时）
+		if (lastFocusedBeforeOpen && lastFocusedBeforeOpen.isConnected) {
+			try { lastFocusedBeforeOpen.focus({ preventScroll: true }); } catch {}
+		}
+		lastFocusedBeforeOpen = null;
+	}
+
+	/** Tab 焦点陷阱（命令面板是 aria-modal="true"）：焦点只在对话框内循环，不逃逸到背后顶栏按钮。 */
+	function trapTabKey(e) {
+		if (e.key !== "Tab" || !paletteOpen) return;
+		const dialog = document.querySelector(".cmdk-dialog");
+		if (!dialog) return;
+		const focusables = [...dialog.querySelectorAll("input, button:not([disabled]), a[href]")]
+			.filter(el => el.getClientRects().length > 0 && !el.closest("[inert]"));
+		if (!focusables.length) { e.preventDefault(); return; }
+		const first = focusables[0];
+		const last = focusables[focusables.length - 1];
+		const active = document.activeElement;
+		if (e.shiftKey) {
+			if (active === first || !dialog.contains(active)) { e.preventDefault(); last.focus(); }
+		} else if (active === last || !dialog.contains(active)) {
+			e.preventDefault(); first.focus();
+		}
 	}
 
 	/** @param {KeyboardEvent} e */
@@ -374,34 +436,40 @@
 		const onSearchWith = e => {
 			const word = String(e?.detail?.query || "").trim();
 			if (!word) return;
-			if (!paletteOpen) lockScroll();
-			paletteOpen = true;
-			query = word;
+			openPalette(word);
 			pushRecent(word);
-			activeIndex = 0;
-			tick().then(() => { paletteInput?.focus(); paletteInput?.select?.(); });
 		};
-		// 面板打开时，若焦点不在输入框（如点了遮罩外的元素），Esc 仍能关闭
+		// 面板打开时：Esc 关闭、Tab 在框内循环、非输入框上的 / ? j k g 不穿透到背后页面（捕获阶段先于冒泡监听处理）
 		const onGlobalKeydown = e => {
-			if (paletteOpen && e.key === "Escape") { e.preventDefault(); closePalette(); }
+			if (!paletteOpen) return;
+			if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closePalette(); return; }
+			trapTabKey(e);
+			if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+				const tag = document.activeElement?.tagName;
+				const inInput = tag === "INPUT" || tag === "TEXTAREA";
+				if (!inInput && (e.key === "/" || e.key === "?" || /^[jkg]$/i.test(e.key))) {
+					e.stopPropagation();
+					if (e.key === "/") { e.preventDefault(); paletteInput?.focus(); }
+				}
+			}
 		};
 		document.addEventListener("keydown", onShortcut);
-		document.addEventListener("keydown", onGlobalKeydown);
+		document.addEventListener("keydown", onGlobalKeydown, true);
 		document.addEventListener("blog:focus-search", onFocusSearchEvent);
 		document.addEventListener("blog:search-with", onSearchWith);
 		// 软导航换页后收起（Header 在容器外，不会自动清状态）
 		document.addEventListener("swup:contentReplaced", closePalette);
 		// 兜底：面板开着时离开页面（前进后退/外链跳转/刷新）也要解锁滚动，
 		// 否则 bfcache 返回或某些浏览器下 html.style.overflow=hidden 会残留。
-		const unlockOnLeave = () => { if (paletteOpen) { paletteOpen = false; unlockScroll(); } };
+		const unlockOnLeave = () => { releaseBodyScroll("cmdk"); if (paletteOpen) { paletteOpen = false; } };
 		window.addEventListener("pagehide", unlockOnLeave);
 		window.addEventListener("beforeunload", unlockOnLeave);
 		return () => {
-			unlockScroll();
+			releaseBodyScroll("cmdk");
 			window.removeEventListener("pagehide", unlockOnLeave);
 			window.removeEventListener("beforeunload", unlockOnLeave);
 			document.removeEventListener("keydown", onShortcut);
-			document.removeEventListener("keydown", onGlobalKeydown);
+			document.removeEventListener("keydown", onGlobalKeydown, true);
 			document.removeEventListener("blog:focus-search", onFocusSearchEvent);
 			document.removeEventListener("blog:search-with", onSearchWith);
 			document.removeEventListener("swup:contentReplaced", closePalette);

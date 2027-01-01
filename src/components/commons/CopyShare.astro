@@ -154,14 +154,33 @@ const ogImgUrl = `/og/${encodeURIComponent(cleanSlug)}.jpg`
 		const posterBtn = scope.querySelector(".poster-btn")
 		if (!modal || !posterBtn) return
 
-		let posterSavedHtmlOverflow = ""
+		// 统一走与命令面板共享的 window.__pageScrollLocks 锁表（幂等，不互相覆盖 savedOverflow）
 		function lockPosterScroll() {
-			posterSavedHtmlOverflow = document.documentElement.style.overflow
-			document.documentElement.style.overflow = "hidden"
+			const w = window
+			if (!w.__pageScrollLocks) w.__pageScrollLocks = new Set()
+			const locks = w.__pageScrollLocks
+			if (locks.has("poster")) return
+			if (locks.size === 0) {
+				locks._prevHtmlOverflow = document.documentElement.style.overflow
+				locks._prevBodyOverflow = document.body.style.overflow
+			}
+			locks.add("poster")
+			const html = document.documentElement
+			const body = document.body
+			const sw = window.innerWidth - html.clientWidth
+			html.style.overflow = "hidden"
+			body.style.overflow = "hidden"
+			if (sw > 0) body.style.paddingRight = sw + "px"
 		}
 		function unlockPosterScroll() {
-			if (document.documentElement.style.overflow === "hidden") document.documentElement.style.overflow = posterSavedHtmlOverflow
-			posterSavedHtmlOverflow = ""
+			const locks = window.__pageScrollLocks
+			if (!locks || !locks.has("poster")) return
+			locks.delete("poster")
+			if (locks.size === 0) {
+				document.documentElement.style.overflow = locks._prevHtmlOverflow || ""
+				document.body.style.overflow = locks._prevBodyOverflow || ""
+				document.body.style.paddingRight = ""
+			}
 		}
 		function closeModal() {
 			const wasOpen = !modal.classList.contains("hidden")
@@ -176,20 +195,36 @@ const ogImgUrl = `/og/${encodeURIComponent(cleanSlug)}.jpg`
 			document.addEventListener("keydown", e => {
 				const open = document.querySelector(".poster-modal:not(.hidden)")
 				if (open && e.key === "Escape") {
+					// 若上层还有命令面板，Esc 由命令面板先处理，不要越级把底下一层也关掉
+					if (document.querySelector(".cmdk-overlay")) return
 					e.preventDefault()
-					open.classList.add("hidden")
-					open.classList.remove("flex")
-					if (document.documentElement.style.overflow === "hidden") document.documentElement.style.overflow = ""
+					e.stopPropagation()
+					// 触发该海报自己的关闭按钮 → 走它自己的 closeModal 正常解锁
+					const btn = open.querySelector(".poster-close")
+					if (btn) btn.click()
+					else {
+						open.classList.add("hidden")
+						open.classList.remove("flex")
+						document.documentElement.style.overflow = ""
+						document.body.style.overflow = ""
+					}
+				}
+			}, true)
+			document.addEventListener("swup:contentReplaced", () => {
+				const locks = window.__pageScrollLocks
+				if (locks && locks.has("poster")) {
+					locks.delete("poster")
+					if (locks.size === 0) {
+						document.documentElement.style.overflow = locks._prevHtmlOverflow || ""
+						document.body.style.overflow = locks._prevBodyOverflow || ""
+						document.body.style.paddingRight = ""
+					}
 				}
 			})
-			document.addEventListener("swup:contentReplaced", () => {
-				// 海报节点在 Swup 容器内，切页后随旧容器销毁；若此时 poster 曾锁住 <html> 内联 overflow，
-				// 这里必须同步清空（命令面板在容器外、有自己独立的 closePalette 解锁）。
-				// 为避免误判命令面板，只在文档中不存在 .cmdk-overlay 时清空内联 overflow。
-				posterSavedHtmlOverflow = ""
-				if (!document.querySelector(".cmdk-overlay")) document.documentElement.style.overflow = ""
+			window.addEventListener("pagehide", () => {
+				const locks = window.__pageScrollLocks
+				if (locks) locks.delete("poster")
 			})
-			window.addEventListener("pagehide", () => { posterSavedHtmlOverflow = ""; document.documentElement.style.overflow = "" })
 			return true
 		})
 

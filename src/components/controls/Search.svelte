@@ -119,6 +119,61 @@
 		return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 	}
 
+	// ── 摘要提取（2027-01-01 修老 bug）──
+	// 原实现有两处老缺陷：① 字段写成 `sub_result`（Pagefind 1.6 实际叫 `sub_results`），永远走不到子标题摘要；
+	// ② 直接 `{@html it.r.excerpt}` —— Pagefind 的 excerpt 把普通文本转义成 `&lt;/div&gt;`、只保留 `<mark>` 标签，
+	//   插进 HTML 后浏览器把 `&lt;/div&gt;` 当真标签解析掉，摘要就只剩 `> 13.  14. ` 乱码。
+	// 这里统一产出纯文本片段，交给 highlightTitle 重新 escape + 高亮，绝不把外部字符串直接当 HTML 插入。
+	function decodeEntities(s) {
+		return String(s || "")
+			.replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+			.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+	}
+	// 给一个候选片段打分：中文字符越多越好，HTML/代码符号（<>{};=/_）越多越像代码残渣、扣分越重
+	function proseScore(s) {
+		const cjk = (s.match(/[一-鿿]/g) || []).length;
+		const codeChars = (s.match(/[<>{};=/\\_]/g) || []).length;
+		return cjk * 3 - codeChars * 4;
+	}
+	function buildExcerpt(r, q) {
+		const rawNeedle = String(q || "").trim();
+		const needle = rawNeedle.toLowerCase();
+		const content = String(r.content || "").replace(/\s+/g, " ").trim();
+		// 候选 A：从干净正文 content 里挑上下文最像中文讲解的一处命中（避开代码标签/图片文件名里的词）
+		let bestContent = "", bestContentScore = -Infinity;
+		if (needle && content) {
+			const low = content.toLowerCase();
+			let pos = 0;
+			for (let k = 0; k < 80; k++) {
+				const at = low.indexOf(needle, pos);
+				if (at === -1) break;
+				const start = Math.max(0, at - 28);
+				const end = Math.min(content.length, at + rawNeedle.length + 46);
+				const win = content.slice(start, end);
+				const score = proseScore(win);
+				if (score > bestContentScore) {
+					bestContentScore = score;
+					bestContent = (start > 0 ? "…" : "") + win + (end < content.length ? "…" : "");
+				}
+				pos = at + needle.length;
+			}
+		}
+		// 候选 B：子标题命中片段（Pagefind sub_results），去掉「标题：标题.」式重复
+		const subs = Array.isArray(r.sub_results) ? r.sub_results : [];
+		let bestSub = "", bestSubScore = -Infinity;
+		for (const s of subs) {
+			const t = String(s.title || "").trim();
+			const clean = decodeEntities(String(s.excerpt || "").replace(/<\/?mark>/g, "")).replace(/\s+/g, " ").trim();
+			const dedup = t && clean.toLowerCase().startsWith(t.toLowerCase()) ? clean.slice(t.length).replace(/^[.\s:：]+/, "") : clean;
+			const text = (t ? t + "：" : "") + dedup;
+			const score = proseScore(text);
+			if (score > bestSubScore) { bestSubScore = score; bestSub = text; }
+		}
+		if (bestContent && bestContentScore >= bestSubScore) return bestContent;
+		if (bestSub) return bestSub;
+		return decodeEntities(String(r.excerpt || "").replace(/<\/?mark>/g, "")).replace(/\s+/g, " ").trim();
+	}
+
 	// ── 命令（动作 + 页面跳转）。run 里只调用已有的 DOM 控件 / Swup，不重复实现逻辑 ──
 	function clickEl(sel) { const el = document.querySelector(sel); if (el) el.click(); }
 	function go(url) {
@@ -130,25 +185,47 @@
 		const behavior = reduce && reduce.matches ? "instant" : "smooth";
 		window.scrollTo({ top: 0, behavior });
 	}
+	// SVG path 片段（stroke=currentColor，统一 24×24 视口，1.7px 线宽，内联无新依赖）
+	const ICONS = {
+		home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/>',
+		archive: '<rect x="3" y="4" width="18" height="4" rx="0.5"/><path d="M5 8v11h14V8"/><path d="M10 12h4"/>',
+		folder: '<path d="M3 6.5h6l2 2h10V19H3z"/>',
+		tag: '<path d="M3.5 12.5 12.5 3.5H20v7.5l-9 9z"/><circle cx="16" cy="7.5" r="1.3"/>',
+		layers: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 12.5 9 5 9-5"/><path d="m3 16.5 9 5 9-5"/>',
+		pulse: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+		code: '<path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/><path d="m14 4-4 16"/>',
+		message: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+		image: '<rect x="3" y="4" width="18" height="16" rx="0.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 18 5-5 4 4 3-3 4 4"/>',
+		rss: '<circle cx="6" cy="18" r="1.6"/><path d="M4 11.5A8.5 8.5 0 0 1 12.5 20M4 4a16 16 0 0 1 16 16"/>',
+		user: '<circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
+		moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/>',
+		sliders: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+		up: '<path d="M12 20V4"/><path d="m5 11 7-7 7 7"/>',
+		list: '<path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>',
+		grid: '<rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7"/>',
+		file: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h4"/>',
+		arrow: '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
+	};
+	// 最常用的快捷操作放在前面：空查询打开第一屏就能看到可交互命令，而不是一屏相似的「页面 xxx」
+	// 页面导航在前（沿用肌肉记忆：打开第一眼就是首页/归档/分类…），快捷操作紧随其后。
 	const commands = [
-		{ id: "nav-home", group: "页面", label: "首页", hint: "/", keywords: "home index", run: () => go("/") },
-		{ id: "nav-archive", group: "页面", label: "归档", hint: "/archive/", keywords: "archive timeline", run: () => go("/archive/") },
-		{ id: "nav-categories", group: "页面", label: "分类", hint: "/categories/", keywords: "category categories", run: () => go("/categories/") },
-		{ id: "nav-tags", group: "页面", label: "标签", hint: "/tags/", keywords: "tags", run: () => go("/tags/") },
-		{ id: "nav-series", group: "页面", label: "系列", hint: "/series/", keywords: "series", run: () => go("/series/") },
-		{ id: "nav-dynamic", group: "页面", label: "动态", hint: "/dynamic/", keywords: "dynamic feed", run: () => go("/dynamic/") },
-		{ id: "nav-projects", group: "页面", label: "项目", hint: "/projects/", keywords: "projects", run: () => go("/projects/") },
-		{ id: "nav-guestbook", group: "页面", label: "留言板", hint: "/guestbook/", keywords: "guestbook comment", run: () => go("/guestbook/") },
-		{ id: "nav-gallery", group: "页面", label: "相册", hint: "/gallery/", keywords: "gallery photos", run: () => go("/gallery/") },
-		{ id: "nav-rss", group: "页面", label: "订阅说明", hint: "/rss/", keywords: "rss feed", run: () => go("/rss/") },
-		{ id: "nav-about", group: "页面", label: "关于", hint: "/about/", keywords: "about me", run: () => go("/about/") },
-		{ id: "act-theme", group: "操作", label: "切换亮 / 暗主题", hint: "主题", keywords: "theme dark light 切换 主题", run: () => clickEl("#themeToggle") },
-		{ id: "act-settings", group: "操作", label: "打开显示设置", hint: "设置", keywords: "settings display 显示设置 外观 壁纸 特效", run: () => clickEl("#display-settings-switch") },
-		{ id: "act-top", group: "操作", label: "回到顶部", hint: "顶部", keywords: "top back 顶部 回顶", run: () => scrollTop() },
-		{ id: "act-layout-list", group: "操作", label: "文章布局切换为列表", hint: "列表", keywords: "layout list 列表 布局", run: () => clickEl('[data-dp-layout="list"]') },
-		{ id: "act-layout-grid", group: "操作", label: "文章布局切换为网格", hint: "网格", keywords: "layout grid 网格 布局", run: () => clickEl('[data-dp-layout="grid"]') },
+		{ id: "nav-home", group: "页面", label: "首页", hint: "/", icon: "home", keywords: "home index 主页 首页", run: () => go("/") },
+		{ id: "nav-archive", group: "页面", label: "归档", hint: "/archive/", icon: "archive", keywords: "archive timeline 归档 时间线", run: () => go("/archive/") },
+		{ id: "nav-categories", group: "页面", label: "分类", hint: "/categories/", icon: "folder", keywords: "category categories 分类 目录", run: () => go("/categories/") },
+		{ id: "nav-tags", group: "页面", label: "标签", hint: "/tags/", icon: "tag", keywords: "tags 标签", run: () => go("/tags/") },
+		{ id: "nav-series", group: "页面", label: "系列", hint: "/series/", icon: "layers", keywords: "series 系列 合集", run: () => go("/series/") },
+		{ id: "nav-dynamic", group: "页面", label: "动态", hint: "/dynamic/", icon: "pulse", keywords: "dynamic feed 动态 说说 碎碎念", run: () => go("/dynamic/") },
+		{ id: "nav-projects", group: "页面", label: "项目", hint: "/projects/", icon: "code", keywords: "projects 项目 作品 代码", run: () => go("/projects/") },
+		{ id: "nav-guestbook", group: "页面", label: "留言板", hint: "/guestbook/", icon: "message", keywords: "guestbook comment 留言 评论", run: () => go("/guestbook/") },
+		{ id: "nav-gallery", group: "页面", label: "相册", hint: "/gallery/", icon: "image", keywords: "gallery photos 相册 照片 图库", run: () => go("/gallery/") },
+		{ id: "nav-rss", group: "页面", label: "订阅说明", hint: "/rss/", icon: "rss", keywords: "rss feed 订阅", run: () => go("/rss/") },
+		{ id: "nav-about", group: "页面", label: "关于", hint: "/about/", icon: "user", keywords: "about me 关于 作者 我", run: () => go("/about/") },
+		{ id: "act-theme", group: "操作", label: "切换亮 / 暗主题", hint: "主题", icon: "moon", keywords: "theme dark light 切换 主题 暗色 夜间", run: () => clickEl("#themeToggle") },
+		{ id: "act-settings", group: "操作", label: "打开显示设置", hint: "外观", icon: "sliders", keywords: "settings display 显示设置 外观 壁纸 特效 字号 主题色", run: () => clickEl("#display-settings-switch") },
+		{ id: "act-layout-list", group: "操作", label: "文章布局切换为列表", hint: "列表", icon: "list", keywords: "layout list 列表 布局", run: () => clickEl('[data-dp-layout="list"]') },
+		{ id: "act-layout-grid", group: "操作", label: "文章布局切换为网格", hint: "网格", icon: "grid", keywords: "layout grid 网格 布局", run: () => clickEl('[data-dp-layout="grid"]') },
+		{ id: "act-top", group: "操作", label: "回到顶部", hint: "顶部", icon: "up", keywords: "top back 顶部 回顶", run: () => scrollTop() },
 	];
-
 	const norm = s => String(s || "").toLowerCase();
 
 	const filteredCommands = $derived.by(() => {
@@ -157,7 +234,7 @@
 		return commands.filter(c => norm(c.label + " " + (c.hint || "") + " " + (c.keywords || "")).includes(q));
 	});
 
-	// 统一的可选条目：命令在前、文章结果在后；键盘 ↑↓ 在这一个列表里移动。
+	// 统一的可选条目：命令在前、文章结果在后；键盘 ↑↓ 在这一个列表里移动（顺序与渲染顺序严格一致）。
 	const items = $derived.by(() => {
 		const q = query.trim();
 		const cmdItems = filteredCommands.map(c => ({ kind: "command", key: c.id, cmd: c }));
@@ -166,6 +243,24 @@
 		return [...cmdItems, ...resItems];
 	});
 
+	// 渲染用的「分组头 + 条目（带 flat 下标 idx）」序列：视觉分组清晰，键盘上下移动与视觉顺序完全一致。
+	const renderRows = $derived.by(() => {
+		const rows = [];
+		let lastGroup = "";
+		items.forEach((it, idx) => {
+			const g = it.kind === "command" ? it.cmd.group : "文章结果";
+			if (g !== lastGroup) {
+				const count = g === "操作" || g === "页面"
+					? items.filter(x => x.kind === "command" && x.cmd.group === g).length
+					: items.filter(x => x.kind === "result").length;
+				const label = g === "操作" ? "快捷操作" : g === "页面" ? "页面导航" : "文章结果";
+				rows.push({ type: "header", key: "h-" + g, label, count });
+				lastGroup = g;
+			}
+			rows.push({ type: "item", key: it.key, it, idx });
+		});
+		return rows;
+	});
 	$effect(() => {
 		// 条目数量变少时把选中收回到合法范围
 		const n = items.length;
@@ -279,10 +374,12 @@
 		const onSearchWith = e => {
 			const word = String(e?.detail?.query || "").trim();
 			if (!word) return;
+			if (!paletteOpen) lockScroll();
 			paletteOpen = true;
 			query = word;
 			pushRecent(word);
-			tick().then(() => { paletteInput?.focus(); });
+			activeIndex = 0;
+			tick().then(() => { paletteInput?.focus(); paletteInput?.select?.(); });
 		};
 		// 面板打开时，若焦点不在输入框（如点了遮罩外的元素），Esc 仍能关闭
 		const onGlobalKeydown = e => {
@@ -349,13 +446,23 @@
 </div>
 
 {#if paletteOpen}
-	<!-- 命令面板：全屏遮罩 + 居中玻璃面板（z-index 1400 > 导航 30 / 浮钮 1000 / 帮助 1300） -->
+	<!-- 极光指挥舱命令面板：100% 不透明底 + 顶部主题色极光晕染（不透出后方壁纸/大字造成脏块），
+	     直角外壳（守五-16）+ 顶部流光条 + 四角发光准星 + 专属图标徽章 + 分组标题。 -->
 	<div class="cmdk-overlay" role="presentation" onclick={onOverlayClick}>
 		<div class="cmdk-dialog search-panel" role="dialog" aria-modal="true" aria-label="命令面板">
+			<div class="cmdk-beam" aria-hidden="true"></div>
+			<span class="cmdk-corner cmdk-corner-tl" aria-hidden="true"></span>
+			<span class="cmdk-corner cmdk-corner-tr" aria-hidden="true"></span>
+			<span class="cmdk-corner cmdk-corner-bl" aria-hidden="true"></span>
+			<span class="cmdk-corner cmdk-corner-br" aria-hidden="true"></span>
+			<div class="cmdk-aurora" aria-hidden="true"></div>
+
 			<div class="cmdk-input-row">
-				<svg width="16" height="16" viewBox="1.4 1.1 13.8 13.8" fill="none" aria-hidden="true" class="cmdk-icon">
-					<path d="M7.667 12.667A5.333 5.333 0 1 0 7.667 2a5.333 5.333 0 0 0 0 10.667ZM14.334 14l-2.9-2.9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path>
-				</svg>
+				<span class="cmdk-icon-badge" aria-hidden="true">
+					<svg width="20" height="20" viewBox="1.4 1.1 13.8 13.8" fill="none">
+						<path d="M7.667 12.667A5.333 5.333 0 1 0 7.667 2a5.333 5.333 0 0 0 0 10.667ZM14.334 14l-2.9-2.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+					</svg>
+				</span>
 				<input
 					bind:this={paletteInput}
 					type="text"
@@ -372,27 +479,28 @@
 				{#if loading || pending}
 					<span class="cmdk-spinner" aria-hidden="true"></span>
 				{/if}
-				<button type="button" class="cmdk-esc" onclick={closePalette} aria-label="关闭命令面板">Esc</button>
+				<button type="button" class="cmdk-esc" onclick={closePalette} aria-label="关闭命令面板"><kbd>Esc</kbd></button>
 			</div>
 
 			<div class="cmdk-list" bind:this={listEl} role="listbox" aria-label="命令与搜索结果">
-				{#if !query.trim()}
-					{#if recent.length}
-						<div class="cmdk-section">
-							<div class="cmdk-section-head">
-								<span>最近搜索</span>
-								<button type="button" class="cmdk-clear" onclick={clearRecent}>清空</button>
-							</div>
-							<ul class="cmdk-recent">
-								{#each recent as word (word)}
-									<li class="group/recent relative flex items-center">
-										<button type="button" class="recent-chip" onclick={() => { query = word; pushRecent(word); }}>{word}</button>
-										<button type="button" class="recent-chip-x" aria-label={`移除 ${word}`} onclick={() => removeRecent(word)}>×</button>
-									</li>
-								{/each}
-							</ul>
+				{#if !query.trim() && recent.length}
+					<div class="cmdk-recent-block">
+						<div class="cmdk-section-head">
+							<span class="cmdk-section-title"><span class="cmdk-dot"></span>最近搜索</span>
+							<button type="button" class="cmdk-clear" onclick={clearRecent}>清空</button>
 						</div>
-					{/if}
+						<ul class="cmdk-recent">
+							{#each recent as word (word)}
+								<li class="cmdk-recent-chip">
+									<button type="button" class="recent-chip" onclick={() => { query = word; pushRecent(word); }}>
+										<svg width="12" height="12" viewBox="1.4 1.1 13.8 13.8" fill="none" aria-hidden="true"><path d="M7.667 12.667A5.333 5.333 0 1 0 7.667 2a5.333 5.333 0 0 0 0 10.667ZM14.334 14l-2.9-2.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg>
+										<span>{word}</span>
+									</button>
+									<button type="button" class="recent-chip-x" aria-label={`移除 ${word}`} onclick={() => removeRecent(word)}>×</button>
+								</li>
+							{/each}
+						</ul>
+					</div>
 				{/if}
 
 				{#if devNotice && query.trim()}
@@ -403,65 +511,81 @@
 
 				{#if items.length === 0}
 					{#if query.trim() && !loading && !pending && !devNotice}
-						<p class="cmdk-empty">没有找到「{query.trim()}」相关内容</p>
+						<div class="cmdk-empty-state">
+							<span class="cmdk-empty-glyph" aria-hidden="true">∅</span>
+							<p class="cmdk-empty">没有找到「{query.trim()}」相关内容</p>
+							<p class="cmdk-empty-sub">换个关键词试试，比如「CSS」「手册」「项目」</p>
+						</div>
 					{:else if query.trim() && (loading || pending)}
-						<p class="cmdk-empty">搜索中…</p>
+						<p class="cmdk-empty">正在检索全站索引…</p>
 					{/if}
 				{:else}
 					<ul class="cmdk-items">
-						{#each items as it, idx (it.key)}
-							<li>
-								{#if it.kind === "command"}
-									<button
-										type="button"
-										class="cmdk-item"
-										class:is-active={idx === activeIndex}
-										data-active={idx === activeIndex ? "true" : undefined}
-										role="option"
-										aria-selected={idx === activeIndex}
-										onpointermove={(e) => { if (e.pointerType === "mouse") activeIndex = idx; }}
-										onclick={() => runItem(it)}
-									>
-										<span class="cmdk-tag">{it.cmd.group}</span>
-										<span class="cmdk-label">{it.cmd.label}</span>
-										{#if it.cmd.hint}<span class="cmdk-hint">{it.cmd.hint}</span>{/if}
-									</button>
-								{:else}
-									<a
-										href={it.r.url}
-										data-search-result
-										class="cmdk-item cmdk-result"
-										class:is-active={idx === activeIndex}
-										data-active={idx === activeIndex ? "true" : undefined}
-										role="option"
-										aria-selected={idx === activeIndex}
-										onpointermove={(e) => { if (e.pointerType === "mouse") activeIndex = idx; }}
-										onclick={() => { pushRecent(query); closePalette(); }}
-									>
-										<span class="cmdk-label"><strong>{@html highlightTitle(it.r.meta?.title || it.r.url, query)}</strong></span>
-										{#if it.r.sub_result?.length}
-											<span class="cmdk-excerpt">{#each it.r.sub_result as sub}{@html sub.excerpt || ""}{" "}{/each}</span>
-										{:else if it.r.excerpt}
-											<span class="cmdk-excerpt">{@html it.r.excerpt}</span>
-										{/if}
-									</a>
-								{/if}
-							</li>
+						{#each renderRows as row (row.key)}
+							{#if row.type === "header"}
+								<li class="cmdk-group-head" role="presentation">
+									<span>{row.label}</span>
+									<span class="cmdk-count">{row.count}</span>
+								</li>
+							{:else}
+								{@const it = row.it}
+								<li>
+									{#if it.kind === "command"}
+										<button
+											type="button"
+											class="cmdk-item"
+											class:is-active={row.idx === activeIndex}
+											data-active={row.idx === activeIndex ? "true" : undefined}
+											role="option"
+											aria-selected={row.idx === activeIndex}
+											onpointermove={(e) => { if (e.pointerType === "mouse") activeIndex = row.idx; }}
+											onclick={() => runItem(it)}
+										>
+											<span class="cmdk-badge" aria-hidden="true">
+												<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">{@html ICONS[it.cmd.icon] || ICONS.arrow}</svg>
+											</span>
+											<span class="cmdk-label">{it.cmd.label}</span>
+											{#if it.cmd.hint}<span class="cmdk-hint">{it.cmd.hint}</span>{/if}
+											<span class="cmdk-enter" aria-hidden="true">↵</span>
+										</button>
+									{:else}
+										<a
+											href={it.r.url}
+											data-search-result
+											class="cmdk-item cmdk-result"
+											class:is-active={row.idx === activeIndex}
+											data-active={row.idx === activeIndex ? "true" : undefined}
+											role="option"
+											aria-selected={row.idx === activeIndex}
+											onpointermove={(e) => { if (e.pointerType === "mouse") activeIndex = row.idx; }}
+											onclick={() => { pushRecent(query); closePalette(); }}
+										>
+											<span class="cmdk-badge" aria-hidden="true">
+												<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">{@html ICONS.file}</svg>
+											</span>
+											<span class="cmdk-result-body">
+												<span class="cmdk-label"><strong>{@html highlightTitle(it.r.meta?.title || it.r.url, query)}</strong></span>
+												<span class="cmdk-excerpt">{@html highlightTitle(buildExcerpt(it.r, query), query)}</span>
+											</span>
+											<span class="cmdk-enter" aria-hidden="true">↵</span>
+										</a>
+									{/if}
+								</li>
+							{/if}
 						{/each}
 					</ul>
 				{/if}
 			</div>
 
 			<div class="cmdk-foot">
-				<span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
-				<span><kbd>Enter</kbd> 执行</span>
-				<span><kbd>Esc</kbd> 关闭</span>
-				<span class="cmdk-foot-brand">{modKey}+K 随时唤起</span>
+				<span class="cmdk-foot-hint"><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+				<span class="cmdk-foot-hint"><kbd>Enter</kbd> 执行</span>
+				<span class="cmdk-foot-hint"><kbd>Esc</kbd> 关闭</span>
+				<span class="cmdk-foot-brand"><span class="cmdk-status-dot" aria-hidden="true"></span>{modKey}+K 随时唤起</span>
 			</div>
 		</div>
 	</div>
 {/if}
-
 <style>
 	/* 桌面触发器：沿用旧搜索壳观感（直角、hover 亮一档、聚焦光晕） */
 	.search-trigger {
@@ -506,7 +630,7 @@
 		background: rgb(255 255 255 / 0.1);
 	}
 
-	/* 遮罩 + 面板 */
+	/* 遮罩 + 极光指挥舱面板（100% 不透明底，彻底消除后方壁纸/大字透出形成的脏色块） */
 	.cmdk-overlay {
 		position: fixed;
 		inset: 0;
@@ -514,200 +638,372 @@
 		display: flex;
 		justify-content: center;
 		align-items: flex-start;
-		padding: min(14vh, 7rem) 1rem 1rem;
-		background: rgb(8 15 12 / 0.42);
-		backdrop-filter: blur(2px);
+		padding: min(8vh, 4.25rem) 1rem 1rem;
+		background: rgb(5 14 12 / 0.52);
+		backdrop-filter: blur(6px) saturate(0.85);
+		-webkit-backdrop-filter: blur(6px) saturate(0.85);
+		animation: cmdk-fade 0.2s ease-out both;
 	}
+	@keyframes cmdk-fade { from { opacity: 0; } to { opacity: 1; } }
 	.cmdk-dialog {
-		width: min(36rem, 100%);
-		max-height: min(70vh, 32rem);
+		position: relative;
+		width: min(38.5rem, 100%);
+		max-height: min(81vh, 38.5rem);
 		display: flex;
 		flex-direction: column;
 		overflow: hidden;
 		color: var(--text-color);
-		animation: cmdk-in 0.16s cubic-bezier(0.4, 0, 0.2, 1) both;
+		background-color: var(--card-bg);
+		animation: cmdk-in 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.08) both;
 	}
 	@keyframes cmdk-in {
-		from { opacity: 0; translate: 0 -8px; }
-		to { opacity: 1; translate: 0 0; }
+		from { opacity: 0; translate: 0 -12px; scale: 0.975; }
+		to { opacity: 1; translate: 0 0; scale: 1; }
 	}
+
+	/* 顶部流动能量光带 + 四角发光准星（直角骨架上的科技点缀） */
+	.cmdk-beam {
+		position: absolute;
+		top: 0; left: 0; right: 0;
+		height: 2px;
+		background: linear-gradient(90deg, transparent 0%, color-mix(in oklch, var(--primary) 25%, transparent) 20%, var(--primary) 50%, color-mix(in oklch, var(--primary) 25%, transparent) 80%, transparent 100%);
+		background-size: 220% 100%;
+		animation: cmdk-beam-flow 3.6s linear infinite;
+		z-index: 3;
+		pointer-events: none;
+	}
+	@keyframes cmdk-beam-flow { from { background-position: 200% 0; } to { background-position: -20% 0; } }
+	.cmdk-corner {
+		position: absolute;
+		width: 12px; height: 12px;
+		border-color: var(--primary);
+		border-style: solid;
+		border-width: 0;
+		opacity: 0.75;
+		z-index: 3;
+		pointer-events: none;
+	}
+	.cmdk-corner-tl { top: -1px; left: -1px; border-top-width: 2px; border-left-width: 2px; }
+	.cmdk-corner-tr { top: -1px; right: -1px; border-top-width: 2px; border-right-width: 2px; }
+	.cmdk-corner-bl { bottom: -1px; left: -1px; border-bottom-width: 2px; border-left-width: 2px; }
+	.cmdk-corner-br { bottom: -1px; right: -1px; border-bottom-width: 2px; border-right-width: 2px; }
+
+	/* 顶部内部极光：画在面板自己的不透明底色之上，不会跟后面的草坪/大字混在一起 */
+	.cmdk-aurora {
+		position: absolute;
+		top: 0; left: 0; right: 0;
+		height: 180px;
+		background:
+			radial-gradient(420px 115px at 14% 0%, color-mix(in oklch, var(--primary) 15%, transparent), transparent 75%),
+			radial-gradient(380px 115px at 88% 6%, color-mix(in oklch, var(--primary) 11%, transparent), transparent 75%);
+		pointer-events: none;
+		z-index: 0;
+	}
+	.cmdk-input-row, .cmdk-list, .cmdk-foot { position: relative; z-index: 1; }
+
 	.cmdk-input-row {
 		display: flex;
 		align-items: center;
-		gap: 0.6rem;
-		padding: 0 1rem;
+		gap: 0.85rem;
+		padding: 0 1.15rem;
+		min-height: 4.5rem;
 		border-bottom: 1px solid var(--line-divider);
 	}
-	.cmdk-icon { color: var(--primary); flex-shrink: 0; }
+	.cmdk-icon-badge {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 2.25rem;
+		height: 2.25rem;
+		flex-shrink: 0;
+		color: var(--primary);
+		background: color-mix(in oklch, var(--primary) 12%, transparent);
+		border: 1px solid color-mix(in oklch, var(--primary) 34%, transparent);
+		box-shadow: 0 0 18px -4px color-mix(in oklch, var(--primary) 55%, transparent);
+	}
 	.cmdk-input {
 		flex: 1;
 		min-width: 0;
-		height: 3.25rem;
+		height: 4.5rem;
 		border: 0;
 		background: transparent;
 		color: var(--text-color);
-		font-size: 1rem;
+		font-size: 1.08rem;
+		font-weight: 500;
+		letter-spacing: 0.01em;
 		outline: none;
 	}
-	.cmdk-input::placeholder { color: var(--content-meta); }
+	.cmdk-input::placeholder { color: var(--content-meta); opacity: 0.72; }
 	.cmdk-spinner {
-		width: 0.9rem;
-		height: 0.9rem;
-		border: 2px solid color-mix(in oklch, var(--primary) 30%, transparent);
+		width: 1rem;
+		height: 1rem;
+		border: 2px solid color-mix(in oklch, var(--primary) 25%, transparent);
 		border-top-color: var(--primary);
 		border-radius: 9999px;
-		animation: cmdk-spin 0.7s linear infinite;
+		animation: cmdk-spin 0.65s linear infinite;
 		flex-shrink: 0;
 	}
 	@keyframes cmdk-spin { to { rotate: 360deg; } }
 	.cmdk-esc {
-		border: 1px solid var(--line-divider);
-		background: transparent;
-		color: var(--content-meta);
-		font-size: 0.7rem;
-		padding: 0.15rem 0.4rem;
+		border: 0;
+		background: none;
+		padding: 0;
 		cursor: pointer;
 		flex-shrink: 0;
 	}
-	.cmdk-esc:hover { color: var(--primary); border-color: var(--primary); }
+	.cmdk-esc kbd {
+		display: inline-block;
+		padding: 0.22rem 0.48rem;
+		font-size: 0.7rem;
+		font-family: inherit;
+		color: var(--content-meta);
+		background: color-mix(in srgb, var(--text-color) 4%, transparent);
+		border: 1px solid var(--line-divider);
+		box-shadow: 0 2px 0 var(--line-divider);
+		transition: color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+	}
+	.cmdk-esc:hover kbd { color: var(--primary); border-color: var(--primary); }
+	.cmdk-esc:active kbd { transform: translateY(1px); box-shadow: none; }
+
 	.cmdk-list {
 		overflow-y: auto;
-		padding: 0.5rem;
-		min-height: 4rem;
+		padding: 0.45rem 0.6rem 0.65rem;
+		min-height: 8rem;
+		scrollbar-width: thin;
+		scrollbar-color: color-mix(in oklch, var(--primary) 28%, transparent) transparent;
 	}
-	.cmdk-section { padding: 0.25rem 0.5rem 0.5rem; }
-	.cmdk-section-head {
+	.cmdk-list::-webkit-scrollbar { width: 6px; }
+	.cmdk-list::-webkit-scrollbar-thumb { background: color-mix(in oklch, var(--primary) 28%, transparent); }
+	.cmdk-recent-block { padding: 0.05rem 0.45rem 0.35rem; }
+	.cmdk-section-head, .cmdk-group-head {
 		display: flex;
+		align-items: center;
 		justify-content: space-between;
-		align-items: center;
-		font-size: 0.7rem; color: var(--content-meta); margin-bottom: 0.35rem;
 	}
-	.cmdk-clear { border: 0; background: none; color: var(--content-meta); font-size: 0.7rem; cursor: pointer; padding: 0; }
+	.cmdk-section-head { font-size: 0.72rem; color: var(--content-meta); margin-bottom: 0.35rem; }
+	.cmdk-section-title { display: inline-flex; align-items: center; gap: 0.42rem; font-weight: 600; letter-spacing: 0.04em; }
+	.cmdk-dot { width: 6px; height: 6px; background: var(--primary); box-shadow: 0 0 8px color-mix(in oklch, var(--primary) 70%, transparent); }
+	.cmdk-clear { border: 0; background: none; color: var(--content-meta); font-size: 0.7rem; cursor: pointer; padding: 0.1rem 0.3rem; }
 	.cmdk-clear:hover { color: var(--primary); }
-	.cmdk-recent { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
-	.cmdk-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+	.cmdk-recent { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.45rem; }
+
+	.cmdk-group-head {
+		list-style: none;
+		padding: 0.5rem 0.5rem 0.25rem;
+		font-size: 0.7rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		color: var(--content-meta);
+		user-select: none;
+	}
+	.cmdk-group-head:first-child { padding-top: 0.2rem; }
+	.cmdk-count {
+		font-size: 0.65rem;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+		padding: 0 0.4rem;
+		color: color-mix(in oklch, var(--primary) 80%, var(--content-meta));
+		background: color-mix(in oklch, var(--primary) 9%, transparent);
+	}
+
+	.cmdk-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 	.cmdk-item {
+		position: relative;
 		display: flex;
 		align-items: center;
-		gap: 0.6rem;
+		gap: 0.7rem;
 		width: 100%;
-		padding: 0.55rem 0.65rem;
-		border: 0;
+		padding: 0.42rem 0.6rem;
+		border: 1px solid transparent;
 		background: transparent;
 		color: var(--text-color);
-		font-size: 0.875rem;
+		font-size: 0.9rem;
 		text-align: left;
 		text-decoration: none;
 		cursor: pointer;
-		border-left: 2px solid transparent;
-		transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+		transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+	}
+	.cmdk-item::before {
+		content: "";
+		position: absolute;
+		left: -1px; top: 50%; bottom: 50%;
+		width: 3px;
+		background: var(--primary);
+		box-shadow: 0 0 10px var(--primary);
+		transition: top 0.18s ease, bottom 0.18s ease;
+	}
+	.cmdk-badge {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 1.85rem;
+		height: 1.85rem;
+		flex-shrink: 0;
+		color: var(--content-meta);
+		background: color-mix(in srgb, var(--text-color) 4%, transparent);
+		border: 1px solid color-mix(in srgb, var(--text-color) 8%, transparent);
+		transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
 	}
 	.cmdk-item.is-active {
-		background: var(--btn-plain-bg-hover);
-		border-left-color: var(--primary);
+		background: linear-gradient(90deg, color-mix(in oklch, var(--primary) 16%, transparent) 0%, color-mix(in oklch, var(--primary) 7%, transparent) 70%, transparent 100%);
+		border-color: color-mix(in oklch, var(--primary) 22%, transparent);
 		color: var(--primary);
+		transform: translateX(2px);
 	}
-	.cmdk-tag {
-		flex-shrink: 0;
-		font-size: 0.68rem;
-		padding: 0.1rem 0.35rem;
-		border: 1px solid var(--line-divider);
-		color: var(--content-meta);
+	.cmdk-item.is-active::before { top: 6px; bottom: 6px; }
+	.cmdk-item.is-active .cmdk-badge {
+		color: #fff;
+		background: var(--primary);
+		border-color: var(--primary);
+		box-shadow: 0 4px 14px -3px color-mix(in oklch, var(--primary) 65%, transparent);
+		transform: scale(1.05);
 	}
-	.cmdk-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:global(html[data-theme="dark"]) .cmdk-item.is-active .cmdk-badge { color: oklch(0.18 0.03 calc(var(--hue) + 0.12)); }
+	.cmdk-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+	.cmdk-item.is-active .cmdk-label { font-weight: 600; }
 	.cmdk-hint {
 		flex-shrink: 0;
 		font-size: 0.7rem;
+		font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
 		color: var(--content-meta);
-		border: 1px solid var(--line-divider);
-		padding: 0.05rem 0.3rem;
+		opacity: 0.78;
+		padding: 0.05rem 0.2rem;
 	}
-	.cmdk-result { flex-direction: column; align-items: flex-start; gap: 0.1rem; }
-	.cmdk-result .cmdk-label { width: 100%; }
-	.cmdk-excerpt { font-size: 0.75rem; color: var(--content-meta); line-height: 1.5; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+	.cmdk-enter {
+		flex-shrink: 0;
+		width: 1.3rem;
+		font-size: 0.9rem;
+		text-align: center;
+		color: var(--primary);
+		opacity: 0;
+		transform: translateX(-4px);
+		transition: opacity 0.16s ease, transform 0.16s ease;
+	}
+	.cmdk-item.is-active .cmdk-enter { opacity: 1; transform: translateX(0); }
+	.cmdk-item.is-active .cmdk-hint { color: var(--primary); opacity: 0.85; }
+
+	.cmdk-result { align-items: flex-start; }
+	.cmdk-result-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.2rem; }
+	.cmdk-result .cmdk-label { flex: none; width: 100%; }
+	.cmdk-result .cmdk-enter { align-self: center; }
+	.cmdk-excerpt { font-size: 0.76rem; color: var(--content-meta); line-height: 1.5; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+	.cmdk-empty-state { padding: 1.5rem 1rem 1.75rem; display: flex; flex-direction: column; align-items: center; gap: 0.25rem; }
+	.cmdk-empty-glyph { font-size: 1.8rem; line-height: 1.4; color: var(--primary); opacity: 0.6; font-weight: 300; }
 	.cmdk-empty { padding: 1.5rem 1rem; text-align: center; font-size: 0.875rem; color: var(--content-meta); margin: 0; }
+	.cmdk-empty-state .cmdk-empty { padding: 0.1rem 0; color: var(--text-color); }
+	.cmdk-empty-sub { margin: 0; font-size: 0.75rem; color: var(--content-meta); }
+
 	.cmdk-foot {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.75rem;
-		padding: 0.55rem 1rem;
+		gap: 1rem;
+		padding: 0.65rem 1.15rem;
 		border-top: 1px solid var(--line-divider);
+		background: color-mix(in srgb, var(--text-color) 2.5%, transparent);
 		font-size: 0.7rem;
 		color: var(--content-meta);
 	}
+	.cmdk-foot-hint { display: inline-flex; align-items: center; gap: 0.3rem; }
 	.cmdk-foot kbd {
-		display: inline-block;
-		border: 1px solid var(--line-divider);
-		padding: 0 0.25rem;
-		margin-right: 0.15rem;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 1.3rem;
+		height: 1.25rem;
+		padding: 0 0.28rem;
+		margin-right: 0.05rem;
 		font-size: 0.65rem;
 		font-family: inherit;
+		border: 1px solid var(--line-divider);
+		background: var(--card-bg);
+		box-shadow: 0 2px 0 var(--line-divider);
 	}
-	.cmdk-foot-brand { margin-left: auto; }
+	.cmdk-foot-brand { margin-left: auto; display: inline-flex; align-items: center; gap: 0.42rem; font-weight: 500; }
+	.cmdk-status-dot { width: 6px; height: 6px; border-radius: 9999px; background: var(--primary); box-shadow: 0 0 8px var(--primary); animation: cmdk-pulse 2.4s ease-in-out infinite; }
+	@keyframes cmdk-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
-	/* 毛玻璃面板（沿用旧 .search-panel 观感；亮暗两套） */
+	/* 面板底：100% 不透明卡片色 + 主题色外发光（保留 .search-panel 供 reduced-transparency / forced-colors 全局覆盖） */
 	.search-panel {
-		background-color: #ffffffd9;
-		border: 1px solid #00000014;
-		-webkit-backdrop-filter: blur(20px) saturate(1.5);
-		backdrop-filter: blur(20px) saturate(1.5);
-		box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.14), 0 8px 10px -6px rgb(0 0 0 / 0.12), inset 0 1px 0 #ffffff2e;
+		background-color: var(--card-bg);
+		border: 1px solid color-mix(in oklch, var(--primary) 28%, var(--line-divider));
+		box-shadow:
+			0 0 0 1px color-mix(in oklch, var(--primary) 10%, transparent),
+			0 28px 70px -18px rgb(0 0 0 / 0.38),
+			0 0 56px -12px color-mix(in oklch, var(--primary) 26%, transparent);
 	}
-	:global(html[data-theme="dark"]) .search-panel {
-		background-color: #171717e6;
-		border-color: #ffffff1a;
-		box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.45), inset 0 1px 0 #ffffff0f;
+:global(html[data-theme="dark"]) .search-panel {
+		background-color: var(--card-bg);
+		border-color: color-mix(in oklch, var(--primary) 32%, rgba(255, 255, 255, 0.08));
+		box-shadow:
+			0 32px 80px -16px rgb(0 0 0 / 0.72),
+			0 0 64px -12px color-mix(in oklch, var(--primary) 24%, transparent),
+			inset 0 1px 0 rgb(255 255 255 / 0.06);
 	}
 	:global(.search-panel mark) {
-		background-color: color-mix(in oklch, var(--primary) 14%, transparent);
+		background-color: color-mix(in oklch, var(--primary) 18%, transparent);
 		color: var(--primary);
 		font-weight: 700;
 		border-radius: 2px;
-		padding: 0 1px;
+		padding: 0 2px;
 	}
 
-	/* 最近搜索词条（沿用 B3：直角、1px 描边、hover 主色） */
+	/* 最近搜索词条：药丸形（控件允许圆角，面板本体仍直角）+ × 收进 chip 内部不再飞出 */
+	.cmdk-recent-chip {
+		display: inline-flex;
+		align-items: center;
+		border: 1px solid color-mix(in oklch, var(--primary) 22%, var(--line-divider));
+		background: color-mix(in oklch, var(--primary) 6%, transparent);
+		border-radius: 9999px;
+		padding-right: 0.35rem;
+		transition: background-color 0.15s ease, border-color 0.15s ease;
+	}
+	.cmdk-recent-chip:hover { background: color-mix(in oklch, var(--primary) 13%, transparent); border-color: var(--primary); }
 	.recent-chip {
-		padding: 0.25rem 0.5rem;
-		border: 1px solid var(--line-divider);
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		padding: 0.26rem 0.2rem 0.26rem 0.65rem;
+		border: 0;
 		background: transparent;
 		color: var(--text-color);
-		font-size: 0.75rem;
+		font-size: 0.76rem;
 		line-height: 1.4;
 		cursor: pointer;
-		transition: color 0.15s, border-color 0.15s, background-color 0.15s;
 	}
-	.recent-chip:hover, .recent-chip:focus-visible {
-		color: var(--primary);
-		border-color: color-mix(in oklch, var(--primary) 45%, var(--line-divider));
-		background: var(--btn-plain-bg-hover);
-		outline: none;
-	}
+	.recent-chip svg { color: var(--primary); opacity: 0.8; }
+	.recent-chip:hover, .recent-chip:focus-visible { color: var(--primary); outline: none; }
 	.recent-chip-x {
-		position: absolute;
-		top: -0.35rem;
-		right: -0.35rem;
-		width: 1rem;
-		height: 1rem;
-		display: flex;
+		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		border: 1px solid var(--line-divider);
-		background: var(--card-bg);
-		color: var(--text-color-secondary);
-		font-size: 0.75rem;
+		width: 1.15rem;
+		height: 1.15rem;
+		margin-left: 0.15rem;
+		border: 0;
+		border-radius: 9999px;
+		background: transparent;
+		color: var(--content-meta);
+		font-size: 0.85rem;
 		line-height: 1;
 		cursor: pointer;
-		opacity: 0;
-		transition: opacity 0.15s ease, color 0.15s ease;
+		transition: color 0.15s ease, background-color 0.15s ease;
 	}
-	li:hover > .recent-chip-x, .recent-chip-x:focus-visible { opacity: 1; }
-	.recent-chip-x:hover { color: var(--primary); }
-	@media (hover: none) { .recent-chip-x { opacity: 1; } }
+	.recent-chip-x:hover { color: var(--primary); background: color-mix(in oklch, var(--primary) 15%, transparent); }
+
+	@media (max-width: 520px) {
+		.cmdk-overlay { padding: 7vh 0.65rem 0.65rem; }
+		.cmdk-input-row { min-height: 4rem; padding: 0 0.85rem; gap: 0.65rem; }
+		.cmdk-input { height: 4rem; font-size: 1rem; }
+		.cmdk-icon-badge { width: 2rem; height: 2rem; }
+		.cmdk-foot { gap: 0.55rem; padding: 0.55rem 0.85rem; }
+		.cmdk-foot-brand { display: none; }
+		.cmdk-hint { display: none; }
+	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.cmdk-dialog, .cmdk-spinner { animation: none; }
-		.cmdk-item, .search-trigger { transition: none; }
+		.cmdk-overlay, .cmdk-dialog, .cmdk-spinner, .cmdk-beam, .cmdk-status-dot { animation: none !important; }
+		.cmdk-item, .cmdk-badge, .cmdk-enter, .cmdk-item::before, .search-trigger, .recent-chip-x { transition: none !important; }
+		.cmdk-item.is-active { transform: none; }
 	}
 </style>

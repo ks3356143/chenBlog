@@ -42,6 +42,7 @@ import rehypeProseThumbs from "./src/plugins/rehype-prose-thumbs.js"
 import rehypeExternalLinks from "./src/plugins/rehype-external-links.mjs"
 import rehypeEmailProtection from "./src/plugins/rehype-email-protection.mjs"
 import rehypeAutolinkHeadings from "rehype-autolink-headings"
+import rehypeScopeCssDemos from "./src/plugins/rehype-scope-css-demos.mjs"
 
 // expreesiveCode
 import expressiveCode, { pluginFramesTexts } from "astro-expressive-code"
@@ -191,6 +192,11 @@ export default defineConfig({
                 parseDirectiveNode,
             ],
             rehypePlugins: [
+                // 演示 <style> 作用域隔离：必须在最前面（早于 rehypeKatex / rehypeFigure 等把 raw HTML
+                // 解析成 element 节点的插件），此时 <style> 与 <div> 都还是 raw 字符串、同处父 <section> 下，
+                // 给该 <section> 加 css-demo 类并给 CSS 选择器加 .css-demo 前缀（2027-01-01 修全站样式污染）。
+                // @ts-ignore
+                rehypeScopeCssDemos,
                 [rehypeKatex, { katex }],
                 [rehypeCallouts, { theme: siteConfig.rehypeCallouts.theme }],
                 rehypeSlug,

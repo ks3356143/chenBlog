@@ -1255,7 +1255,50 @@ html[data-theme="dark"] .dynamic-year-item {
     }
 }
 
-/* 触屏：没有 hover，鼠标分支没挂，浮层不该出现（键盘 focusin 仍可用，这里只压观感） */
+/* ── CSS100Day / CodePen 内嵌演示：窄屏等比缩放 + 炫彩画布留白收敛（2027-01-01）──────
+   背景：24 篇演示在正文手写 `<div class="frame">…</div><style>…</style>`，画布写死 width:400px。
+   手机 375×667 下 .custom-markdown 正文栏实测只有 **309px**（视口−66px）、320×568 下只有 **254px**，
+   演示右侧被外层 overflow-hidden 容器裁掉 91~146px 且不出滚动条。
+   🔴 只缩放小节**直接子级的演示画布 `<div>`**（`.frame` / `.dis` / `.container` / `.quote` 等），
+      不缩放整个 section.css-demo —— 小节标题与说明文字（如炫彩的 `<p>`）保持原字号清晰可读。
+      用 `zoom`（布局高度同步缩小、不留底部空白，比 transform: scale 干净）并水平居中：
+        · 桌面 / 平板（≥481px）：正文栏 ≥415px，400px 演示不缩放原样显示；
+        · 手机中窄屏（401–480px，正文栏 335–414px）：zoom:0.8（400→320px）；
+        · 小屏（≤400px，正文栏 ≤334px，如 375/360/320 宽）：zoom:0.62（400→248px，320 屏正文 254px 也放得下）。
+   炫彩特例：`.place` 原稿写 `padding:200px` + 内部约 416px 输入框 → 自然宽高达 **800px+**（桌面都会被裁）。
+   把 `.place` 留白收敛为正常画布留白，窄屏只缩内部 `.outer` 而不缩外层盒子（避免嵌套 zoom 双重缩小）。
+   ⚠️ 必须放全局样式表：`.css-demo` 由 rehype-scope-css-demos 插件构建期注入，组件 scoped style 匹配不到（十-2）。 */
+.custom-markdown section.css-demo > .place {
+    padding: 56px 16px;
+    box-sizing: border-box;
+}
+@media (max-width: 480px) {
+    .custom-markdown section.css-demo > div {
+        zoom: 0.8;
+        margin-inline: auto;
+    }
+    .custom-markdown section.css-demo > .place {
+        zoom: 1;
+        padding: 40px 8px;
+    }
+    .custom-markdown section.css-demo > .place > .outer {
+        zoom: 0.78;
+        margin-inline: auto;
+    }
+}
+@media (max-width: 400px) {
+    .custom-markdown section.css-demo > div {
+        zoom: 0.62;
+    }
+    .custom-markdown section.css-demo > .place {
+        zoom: 1;
+        padding: 32px 4px;
+    }
+    .custom-markdown section.css-demo > .place > .outer {
+        zoom: 0.6;
+    }
+}
+
 @media (hover: none) {
     .link-preview-card {
         width: min(20rem, calc(100vw - 1rem));

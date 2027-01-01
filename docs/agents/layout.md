@@ -51,4 +51,5 @@ src/utils/                  # content/cover/date/gallery/image/layout/toc/url �
 - `remark-excerpt.js` — 摘要提取
 - `remark-reading-time.mjs` — 阅读时长
 - `remark-directive-rehype.js` — 指令节点转换
+- `rehype-scope-css-demos.mjs` — 正文内嵌 CSS 演示 `<style>` 作用域隔离（2027-01-01 第一百批新增）：给含 `<style>` 的演示小节 `<section>` 加 `css-demo` 与唯一 `css-demo-N` 类，用 `postcss` 把顶层选择器加 `.css-demo-N` 前缀、`:root`/`html`/`body` 映射为 `.css-demo-N` 自身、`@keyframes` 加 `-dN` 后缀并同步改 `animation*`；兼容 `<style>` 被 CommonMark 合并进以 `<div>` 开头的同一 `raw` 节点的情况（第 4/13/14/15 天与炫彩），且必须放在 `rehypePlugins` 第一位。窄屏缩放规则在 `global.css` 的 `.custom-markdown section.css-demo` 处。
 

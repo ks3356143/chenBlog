@@ -73,7 +73,7 @@ harness 注入链 = `~/.dsh/AGENTS.md` → `AGENTS.md` → `AGENTS.local.md`，*
 
 | 层 | 选型 |
 |---|---|
-| 框架 | Astro **7.5.3**（SSG，非 SSR）— **每次会话查更新并升级**，见第九节 |
+| 框架 | Astro **7.5.8**（SSG，非 SSR）— **每次会话查更新并升级**，见第九节 |
 | 交互组件 | Svelte 5.63.0（runes）+ `@astrojs/svelte` 9.1.7 |
 | 样式 | Tailwind CSS **4.3.5**（`@tailwindcss/vite`，v4 配置在 CSS 里） |
 | 语言 | TypeScript **6.0.3**（⚠️ 不能升 7，见第九节） |

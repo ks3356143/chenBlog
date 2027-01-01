@@ -75,9 +75,10 @@ const ogImgUrl = `/og/${encodeURIComponent(cleanSlug)}.jpg`
 	<!-- 海报预览弹窗（节点随文章容器一起渲染，软导航换页时自动销毁、无全局残留） -->
 	<div class="poster-modal fixed inset-0 z-[1200] hidden items-center justify-center bg-black/60 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="文章分享海报">
 		<div class="poster-modal-card max-h-full max-w-[92vw] overflow-y-auto border border-(--line-divider) bg-(--card-bg) p-4 text-center shadow-2xl">
-			<div class="mb-3 flex items-center justify-between">
-				<span class="text-sm font-semibold">长按图片或点击下载保存海报</span>
-				<button type="button" class="poster-close btn-regular flex h-8 w-8 cursor-pointer items-center justify-center" aria-label="关闭海报预览">
+			<div class="poster-beam" aria-hidden="true"></div>
+			<div class="mb-3 flex items-center justify-between gap-3">
+				<span class="poster-head-title text-sm font-semibold">长按图片或点击下载保存海报</span>
+				<button type="button" class="poster-close flex h-8 w-8 cursor-pointer items-center justify-center" aria-label="关闭海报预览">
 					<Icon name="material-symbols:close-rounded" />
 				</button>
 			</div>
@@ -85,9 +86,9 @@ const ogImgUrl = `/og/${encodeURIComponent(cleanSlug)}.jpg`
 				<span class="poster-status text-sm opacity-70">正在生成海报…</span>
 				<img class="poster-preview hidden max-h-[68vh] w-auto border border-black/10" alt="文章分享海报预览" />
 			</div>
-			<div class="mt-3 flex justify-center gap-2">
-				<a class="poster-download btn-regular px-4 py-2 text-sm no-underline" download="poster.png">下载海报 PNG</a>
-				<button type="button" class="poster-close-btn btn-regular cursor-pointer px-4 py-2 text-sm">关闭</button>
+			<div class="poster-actions mt-4 flex flex-wrap justify-center gap-2.5">
+				<a class="poster-download inline-flex items-center justify-center gap-2 px-5 py-2 text-sm font-semibold no-underline" download="poster.png">下载海报 PNG</a>
+				<button type="button" class="poster-close-btn cursor-pointer px-5 py-2 text-sm font-medium">关闭</button>
 			</div>
 		</div>
 	</div>
@@ -153,12 +154,44 @@ const ogImgUrl = `/og/${encodeURIComponent(cleanSlug)}.jpg`
 		const posterBtn = scope.querySelector(".poster-btn")
 		if (!modal || !posterBtn) return
 
+		let posterSavedHtmlOverflow = ""
+		function lockPosterScroll() {
+			posterSavedHtmlOverflow = document.documentElement.style.overflow
+			document.documentElement.style.overflow = "hidden"
+		}
+		function unlockPosterScroll() {
+			if (document.documentElement.style.overflow === "hidden") document.documentElement.style.overflow = posterSavedHtmlOverflow
+			posterSavedHtmlOverflow = ""
+		}
 		function closeModal() {
+			const wasOpen = !modal.classList.contains("hidden")
 			modal.classList.add("hidden")
 			modal.classList.remove("flex")
+			if (wasOpen) unlockPosterScroll()
 		}
 		scope.querySelectorAll(".poster-close, .poster-close-btn").forEach(b => b.addEventListener("click", closeModal))
 		modal.addEventListener("click", e => { if (e.target === modal) closeModal() })
+		// Esc 关闭 + 切页/离开兜底解锁滚动（走 reinitOnce 只挂一次，防软导航叠监听）
+		window.reinitOnce("poster-modal-global-esc", () => {
+			document.addEventListener("keydown", e => {
+				const open = document.querySelector(".poster-modal:not(.hidden)")
+				if (open && e.key === "Escape") {
+					e.preventDefault()
+					open.classList.add("hidden")
+					open.classList.remove("flex")
+					if (document.documentElement.style.overflow === "hidden") document.documentElement.style.overflow = ""
+				}
+			})
+			document.addEventListener("swup:contentReplaced", () => {
+				// 海报节点在 Swup 容器内，切页后随旧容器销毁；若此时 poster 曾锁住 <html> 内联 overflow，
+				// 这里必须同步清空（命令面板在容器外、有自己独立的 closePalette 解锁）。
+				// 为避免误判命令面板，只在文档中不存在 .cmdk-overlay 时清空内联 overflow。
+				posterSavedHtmlOverflow = ""
+				if (!document.querySelector(".cmdk-overlay")) document.documentElement.style.overflow = ""
+			})
+			window.addEventListener("pagehide", () => { posterSavedHtmlOverflow = ""; document.documentElement.style.overflow = "" })
+			return true
+		})
 
 		function loadImg(src) {
 			return new Promise((resolve, reject) => {
@@ -192,6 +225,7 @@ const ogImgUrl = `/og/${encodeURIComponent(cleanSlug)}.jpg`
 			drawing = true
 			modal.classList.remove("hidden")
 			modal.classList.add("flex")
+			lockPosterScroll()
 			previewImg.classList.add("hidden")
 			statusEl.classList.remove("hidden")
 			statusEl.textContent = "正在生成海报…"

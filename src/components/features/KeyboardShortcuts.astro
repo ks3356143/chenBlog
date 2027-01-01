@@ -27,20 +27,22 @@
 ---
 
 <div id="shortcut-help" class="shortcut-help" role="dialog" aria-modal="false" aria-label="键盘快捷键" aria-hidden="true">
+    <div class="sh-beam" aria-hidden="true"></div>
     <div class="sh-head">
-        <span>键盘快捷键</span>
-        <button type="button" class="sh-close" aria-label="关闭快捷键帮助">×</button>
+        <span class="sh-title">
+            <span class="sh-kbd-icon" aria-hidden="true"><kbd>⌘</kbd></span>
+            键盘快捷键
+        </span>
+        <button type="button" class="sh-close" aria-label="关闭快捷键帮助" aria-expanded="false">Esc</button>
     </div>
     <ul class="sh-list">
-        <li><kbd>/</kbd><span>搜索</span></li>
-        <li><kbd>Ctrl</kbd><kbd>K</kbd><span>搜索</span></li>
-        <li><kbd>J</kbd><span>向下滚动</span></li>
-        <li><kbd>K</kbd><span>向上滚动</span></li>
-        <li><kbd>G</kbd><span>回到顶部</span></li>
-        <li><kbd>?</kbd><span>显示本帮助</span></li>
-        <li><kbd>Esc</kbd><span>关闭浮层</span></li>
+        <li><span class="sh-keys"><kbd>/</kbd><span class="sh-plus">或</span><kbd>Ctrl</kbd><kbd>K</kbd></span><span>唤起命令面板</span></li>
+        <li><span class="sh-keys"><kbd>J</kbd><span class="sh-plus">/</span><kbd>K</kbd></span><span>向下 / 向上滚动</span></li>
+        <li><span class="sh-keys"><kbd>G</kbd></span><span>回到顶部</span></li>
+        <li><span class="sh-keys"><kbd>?</kbd></span><span>显示本帮助</span></li>
+        <li><span class="sh-keys"><kbd>Esc</kbd></span><span>关闭当前浮层</span></li>
     </ul>
-    <div class="sh-foot">在输入框里打字时，快捷键不会生效</div>
+    <div class="sh-foot"><span class="sh-dot" aria-hidden="true"></span>在输入框里打字时，快捷键不会生效</div>
 </div>
 
 <script>
@@ -79,8 +81,11 @@
 
         document.addEventListener("keydown", e => {
             if (e.defaultPrevented) return
-            if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return
             if (typing(e)) return
+            // 键盘上的 '?' 本身就是 Shift + '/'（e.shiftKey === true），
+            // 若先拦 shiftKey 会导致按 '?' 永远打不开帮助（2027-01-01 实测复现并修复）。
+            const isQuestion = e.key === "?" && !e.ctrlKey && !e.metaKey && !e.altKey
+            if (!isQuestion && (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey)) return
 
             const key = e.key
             if (key === "Escape") {

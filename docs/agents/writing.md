@@ -237,7 +237,8 @@
      · 图片落 `public/images/ccnewtools-v181/`（**版本进目录名**，与旧篇的 `ccnewtools/` 并存不冲突）；
        16 张 PNG **6.5MB → webp 412KB（−94%）**（`resize(1600, withoutEnlargement)` + `webp(88, effort:6)`）。
      · 站内只留**顶部 1 条 `---`**（滤掉 9 条）；连同 frontmatter 两条，全页共 3 条 `^---$`。
-   - 🔴 **2026-10-15 起手册改成「一版一篇」，不再差量覆盖**（用户原话「直接新发一篇文章，不要覆盖旧的了」）：
+   - 🔴 **2027-01-02 起手册规则更新（用户原话「直接创建一篇新文章发上去吧，谢谢，不要动老的文章了哈」）**：「一版一篇、**新旧并存不删旧文**」——新发独立版本号 slug（如 `ccnewtools-manual-v204`），**旧文章源文件、旧图目录、旧 OG/QR 与 `legacy-redirects.ts` 一律不改不删**（第八十三批已删的更早 6 个 slug 才保留 meta-refresh 跳转页）。
+- 历史口径（第八十三批前曾采用）：**2026-10-15 起手册改成「一版一篇」，不再差量覆盖**（用户原话「直接新发一篇文章，不要覆盖旧的了」）：
      新 URL = **`/posts/ccnewtools-manual-v150/`**（版本进 slug，他选的决定项），旧那篇 `/posts/ccnewtools-manual/`
      （标题 V1.4.1）**原样保留不动**。→ 以后每发一版**新写一个 ASCII slug**，`published` 用发布当天；
      **别再对旧文件做归一化 diff**，改成"新篇 vs 他手册"做 diff。两篇 `category` 都是「工具」（该分类计数 1 → 2）。
@@ -290,7 +291,7 @@ schema 里剩下 3 个（`pinned` `comment` `password`）零使用。
 
 | 写法 | 结论 |
 |---|---|
-| `![说明](/images/xxx.jpg)`，文件放 `public/images/` | ✅ **唯一正确写法**，2026-10-07 前全站只有 1 篇用对（第6天:26）；现 2 篇（另一篇 = `/posts/ccnewtools-manual-v1117/`，**25 张**图走 `/images/ccnewtools-v1117/*.webp`，见八-9） |
+| `![说明](/images/xxx.jpg)`，文件放 `public/images/` | ✅ **唯一正确写法**，2026-10-07 前全站只有 1 篇用对（第6天:26）；现 3 篇（手册两篇并存：`/posts/ccnewtools-manual-v1117/` 走 `ccnewtools-v1117/` 25 张、`/posts/ccnewtools-manual-v204/` 走 `ccnewtools-v204/` 25 张，均配图见八-9） |
 | `<img src="./xxx.svg">` **写在正文里** | ❌ 真坏：解析成 `/posts/<slug>/xxx.svg`，文件不存在就 404 |
 | `<img src="./xxx.svg">` **写在 ` ``` ` 围栏里** | ✅ **无害**：只是示例代码文本，浏览器不发请求（见第九节"heart.svg 误判"） |
 | `src="https://100dayscss.com/..."` | ⚠️ 依赖他人服务器，对方开防盗链或关站会集体裂图。2026-09-28 实测 12 个真实请求的资源全部 200 |

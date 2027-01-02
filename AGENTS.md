@@ -41,8 +41,8 @@ harness 注入链 = `~/.dsh/AGENTS.md` → `AGENTS.md` → `AGENTS.local.md`，*
 个人博客，**纯静态站点**（Astro SSG），部署在阿里云 + 宝塔面板 + Nginx 上。
 
 - 线上地址：**https://devchentop.cn/**（2026-12-24 起正式域名 + HTTPS；裸 IP 与 www 301 到主域）
-- 文章 **31 篇**（26 篇中文 URL 的 CSS100Day/CodePen + 4 篇 ASCII slug 的技术文 + 1 篇 `/posts/chen-knowledge-base/`）；
-  手册系列**同一产品一版一篇、只留最新版**（现为 `/posts/ccnewtools-manual-v1117/`；6 篇旧版源文件已**物理删除**，旧 URL 留 meta-refresh 跳转页指向 v1117），
+- 文章 **32 篇**（26 篇 CSS100Day/CodePen + 6 篇 ASCII slug 文章，其中手册 v204 与 v1117 并存）；
+  手册系列**一版一篇、新旧并存不删旧文**（最新 `/posts/ccnewtools-manual-v204/` 与 v1117 均在线；更早 6 个 slug 仅留 meta-refresh 跳转页），
   UI 和提交信息全部为中文
 
 ### 参考源（用户说"参考"时，默认指这两个）
@@ -131,7 +131,7 @@ npm run new:post -- --day 29 --title "标题"   # 文章脚手架（ASCII slug +
 顶部菜单                            src/config/navBarConfig.ts
 其他配置（壁纸/评论/动效/相册）      src/config/
 文章 frontmatter schema             src/content.config.ts
-文章本体 31 个源文件 / 31 篇在线    src/content/posts/
+文章本体 32 个源文件 / 32 篇在线    src/content/posts/
 单页（about 等）                    src/content/spec/
 动态（说说）一条一个 md              src/content/dynamic/
 路由                                src/pages/（含 api/dynamic.json.ts、rss.xml.js）
@@ -283,7 +283,7 @@ Nginx 根直接指向 `<NGINX_ROOT>` = `<REPO_DIR>/dist` → **build 完成即�
 > 🔴 改到任何文章 / 手册内容前先 Read `writing.md`：**八-9 的同步自检标准与「站内故意加」清单只能从那里读。**
 
 - 他说"发文章"时 **不要发前置问卷** —— 唯一必须问的是**归位（永久 URL）**。语法特性、摘要、分类、标签、日期一律自己定并事后说明。
-- **现状**：**31 篇**。`category` 四个值（**CSS 实验 25 / 工具 3 / 设计灵感 2 / 方法 1**，2026-12-26 把 25 篇 CSS100Day 从设计灵感拆出）→ **再新增分类值先确认**。
+- **现状**：**32 篇**。`category` 四个值（**CSS 实验 25 / 工具 4 / 设计灵感 2 / 方法 1**，2026-12-26 把 25 篇 CSS100Day 从设计灵感拆出）→ **再新增分类值先确认**。
   ⚠️ `draft: true` 在 PROD 下由 `content-utils.ts` 过滤 → 不生成页面、不进列表/搜索/RSS/sitemap，**改回 `false` 即恢复**（`scripts/generate-og.mjs` 自第六十八批起也跳过 draft，不会再生成孤立 og 图）。
 - **分工**：他给 MD 正文 → 特殊语法（Mermaid / `$$` / `:::` / 图片网格 / `<github>` / 外链图）**我自己扫**，扫到就逐项验，**不许"配置装了就当它能用"**；`description` 没给就提草稿；tag「CSS100天」vs series「CSS100Day」两套写法别混。
 - ⚠️ **图片路径已在 2026-10-10 更正**（writing.md 原文还写着"本地路径我读不到"，**以这里为准**）：**会话附件发来的图，消息里那个绝对路径能直接读**（哪怕是微信/电脑管家临时目录）→ **别再让他"先放 `public/` 或改成 URL"**。只有他**口头写一个路径**时才受跨工具路径限制（`D:/xxx` vs `/d/xxx`，见 harness.md）。

@@ -5,7 +5,7 @@ updated: 2027-01-02
 description: "离线测试文档工具集 CCNewTools V2 手册（对应正式版 v2.0.4）：四个主工具覆盖大纲转换、四类追踪表生成、回归测试说明与记录生成、测评报告（表38 需求符合性与统计）——新版增加报告「功能列表 / 性能指标列表」展示与性能类要求值回填，第一屏上传卡片并排显示，易用性与取消进度能力全面升级；七个小工具齐全，全程离线运行、文档不出本机。"
 tags: [工具, 测试, 效率]
 category: "工具"
-image: "assets/postImages/covers/app-8.webp"
+image: "assets/postImages/covers/ccnewtools-v204-cover.webp"
 draft: false
 ---
 
